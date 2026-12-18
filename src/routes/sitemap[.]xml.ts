@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabase } from "@/integrations/supabase/client";
+import { isGuideIndexable } from "@/lib/guide-seo";
 
 const BASE_URL = "https://hamrohim.com";
 
@@ -31,12 +32,21 @@ export const Route = createFileRoute("/sitemap.xml")({
         ];
 
         try {
-          const { data: guides } = await supabaseAdmin
-            .from("guides")
-            .select("slug, updated_at")
-            .eq("published", true);
-          for (const g of guides ?? []) {
-            if (!g.slug) continue;
+          const guides: { id: string; slug: string | null; updated_at: string | null }[] = [];
+          for (let from = 0; ; from += 1000) {
+            const { data, error } = await supabase
+              .from("guides")
+              .select("id, slug, updated_at")
+              .eq("published", true)
+              .order("slug")
+              .order("id")
+              .range(from, from + 999);
+            if (error) throw new Error(error.message);
+            guides.push(...(data ?? []));
+            if (!data || data.length < 1000) break;
+          }
+          for (const g of guides) {
+            if (!isGuideIndexable(g.slug)) continue;
             entries.push({
               path: `/guides/${g.slug}`,
               lastmod: g.updated_at ? new Date(g.updated_at).toISOString() : undefined,
@@ -46,14 +56,24 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         } catch (e) {
           console.error("sitemap guides fetch", e);
+          throw e;
         }
 
         try {
-          const { data: articles } = await supabaseAdmin
-            .from("articles")
-            .select("slug, updated_at")
-            .eq("published", true);
-          for (const a of articles ?? []) {
+          const articles: { id: string; slug: string; updated_at: string | null }[] = [];
+          for (let from = 0; ; from += 1000) {
+            const { data, error } = await supabase
+              .from("articles")
+              .select("id, slug, updated_at")
+              .eq("published", true)
+              .order("slug")
+              .order("id")
+              .range(from, from + 999);
+            if (error) throw new Error(error.message);
+            articles.push(...(data ?? []));
+            if (!data || data.length < 1000) break;
+          }
+          for (const a of articles) {
             entries.push({
               path: `/explore/${a.slug}`,
               lastmod: a.updated_at ? new Date(a.updated_at).toISOString() : undefined,
@@ -63,6 +83,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         } catch (e) {
           console.error("sitemap articles fetch", e);
+          throw e;
         }
 
         const urls = entries.map((e) =>

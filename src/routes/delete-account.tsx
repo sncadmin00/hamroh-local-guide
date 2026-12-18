@@ -32,7 +32,7 @@ const COPY = {
   en: {
     h: "Delete your Hamroh account",
     intro:
-      "This page explains how to delete your account in Hamroh: Guides & Tours (by ARK Labs) and the data linked to it.",
+      "This page explains how to delete your account in Hamroh: Guides & Tours (by Ark Labs MChJ) and the data linked to it.",
     appH: "Delete it in the app",
     appSteps: [
       "Open the Hamroh app and sign in.",
@@ -62,7 +62,7 @@ const COPY = {
   ru: {
     h: "Удаление аккаунта Hamroh",
     intro:
-      "На этой странице описано, как удалить аккаунт в приложении Hamroh: Guides & Tours (ARK Labs) и связанные с ним данные.",
+      "На этой странице описано, как удалить аккаунт в приложении Hamroh: Guides & Tours (Ark Labs MChJ) и связанные с ним данные.",
     appH: "Удалить в приложении",
     appSteps: [
       "Откройте приложение Hamroh и войдите в аккаунт.",
@@ -92,7 +92,7 @@ const COPY = {
   uz: {
     h: "Hamroh hisobini o'chirish",
     intro:
-      "Bu sahifada Hamroh: Guides & Tours (ARK Labs) ilovasidagi hisobingizni va unga bog'liq ma'lumotlarni qanday o'chirish tushuntirilgan.",
+      "Bu sahifada Hamroh: Guides & Tours (Ark Labs MChJ) ilovasidagi hisobingizni va unga bog'liq ma'lumotlarni qanday o'chirish tushuntirilgan.",
     appH: "Ilovada o'chirish",
     appSteps: [
       "Hamroh ilovasini oching va hisobingizga kiring.",

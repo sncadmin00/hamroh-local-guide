@@ -32,7 +32,7 @@ function SupportPage() {
       delete: "Delete your account",
       deleteBody:
         "You can delete your Hamroh account and personal data at any time from the mobile app: Settings → Account → Delete account. Completed bookings are anonymized and kept for financial reporting, as described in our Privacy Policy. Prefer email? Write to us at the address above.",
-      operator: "Operated by Ark Labs LLC, 52/23 Rustaveli St., 100100 Tashkent, Uzbekistan.",
+      operator: "Operated by Ark Labs MChJ, 52/23 Rustaveli St., 100100 Tashkent, Uzbekistan.",
     },
     ru: {
       h: "Поддержка",
@@ -43,7 +43,7 @@ function SupportPage() {
       delete: "Удалить аккаунт",
       deleteBody:
         "Вы можете удалить свой аккаунт и персональные данные в любой момент из мобильного приложения: Настройки → Аккаунт → Удалить аккаунт. Завершённые бронирования обезличиваются и сохраняются для финансовой отчётности, как описано в Политике конфиденциальности. Или напишите нам на email выше.",
-      operator: "Оператор: ООО «Ark Labs», ул. Руставели 52/23, 100100 Ташкент, Узбекистан.",
+      operator: "Оператор: Ark Labs MChJ, ул. Руставели 52/23, 100100 Ташкент, Узбекистан.",
     },
     uz: {
       h: "Yordam",

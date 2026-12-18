@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { GuideReviews } from "@/components/GuideReviews";
 import { GuidePostsFeed } from "@/components/GuidePostsFeed";
 import { WishlistHeart } from "@/components/WishlistHeart";
+import { isGuideIndexable } from "@/lib/guide-seo";
 
 const SITE_URL = "https://hamrohim.com";
 const PLACEHOLDER =
@@ -57,6 +58,7 @@ export const Route = createFileRoute("/guides_/$guideId")({
       meta: [
         { title },
         { name: "description", content: description },
+        ...(!m || !isGuideIndexable(params.guideId) ? [{ name: "robots", content: "noindex" }] : []),
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "profile" },
