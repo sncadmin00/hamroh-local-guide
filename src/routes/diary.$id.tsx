@@ -215,7 +215,7 @@ function PublicDiaryPage() {
 function ShareRow({ title, diaryId }: { title: string; diaryId: string }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
-  const url = `https://hamroh-local-guide.lovable.app/diary/${diaryId}`;
+  const url = `https://hamrohim.com/diary/${diaryId}`;
   const text = `${title} — Travel diary on Hamroh`;
   const enc = encodeURIComponent;
 

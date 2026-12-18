@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useI18n } from "@/lib/i18n";
 
-const URL = "https://hamroh-local-guide.lovable.app/about";
+const URL = "https://hamrohim.com/about";
 
 export const Route = createFileRoute("/about")({
   head: () => ({

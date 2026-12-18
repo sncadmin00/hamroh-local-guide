@@ -8,4 +8,4 @@ Disallow: /settings
 Disallow: /ai
 Disallow: /api/
 
-Sitemap: https://hamroh-local-guide.lovable.app/sitemap.xml
+Sitemap: https://hamrohim.com/sitemap.xml

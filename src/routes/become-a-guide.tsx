@@ -38,7 +38,9 @@ export const Route = createFileRoute("/become-a-guide")({
     meta: [
       { title: "Become a Guide — Hamroh" },
       { name: "description", content: "Join Hamroh as a local guide and share your city with travelers." },
+      { property: "og:url", content: "https://hamrohim.com/become-a-guide" },
     ],
+    links: [{ rel: "canonical", href: "https://hamrohim.com/become-a-guide" }],
   }),
   component: BecomeAGuidePage,
 });

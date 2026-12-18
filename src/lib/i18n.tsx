@@ -290,6 +290,7 @@ export const translations: Dict = {
   "footer.terms": { en: "Terms", uz: "Shartlar", ru: "Условия" },
   "footer.privacy": { en: "Privacy", uz: "Maxfiylik", ru: "Конфиденциальность" },
   "footer.refunds": { en: "Refunds", uz: "Pulni qaytarish", ru: "Возвраты" },
+  "footer.deleteAccount": { en: "Delete account", uz: "Hisobni o'chirish", ru: "Удаление аккаунта" },
   "footer.tagline": { en: "Operated by Ark Labs LLC", uz: "Ark Labs LLC tomonidan boshqariladi", ru: "Оператор — Ark Labs LLC" },
   "payments.accepted": { en: "We accept", uz: "To'lov qabul qilamiz", ru: "Принимаем к оплате" },
 

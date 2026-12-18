@@ -7,6 +7,7 @@ export interface EnqueueOptions {
   recipientEmail: string
   templateData?: Record<string, any>
   idempotencyKey: string
+  replyTo?: string
 }
 
 async function logSend(
@@ -22,9 +23,9 @@ async function logSend(
  * the outcome in email_send_log. Returns true when the email was sent.
  */
 export async function enqueueTransactionalEmail(opts: EnqueueOptions): Promise<boolean> {
-  const { supabase, templateName, recipientEmail, templateData = {}, idempotencyKey } = opts
+  const { supabase, templateName, recipientEmail, templateData = {}, idempotencyKey, replyTo } = opts
   try {
-    const result = await sendTemplateEmail(templateName, recipientEmail, { templateData, idempotencyKey })
+    const result = await sendTemplateEmail(templateName, recipientEmail, { templateData, idempotencyKey, ...(replyTo ? { replyTo } : {}) })
     if (!result.sent) {
       await logSend(supabase, { template_name: templateName, recipient_email: recipientEmail, status: 'suppressed' })
       return false

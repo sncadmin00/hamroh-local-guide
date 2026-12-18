@@ -24,6 +24,7 @@ export function SiteFooter() {
             <Link to="/privacy" className="hover:text-foreground">{t("footer.privacy")}</Link>
             <Link to="/refund-policy" className="hover:text-foreground">{t("footer.refunds")}</Link>
             <Link to="/offer" className="hover:text-foreground">Public Offer</Link>
+            <Link to="/delete-account" className="hover:text-foreground">{t("footer.deleteAccount")}</Link>
           </nav>
 
           <div className="flex items-center gap-2">

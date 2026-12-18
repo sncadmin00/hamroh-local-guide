@@ -346,7 +346,7 @@ function ReferralPanel({ code, clicks }: { code: string | null; clicks: number }
       </div>
     );
   }
-  const link = `https://hamroh-local-guide.lovable.app/?ref=${code}`;
+  const link = `https://hamrohim.com/?ref=${code}`;
   return (
     <div className="space-y-4">
       <div className="rounded-3xl bg-card p-6 ring-1 ring-border">

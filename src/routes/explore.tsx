@@ -15,7 +15,9 @@ export const Route = createFileRoute("/explore")({
       { name: "description", content: "Articles, guides and social highlights from around the world." },
       { property: "og:title", content: "Explore — Hamroh" },
       { property: "og:description", content: "Articles, guides and social highlights from around the world." },
+      { property: "og:url", content: "https://hamrohim.com/explore" },
     ],
+    links: [{ rel: "canonical", href: "https://hamrohim.com/explore" }],
   }),
   component: ExplorePage,
 });

@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { submitFeedback } from "@/lib/feedback.functions";
 import { useI18n } from "@/lib/i18n";
 
-const URL = "https://hamroh-local-guide.lovable.app/contact";
+const URL = "https://hamrohim.com/contact";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({

@@ -12,7 +12,9 @@ export const Route = createFileRoute("/faq")({
       { name: "description", content: "Frequently asked questions about booking local guides with Hamroh." },
       { property: "og:title", content: "FAQ — Hamroh" },
       { property: "og:description", content: "Frequently asked questions about booking local guides with Hamroh." },
+      { property: "og:url", content: "https://hamrohim.com/faq" },
     ],
+    links: [{ rel: "canonical", href: "https://hamrohim.com/faq" }],
   }),
   component: FaqPage,
 });

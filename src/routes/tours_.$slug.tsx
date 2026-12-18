@@ -14,7 +14,7 @@ import { listTourReviews } from "@/lib/reviews.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 
-const SITE_URL = "https://hamroh-local-guide.lovable.app";
+const SITE_URL = "https://hamrohim.com";
 
 export const Route = createFileRoute("/tours_/$slug")({
   loader: async ({ params }) => {

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/explore/$slug")({
     const m = loaderData?.meta;
     const title = m ? `${m.title} — Hamroh` : "Article — Hamroh";
     const description = m?.excerpt?.slice(0, 160) || "Read a travel story from Hamroh.";
-    const url = `https://hamroh-local-guide.lovable.app/explore/${params.slug}`;
+    const url = `https://hamrohim.com/explore/${params.slug}`;
     const meta: Array<Record<string, string>> = [
       { title },
       { name: "description", content: description },
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/explore/$slug")({
           publisher: {
             "@type": "Organization",
             name: "Hamroh",
-            url: "https://hamroh-local-guide.lovable.app",
+            url: "https://hamrohim.com",
           },
           mainEntityOfPage: url,
         }),

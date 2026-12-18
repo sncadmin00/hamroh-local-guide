@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal-content";
 
-const URL = "https://hamroh-local-guide.lovable.app/terms";
+const URL = "https://hamrohim.com/terms";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({

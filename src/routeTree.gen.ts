@@ -16,6 +16,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as BecomeAGuideRouteImport } from './routes/become-a-guide'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GuideRouteImport } from './routes/guide'
@@ -146,6 +147,11 @@ const BecomeAGuideRoute = BecomeAGuideRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExploreRoute = ExploreRouteImport.update({
@@ -689,6 +695,7 @@ export interface FileRoutesByFullPath {
   '/ai': typeof AiRouteWithChildren
   '/become-a-guide': typeof BecomeAGuideRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/explore': typeof ExploreRouteWithChildren
   '/faq': typeof FaqRoute
   '/guide': typeof GuideRoute
@@ -794,6 +801,7 @@ export interface FileRoutesByTo {
   '/ai': typeof AiRouteWithChildren
   '/become-a-guide': typeof BecomeAGuideRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/explore': typeof ExploreRouteWithChildren
   '/faq': typeof FaqRoute
   '/guide': typeof GuideRoute
@@ -899,6 +907,7 @@ export interface FileRoutesById {
   '/ai': typeof AiRouteWithChildren
   '/become-a-guide': typeof BecomeAGuideRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/explore': typeof ExploreRouteWithChildren
   '/faq': typeof FaqRoute
   '/guide': typeof GuideRoute
@@ -1006,6 +1015,7 @@ export interface FileRouteTypes {
     | '/ai'
     | '/become-a-guide'
     | '/contact'
+    | '/delete-account'
     | '/explore'
     | '/faq'
     | '/guide'
@@ -1111,6 +1121,7 @@ export interface FileRouteTypes {
     | '/ai'
     | '/become-a-guide'
     | '/contact'
+    | '/delete-account'
     | '/explore'
     | '/faq'
     | '/guide'
@@ -1215,6 +1226,7 @@ export interface FileRouteTypes {
     | '/ai'
     | '/become-a-guide'
     | '/contact'
+    | '/delete-account'
     | '/explore'
     | '/faq'
     | '/guide'
@@ -1321,6 +1333,7 @@ export interface RootRouteChildren {
   AiRoute: typeof AiRouteWithChildren
   BecomeAGuideRoute: typeof BecomeAGuideRoute
   ContactRoute: typeof ContactRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   ExploreRoute: typeof ExploreRouteWithChildren
   FaqRoute: typeof FaqRoute
   GuideRoute: typeof GuideRoute
@@ -1464,6 +1477,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/explore': {
@@ -2184,6 +2204,7 @@ const rootRouteChildren: RootRouteChildren = {
   AiRoute: AiRouteWithChildren,
   BecomeAGuideRoute: BecomeAGuideRoute,
   ContactRoute: ContactRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   ExploreRoute: ExploreRouteWithChildren,
   FaqRoute: FaqRoute,
   GuideRoute: GuideRoute,

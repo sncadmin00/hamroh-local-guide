@@ -12,7 +12,9 @@ export const Route = createFileRoute("/offer")({
     meta: [
       { title: "Public Offer · Hamroh" },
       { name: "description", content: "Hamroh public offer governing relations between guides, clients and the platform." },
+      { property: "og:url", content: "https://hamrohim.com/offer" },
     ],
+    links: [{ rel: "canonical", href: "https://hamrohim.com/offer" }],
   }),
   component: OfferPage,
 });

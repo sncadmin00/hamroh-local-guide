@@ -10,7 +10,9 @@ export const Route = createFileRoute("/how-it-works")({
       { name: "description", content: "Verified guides, multiple languages, instant booking. Here's how Hamroh works." },
       { property: "og:title", content: "How it works — Hamroh" },
       { property: "og:description", content: "Verified guides, multiple languages, instant booking." },
+      { property: "og:url", content: "https://hamrohim.com/how-it-works" },
     ],
+    links: [{ rel: "canonical", href: "https://hamrohim.com/how-it-works" }],
   }),
   component: HowItWorksPage,
 });

@@ -19,7 +19,9 @@ export const Route = createFileRoute("/guides")({
     meta: [
       { title: "All guides — Hamroh" },
       { name: "description", content: "Browse verified local guides in cities around the world." },
+      { property: "og:url", content: "https://hamrohim.com/guides" },
     ],
+    links: [{ rel: "canonical", href: "https://hamrohim.com/guides" }],
   }),
   component: GuidesPage,
 });
