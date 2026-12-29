@@ -2,7 +2,6 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { TelegramLoginButton } from "@/components/TelegramLoginButton";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndRedirect } from "@/lib/auth";
 import { getMyTelegramAccount, updateMyTelegramEmail } from "@/lib/telegram.functions";
@@ -18,7 +17,7 @@ import type { Word } from "./words";
 // Accounts created through Telegram get a technical address nobody should see.
 const real = (email?: string | null) => (email && !email.endsWith("@telegram.hamrohim.com") ? email : "");
 const ROWS: { page: CabPage; art: string; word: Word }[] = [{ page: "trip", art: "klyuch", word: "myBookings" }, { page: "fav", art: "granat", word: "saved" }, { page: "diary", art: "dnevnik", word: "diary" }, { page: "wallet", art: "koshelek", word: "wallet" }];
-type Edit = "" | "name" | "mail" | "pass" | "tg";
+type Edit = "" | "name" | "mail" | "pass";
 
 export function ProfilePage({ uid, data: { user } }: Room) {
   const { lang, w } = useWords();
@@ -35,7 +34,6 @@ export function ProfilePage({ uid, data: { user } }: Room) {
   if (!user) return null;
   const account = tg.data?.account, login = real(user.email), mail = login || account?.email || "", name = (user.user_metadata?.full_name ?? user.user_metadata?.name ?? "") as string;
   const hasPassword = !!login && !!ids.data?.some((i) => i.provider === "email");
-  const tgName = account ? (account.telegram_username ? `@${account.telegram_username}` : [account.first_name, account.last_name].filter(Boolean).join(" ") || c("tgOn")) : "";
 
   const toggle = async () => {
     const on = !push.data;
@@ -81,7 +79,6 @@ export function ProfilePage({ uid, data: { user } }: Room) {
       <button type="button" className="uR uN" role="switch" aria-checked={!!push.data} disabled={push.isPending} onClick={() => void toggle()}><i><Icon n="bell" /></i><span><b>{w("notifications")}</b></span><u /></button>
       {row("usr", c("name"), name, "name", name, form(<input required maxLength={80} autoComplete="name" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={c("name")} />))}
       {row("mail", c("email"), mail, "mail", mail, form(<input type="email" required autoComplete="email" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={c("email")} />))}
-      {row("chat", "Telegram", tgName, "tg", "", account ? <p className="nt hm-c">{c("tgOn")}</p> : <div className="uF hm-tg"><TelegramLoginButton mode="link" onLinked={() => void tg.refetch()} /></div>)}
       {login ? row("key", c("password"), "", "pass", "", form(<>{hasPassword ? <input type="password" required autoComplete="current-password" autoFocus value={old} onChange={(e) => setOld(e.target.value)} placeholder={c("oldPassword")} aria-label={c("oldPassword")} /> : null}<input type="password" required minLength={8} autoComplete="new-password" value={value} onChange={(e) => setValue(e.target.value)} placeholder={c("newPassword")} aria-label={c("newPassword")} /></>)) : null}
       <button type="button" className="nB" onClick={() => signOutAndRedirect("/")}>{w("signOut")}</button>
       <CabLink className="trl r" to={{ page: "me", w: "delete" }}>{w("deleteAccount")}</CabLink>

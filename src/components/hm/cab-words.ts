@@ -149,7 +149,6 @@ const CAB = {
   change: ["Изменить", "Özgartiriş", "Change"],
   mailSent: ["Подтвердите новый адрес по ссылке из письма", "Yangi manzilni xatdagi havola orqali tasdiqlang", "Confirm the new address with the link in the email"],
   telegram: ["Telegram", "Telegram", "Telegram"],
-  tgOn: ["Подключён", "Ulangan", "Connected"],
   tgOff: ["Отключить", "Uziş", "Disconnect"],
   tgConnect: ["Подключить", "Ulaş", "Connect"],
   passwordDone: ["Пароль изменён", "Parol özgartirildi", "Password changed"],
