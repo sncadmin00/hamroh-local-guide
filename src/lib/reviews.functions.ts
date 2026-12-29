@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { tashkent } from "@/lib/guide-trip.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
@@ -139,7 +140,7 @@ export const submitReview = createServerFn({ method: "POST" })
 
     const { data: booking, error: bErr } = await supabaseAdmin
       .from("bookings")
-      .select("id, user_id, guide_id, tour_id, status, date")
+      .select("id, user_id, guide_id, tour_id, status, date, start_time, duration_minutes")
       .eq("id", data.bookingId)
       .maybeSingle();
     if (bErr) throw new Error(bErr.message);
@@ -149,10 +150,9 @@ export const submitReview = createServerFn({ method: "POST" })
       throw new Error("This booking is not linked to a tour, so it cannot be reviewed.");
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tripDate = new Date(booking.date as unknown as string);
-    const tripPassed = tripDate.getTime() <= today.getTime();
+    // Without a start time the tour is over when its day is.
+    const ends = booking.start_time ? tashkent(booking.date, booking.start_time) + (booking.duration_minutes ?? 120) * 60000 : tashkent(booking.date) + 86400000;
+    const tripPassed = booking.status === "completed" || ends <= Date.now();
     const eligibleStatus = ["confirmed", "completed"].includes(String(booking.status));
     if (!eligibleStatus || !tripPassed) {
       throw new Error("You can leave a review only after the trip is over.");

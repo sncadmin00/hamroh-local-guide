@@ -1,0 +1,20 @@
+/* Booking page. Builds on home-page.css (.hh) and detail.css (.hd). */
+.hb-top{min-height:0}.hb-top>div{padding-top:92px}.hh .hb-top h1{font-size:clamp(46px,6vw,88px)}
+.hb-f{max-width:640px}.hb-f section+section{margin-top:clamp(36px,4vw,52px)}.hh .hb-f h2{font-size:clamp(29px,2.6vw,36px);margin-bottom:18px}
+.hb-f .hd-days{margin:0 0 12px}.hb-f .hd-gn{margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
+.hb-ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;outline-offset:6px}
+.hb-ch button{min-height:48px;border:1px solid var(--line);border-radius:8px;font-weight:600}.hb-la{display:flex;flex-wrap:wrap}.hb-la button{padding:0 20px}
+.hb-ch button:hover{border-color:var(--ink)}.hb-ch [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.hb-in{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hb-in label>span:first-child{display:block;font-weight:600;margin-bottom:8px}
+.hb-in input,.hb-w textarea{width:100%;min-height:56px;padding:0 16px;border:1px solid #8b94a5;border-radius:8px;background:#fff;color:var(--ink);font-size:17px}.hb-w textarea{padding:14px 16px;display:block}
+.hb-in input[aria-invalid=true]{border-color:#b3261e}
+.hb-w{margin-top:28px;border-bottom:1px solid var(--line)}.hb-w>div{max-width:none;padding-right:0}.hb-w summary{font-size:24px}
+.hb-tg{margin-top:18px}.hb-tg>*+*{margin-top:10px;width:auto;display:inline-block}
+.hb-sum .hd-gl{margin:0 0 18px}.hb-sum .hd-gl>:first-child{width:60px;height:60px;font-size:28px}
+.hb-w1{font:400 27px/1.2 var(--disp);min-height:1.2em}
+.hb-sum dl{margin:20px 0;padding:14px 0;border:solid var(--line);border-width:1px 0}.hb-sum dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:5px 0}.hb-sum dd{margin:0;font-weight:600}
+.hb-sum dl>:last-child{font-weight:700;padding-top:12px}.hb-sum dl>:last-child dd{font:400 30px/1 var(--disp);white-space:nowrap;text-align:right}.hb-sum dd small{display:block;margin-top:6px;font:400 14px/1 Onest,system-ui,sans-serif;color:var(--mute)}
+.hb-ok{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}.hb-ok input{width:22px;height:22px;flex:none;accent-color:var(--ink)}.hb-ok a{text-decoration:underline;text-underline-offset:3px}
+.hb-sum .hh-btn{margin-top:14px}.hh main .hh-btn:disabled{opacity:.6;cursor:default}
+.hb-done{min-height:min(88svh,820px)}.hh .hb-done .hh-btn{margin-top:34px}.hh .hb-done .hd-pl{font-size:18px;opacity:1;max-width:36em}
+@media(max-width:800px){.hb-in{grid-template-columns:1fr}.hb-top>div{padding-top:88px}.hb-done .hh-btn{width:100%}}

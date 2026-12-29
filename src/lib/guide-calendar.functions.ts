@@ -60,7 +60,8 @@ export const listMyCalendarEvents = createServerFn({ method: "POST" })
       .order("starts_at", { ascending: true });
 
     if (error) throw new Error(error.message);
-    return events ?? [];
+    // The guide's notes and texts for travellers live here too, but are shown in the new calendar.
+    return (events ?? []).filter((e) => !/^(note|bring|words)(:|$)/.test(String((e as { color?: string | null }).color ?? "")));
   });
 
 export const createCalendarEvent = createServerFn({ method: "POST" })

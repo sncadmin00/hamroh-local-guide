@@ -6,7 +6,8 @@
  *   guide_id,
  *   identity: { verified, phone, submitted_at, rejected_reason, passport_signed_url },
  *   license:  { licensed, licensed_at, license_signed_url },
- *   intro_video: { verified, submitted_at, rejected_reason, video_signed_url }
+ *   intro_video: { verified, submitted_at, rejected_reason, video_signed_url },
+ *   tax: { status, id }, commission_free_until
  * }
  */
 import { createFileRoute } from "@tanstack/react-router";
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/api/public/hooks/my-verification")({
         const { data: g, error } = await supabaseAdmin
           .from("guides")
           .select(
-            "id, identity_verified, identity_phone, identity_passport_url, identity_submitted_at, identity_rejected_reason, licensed, licensed_at, license_url, intro_video_url, intro_video_verified, intro_video_submitted_at, intro_video_rejected_reason",
+            "id, identity_verified, identity_phone, identity_passport_url, identity_submitted_at, identity_rejected_reason, licensed, licensed_at, license_url, intro_video_url, intro_video_verified, intro_video_submitted_at, intro_video_rejected_reason, tax_status, tax_id, commission_free_until",
           )
           .eq("user_id", auth.userId)
           .maybeSingle();
@@ -100,6 +101,8 @@ export const Route = createFileRoute("/api/public/hooks/my-verification")({
               rejected_reason: g.intro_video_rejected_reason,
               video_signed_url,
             },
+            tax: { status: g.tax_status ?? "none", id: g.tax_id },
+            commission_free_until: g.commission_free_until,
           },
           { headers: corsHeaders() },
         );

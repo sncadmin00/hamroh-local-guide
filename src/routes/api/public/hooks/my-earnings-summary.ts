@@ -10,13 +10,13 @@
  * }
  *
  * Returns: {
- *   currency: 'USD',
+ *   currency: 'UZS',
  *   commissionRate: number,             // e.g. 0.15
  *   period: { from, to },
  *   kpi: {
- *     monthTotalEarnings: number,       // net (USD) for completed bookings — current calendar month
- *     yearTotalEarnings: number,        // net (USD) for completed bookings — current calendar year
- *     lifetimeTotalEarnings: number,    // net (USD) all time
+ *     monthTotalEarnings: number,       // net (UZS) for completed bookings — current calendar month
+ *     yearTotalEarnings: number,        // net (UZS) for completed bookings — current calendar year
+ *     lifetimeTotalEarnings: number,    // net (UZS) all time
  *     pendingPayout: number,            // lifetime net − paid out
  *     paidOut: number,                  // sum of payouts.status='paid'
  *     completedExperiences: number,     // completed bookings — current calendar month
@@ -28,8 +28,9 @@
  *     avgBookingValue: number, bookingsCount: number,
  *   },
  * }
- * All amounts USD integers (rounded).
+ * All amounts UZS integers (rounded).
  */
+import { MONEY_COLUMNS, heldForGuide, sumMoney } from "@/lib/guide-money";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -166,7 +167,7 @@ export const Route = createFileRoute("/api/public/hooks/my-earnings-summary")({
         // Period bookings
         const { data: rows, error } = await sb
           .from("bookings")
-          .select("total, status")
+          .select(`status, ${MONEY_COLUMNS}`)
           .eq("guide_id", guideId)
           .gte("date", bounds.from)
           .lte("date", bounds.to);
@@ -177,48 +178,41 @@ export const Route = createFileRoute("/api/public/hooks/my-earnings-summary")({
           );
         }
         const completed = ((rows ?? []) as any[]).filter((b) => b.status === "completed");
-        const gross = completed.reduce((s, b) => s + Number(b.total ?? 0), 0);
-        const commission = gross * rate;
-        const net = gross - commission;
+        const { gross, commission, net } = sumMoney(completed, rate);
         const avg = completed.length ? gross / completed.length : 0;
 
         // KPI: this calendar month
         const month = periodBounds("month");
         const { data: monthRows } = await sb
           .from("bookings")
-          .select("total, status")
+          .select(`status, ${MONEY_COLUMNS}`)
           .eq("guide_id", guideId)
           .gte("date", month.from)
           .lte("date", month.to);
         const monthCompleted = ((monthRows ?? []) as any[]).filter(
           (b) => b.status === "completed",
         );
-        const monthGross = monthCompleted.reduce((s, b) => s + Number(b.total ?? 0), 0);
-        const monthNet = monthGross * (1 - rate);
+        const monthNet = sumMoney(monthCompleted, rate).net;
         const completedExperiences = monthCompleted.length;
 
         // KPI: this calendar year
         const year = periodBounds("year");
         const { data: yearRows } = await sb
           .from("bookings")
-          .select("total, status")
+          .select(`status, ${MONEY_COLUMNS}`)
           .eq("guide_id", guideId)
           .gte("date", year.from)
           .lte("date", year.to);
-        const yearGross = ((yearRows ?? []) as any[])
-          .filter((b) => b.status === "completed")
-          .reduce((s, b) => s + Number(b.total ?? 0), 0);
-        const yearNet = yearGross * (1 - rate);
+        const yearNet = sumMoney(((yearRows ?? []) as any[]).filter((b) => b.status === "completed"), rate).net;
 
         // Lifetime net & paid out
         const { data: lifetimeRows } = await sb
           .from("bookings")
-          .select("total")
+          .select(MONEY_COLUMNS)
           .eq("guide_id", guideId)
           .eq("status", "completed");
         const lifetimeList = (lifetimeRows ?? []) as any[];
-        const lifetimeGross = lifetimeList.reduce((s, b) => s + Number(b.total ?? 0), 0);
-        const lifetimeNet = lifetimeGross * (1 - rate);
+        const { gross: lifetimeGross, net: lifetimeNet } = sumMoney(lifetimeList, rate);
         const lifetimeAvg = lifetimeList.length ? lifetimeGross / lifetimeList.length : 0;
 
         const { data: payouts } = await sb
@@ -228,11 +222,11 @@ export const Route = createFileRoute("/api/public/hooks/my-earnings-summary")({
         const paidOut = ((payouts ?? []) as any[])
           .filter((p) => p.status === "paid")
           .reduce((s, p) => s + Number(p.amount ?? 0), 0);
-        const pendingPayout = Math.max(0, lifetimeNet - paidOut);
+        const pendingPayout = Math.max(0, heldForGuide(lifetimeList) - paidOut);
 
         return Response.json(
           {
-            currency: "USD",
+            currency: "UZS",
             commissionRate: rate,
             period: bounds,
             kpi: {

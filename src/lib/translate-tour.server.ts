@@ -1,5 +1,6 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { aiBusy, extractJsonObject } from "@/lib/ai-json.server";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 
 export type TourLang = "ru" | "uz" | "en";
@@ -26,6 +27,7 @@ export interface TourTranslationInput {
   highlights?: string[];
   included?: string[];
   not_included?: string[];
+  wear?: string;
 }
 
 export interface TourTranslationFields {
@@ -35,6 +37,7 @@ export interface TourTranslationFields {
   highlights: string[];
   included: string[];
   not_included: string[];
+  wear?: string;
 }
 
 export type TourTranslationOutput = Record<TourLang, TourTranslationFields>;
@@ -71,6 +74,7 @@ description_md: ${JSON.stringify(input.description_md ?? "")}
 highlights: ${JSON.stringify(input.highlights ?? [])}
 included: ${JSON.stringify(input.included ?? [])}
 not_included: ${JSON.stringify(input.not_included ?? [])}
+wear (what to wear or bring): ${JSON.stringify(input.wear ?? "")}
 
 Return one translations entry per target language (${targets.join(", ")}).`;
 }
@@ -86,6 +90,7 @@ const lenientTranslationsSchema = z.object({
       highlights: z.array(z.union([z.string(), z.number()]).transform(String)).optional().default([]),
       included: z.array(z.union([z.string(), z.number()]).transform(String)).optional().default([]),
       not_included: z.array(z.union([z.string(), z.number()]).transform(String)).optional().default([]),
+      wear: z.string().optional().default(""),
     }),
   ),
 });
@@ -101,26 +106,10 @@ const strictTranslationsSchema = z.object({
       highlights: z.array(z.string()),
       included: z.array(z.string()),
       not_included: z.array(z.string()),
+      wear: z.string(),
     }),
   ),
 });
-
-function extractJsonObject(text: string): unknown {
-  // First, direct parse
-  try { return JSON.parse(text); } catch {}
-  // Strip ```json ... ``` fences if present
-  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fence?.[1]) {
-    try { return JSON.parse(fence[1]); } catch {}
-  }
-  // Find the first '{' and matching last '}'
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start >= 0 && end > start) {
-    try { return JSON.parse(text.slice(start, end + 1)); } catch {}
-  }
-  throw new Error("No JSON object found in model output");
-}
 
 function collect(
   entries: Array<{ lang: TourLang } & TourTranslationFields>,
@@ -136,6 +125,7 @@ function collect(
         highlights: Array.isArray(t.highlights) ? t.highlights : [],
         included: Array.isArray(t.included) ? t.included : [],
         not_included: Array.isArray(t.not_included) ? t.not_included : [],
+        wear: t.wear ?? "",
       };
     }
   }
@@ -175,6 +165,7 @@ export async function translateTourFields(
     const msg = e instanceof Error ? e.message : String(e);
     console.warn("[translateTourFields] strict attempt failed:", msg);
     errors.push(`attempt 1: ${msg}`);
+    if (aiBusy(e)) return { translations: {}, ok: false, error: errors[0], attempts: 1 };
   }
 
   // Attempt 2: plain text, ask for JSON, parse leniently.
@@ -184,7 +175,7 @@ export async function translateTourFields(
       prompt: `${prompt}
 
 Reply with ONLY a JSON object of the shape:
-{ "translations": [ { "lang": "ru"|"en"|"uz", "title": string, "short_description": string, "description_md": string, "highlights": string[], "included": string[], "not_included": string[] } ] }
+{ "translations": [ { "lang": "ru"|"en"|"uz", "title": string, "short_description": string, "description_md": string, "highlights": string[], "included": string[], "not_included": string[], "wear": string } ] }
 No markdown fences, no commentary.`,
     });
     const raw = extractJsonObject(result.text);

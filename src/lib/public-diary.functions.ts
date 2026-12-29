@@ -36,21 +36,25 @@ export const getPublicDiary = createServerFn({ method: "GET" })
 
     const { data: row, error } = await supabasePublic
       .from("travel_diaries")
-      .select("id,title,city,start_date,end_date,cover_url,days,stats,is_public")
+      .select("id,user_id,title,city,start_date,end_date,cover_url,days,stats,is_public")
       .eq("id", data.id)
       .eq("is_public", true)
       .maybeSingle();
 
-    if (error || !row) return null;
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+
+    // Signed with the admin client, so only files from the owner's own folder: a diary must not open anybody else's photos.
+    const own = (p: unknown): p is string => typeof p === "string" && p.startsWith(`${row.user_id}/`) && !p.includes("..");
 
     // Collect all photo paths (+ cover), sign with admin, then map back
     const rawDays = (Array.isArray(row.days) ? row.days : []) as DiaryDay[];
     const coverPath =
-      row.cover_url && !/^https?:\/\//i.test(row.cover_url) ? row.cover_url : null;
+      own(row.cover_url) ? row.cover_url : null;
     const allPaths = Array.from(
       new Set(
         [
-          ...rawDays.flatMap((d) => (Array.isArray(d?.photos) ? d.photos : [])),
+          ...rawDays.flatMap((d) => (Array.isArray(d?.photos) ? d.photos : [])).filter(own),
           ...(coverPath ? [coverPath] : []),
         ].filter(Boolean),
       ),
@@ -61,7 +65,7 @@ export const getPublicDiary = createServerFn({ method: "GET" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: signed } = await supabaseAdmin.storage
         .from("traveler-media")
-        .createSignedUrls(allPaths, 60 * 60 * 24 * 7);
+        .createSignedUrls(allPaths, 60 * 60 * 24);
       if (signed) {
         for (const s of signed) {
           if (s.signedUrl && s.path) signedMap.set(s.path, s.signedUrl);
@@ -82,7 +86,7 @@ export const getPublicDiary = createServerFn({ method: "GET" })
       city: row.city,
       start_date: row.start_date,
       end_date: row.end_date,
-      cover_url: coverPath ? signedMap.get(coverPath) || null : row.cover_url,
+      cover_url: coverPath ? signedMap.get(coverPath) || null : /^https:\/\//i.test(row.cover_url ?? "") ? row.cover_url : null,
       days,
       stats: row.stats as PublicDiary["stats"],
     };

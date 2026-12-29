@@ -112,6 +112,12 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_guest_usage: {
+        Row: { created_at: string; id: string; who: string }
+        Insert: { created_at?: string; id?: string; who: string }
+        Update: { created_at?: string; id?: string; who?: string }
+        Relationships: []
+      }
       ai_usage_log: {
         Row: {
           created_at: string
@@ -366,6 +372,9 @@ export type Database = {
         Row: {
           adults: number
           cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          cancelled_free: boolean | null
           children: number
           commission_amount: number
           created_at: string
@@ -412,6 +421,9 @@ export type Database = {
         Insert: {
           adults?: number
           cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cancelled_free?: boolean | null
           children?: number
           commission_amount?: number
           created_at?: string
@@ -457,6 +469,9 @@ export type Database = {
         Update: {
           adults?: number
           cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          cancelled_free?: boolean | null
           children?: number
           commission_amount?: number
           created_at?: string
@@ -1428,10 +1443,15 @@ export type Database = {
       }
       guides: {
         Row: {
+          voice_rejected_reason: string | null
+          voice_submitted_at: string | null
+          voice_pending_path: string | null
+          voice_url: string | null
           avg_response_minutes: number | null
           bio: string
           buffer_minutes: number
           city_id: string
+          commission_free_until: string | null
           completed_tours_count: number
           cover_url: string | null
           created_at: string
@@ -1478,10 +1498,15 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          voice_rejected_reason?: string | null
+          voice_submitted_at?: string | null
+          voice_pending_path?: string | null
+          voice_url?: string | null
           avg_response_minutes?: number | null
           bio?: string
           buffer_minutes?: number
           city_id: string
+          commission_free_until?: string | null
           completed_tours_count?: number
           cover_url?: string | null
           created_at?: string
@@ -1527,10 +1552,15 @@ export type Database = {
           verified_languages?: NonNullable<Json>
         }
         Update: {
+          voice_rejected_reason?: string | null
+          voice_submitted_at?: string | null
+          voice_pending_path?: string | null
+          voice_url?: string | null
           avg_response_minutes?: number | null
           bio?: string
           buffer_minutes?: number
           city_id?: string
+          commission_free_until?: string | null
           completed_tours_count?: number
           cover_url?: string | null
           created_at?: string
@@ -1712,6 +1742,7 @@ export type Database = {
           cash_bookings_count: number
           cash_commission_to_us: number
           cash_revenue: number
+          cash_service_fee: number
           created_at: string
           direction: string
           due_date: string | null
@@ -1737,6 +1768,7 @@ export type Database = {
           cash_bookings_count?: number
           cash_commission_to_us?: number
           cash_revenue?: number
+          cash_service_fee?: number
           created_at?: string
           direction: string
           due_date?: string | null
@@ -1761,6 +1793,7 @@ export type Database = {
           cash_bookings_count?: number
           cash_commission_to_us?: number
           cash_revenue?: number
+          cash_service_fee?: number
           created_at?: string
           direction?: string
           due_date?: string | null
@@ -2114,6 +2147,8 @@ export type Database = {
       }
       place_suggestions: {
         Row: {
+          place_id: string | null
+          checked_at: string | null
           address: string
           admin_note: string | null
           category: string
@@ -2136,6 +2171,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          place_id?: string | null
+          checked_at?: string | null
           address?: string
           admin_note?: string | null
           category?: string
@@ -2157,6 +2194,8 @@ export type Database = {
           submitted_by?: string | null
         }
         Update: {
+          place_id?: string | null
+          checked_at?: string | null
           address?: string
           admin_note?: string | null
           category?: string
@@ -2595,6 +2634,39 @@ export type Database = {
         }
         Relationships: []
       }
+      support_messages: {
+        Row: {
+          body: string
+          created_at: string
+          from_team: boolean
+          id: string
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          from_team?: boolean
+          id?: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          from_team?: boolean
+          id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      support_threads: {
+        Row: { closed_at: string | null; user_id: string }
+        Insert: { closed_at?: string | null; user_id: string }
+        Update: { closed_at?: string | null; user_id?: string }
+        Relationships: []
+      }
       telegram_accounts: {
         Row: {
           created_at: string
@@ -2778,9 +2850,13 @@ export type Database = {
       }
       tours: {
         Row: {
+          wear_en: string | null
+          wear_uz: string | null
+          wear_ru: string | null
+          wear: string
           base_language: string
           children_free_under: number
-          city_id: string
+          city_id: string | null
           cover_url: string | null
           created_at: string
           description_md: string
@@ -2826,6 +2902,7 @@ export type Database = {
           pricing_mode: string
           pricing_modes: string[]
           published: boolean
+          published_at: string | null
           rating: number
           rejection_reason: string | null
           reviews_count: number
@@ -2845,9 +2922,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          wear_en?: string | null
+          wear_uz?: string | null
+          wear_ru?: string | null
+          wear?: string
           base_language?: string
           children_free_under?: number
-          city_id: string
+          city_id?: string | null
           cover_url?: string | null
           created_at?: string
           description_md?: string
@@ -2893,6 +2974,7 @@ export type Database = {
           pricing_mode?: string
           pricing_modes?: string[]
           published?: boolean
+          published_at?: string | null
           rating?: number
           rejection_reason?: string | null
           reviews_count?: number
@@ -2911,9 +2993,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          wear_en?: string | null
+          wear_uz?: string | null
+          wear_ru?: string | null
+          wear?: string
           base_language?: string
           children_free_under?: number
-          city_id?: string
+          city_id?: string | null
           cover_url?: string | null
           created_at?: string
           description_md?: string
@@ -2959,6 +3045,7 @@ export type Database = {
           pricing_mode?: string
           pricing_modes?: string[]
           published?: boolean
+          published_at?: string | null
           rating?: number
           rejection_reason?: string | null
           reviews_count?: number
@@ -3077,6 +3164,24 @@ export type Database = {
           start_date?: string | null
           total?: number
           travelers?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trip_plans: {
+        Row: {
+          cities: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cities?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cities?: Json
           updated_at?: string
           user_id?: string
         }
@@ -3385,6 +3490,15 @@ export type Database = {
       }
     }
     Functions: {
+      tour_stats: {
+        Args: never
+        Returns: {
+          advance_bookings: number
+          bookings: number | null
+          published_at: string | null
+          tour_id: string
+        }[]
+      }
       generate_guide_referral_code: { Args: { _base: string }; Returns: string }
       generate_user_referral_code: {
         Args: Record<PropertyKey, never>

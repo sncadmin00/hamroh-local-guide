@@ -1,0 +1,8 @@
+/* A traveller's diary opened by a link. */
+.dy{padding:clamp(48px,7.5vw,104px) var(--pad) 0;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.9fr);gap:clamp(24px,5vw,80px);align-items:start}
+.dy h2{font-size:clamp(38px,4.4vw,64px)}.dy p{font-size:19px;max-width:34em;white-space:pre-line;overflow-wrap:anywhere}.dy h2+p{margin-top:16px}
+.dy>div:first-child:last-child{grid-column:1/-1}
+.dy-p{columns:2;column-gap:10px}.dy-p img{display:block;width:100%;height:auto;min-height:120px;border-radius:10px;margin-bottom:10px;break-inside:avoid;background:#eef1f5}.dy-p.odd img:first-child{column-span:all}
+.dy+.tp-sh{padding-top:clamp(36px,5vw,64px)}
+@media(min-width:801px){.dy>div:first-child:not(:last-child){position:sticky;top:32px}}
+@media(max-width:800px){.dy{grid-template-columns:minmax(0,1fr);gap:20px}.dy-p{column-gap:8px}.dy-p img{margin-bottom:8px}}

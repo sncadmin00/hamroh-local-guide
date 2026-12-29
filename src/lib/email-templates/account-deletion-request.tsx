@@ -40,7 +40,7 @@ export const template = {
   component: Email,
   subject: 'Account deletion request — Hamroh',
   displayName: 'Account deletion request (admin)',
-  to: 'admin@runonark.com',
+  to: 'hello@hamrohim.com',
   previewData: {
     email: 'traveler@example.com',
     reason: 'I no longer use the app.',

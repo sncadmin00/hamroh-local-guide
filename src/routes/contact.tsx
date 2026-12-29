@@ -33,9 +33,9 @@ function ContactPage() {
   const [sent, setSent] = useState(false);
 
   const L = {
-    en: { h: "Get in touch", sub: "Questions, feedback, or partnership ideas — we read every message.", name: "Your name", email: "Email", message: "Message", send: "Send", sent: "Thanks! We'll get back to you soon." },
-    ru: { h: "Связаться с нами", sub: "Вопросы, отзывы или идеи партнёрства — мы читаем каждое сообщение.", name: "Ваше имя", email: "Email", message: "Сообщение", send: "Отправить", sent: "Спасибо! Скоро ответим." },
-    uz: { h: "Biz bilan bog'laning", sub: "Savollar, fikrlar yoki hamkorlik takliflari — har bir xabarni o'qiymiz.", name: "Ismingiz", email: "Email", message: "Xabar", send: "Yuborish", sent: "Rahmat! Tez orada javob beramiz." },
+    en: { h: "Get in touch", sub: "Questions, feedback, or partnership ideas.", name: "Your name", email: "Email", message: "Message", send: "Send", sent: "Thanks! We'll get back to you soon." },
+    ru: { h: "Связаться с нами", sub: "Вопросы, отзывы или идеи партнёрства.", name: "Ваше имя", email: "Email", message: "Сообщение", send: "Отправить", sent: "Спасибо! Скоро ответим." },
+    uz: { h: "Biz bilan bog'laning", sub: "Savollar, fikrlar yoki hamkorlik takliflari.", name: "Ismingiz", email: "Email", message: "Xabar", send: "Yuborish", sent: "Rahmat! Tez orada javob beramiz." },
   }[lang] ?? null;
   const t = L!;
 
@@ -60,6 +60,7 @@ function ContactPage() {
       <main className="flex-1 container mx-auto max-w-xl px-4 py-12 md:py-16">
         <h1 className="font-display text-3xl md:text-4xl font-semibold">{t.h}</h1>
         <p className="mt-3 text-muted-foreground">{t.sub}</p>
+        <a href="mailto:hello@hamrohim.com" className="mt-1 inline-flex min-h-11 items-center font-semibold hover:underline">hello@hamrohim.com</a>
 
         {sent ? (
           <div className="mt-8 rounded-2xl bg-primary/10 p-6 text-primary">{t.sent}</div>

@@ -8,21 +8,29 @@
  * stay in lockstep.
  */
 import { z } from "zod";
+import { languagePct, readFeeRate, travellerPrice } from "@/lib/price";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
 import { normalizeLocale } from "@/lib/email-templates/_i18n";
 import { bookingDetailsText, sendTelegramMessage } from "@/lib/telegram-notifications.server";
 import { createNotification } from "@/lib/notifications.server";
 import { mirrorBookingToGoogle } from "@/lib/google-calendar.server";
+import { tashkent } from "@/lib/guide-trip.server";
+import { maskContacts } from "@/lib/mask-contacts";
+import { findOwnSlot, isDate, isPublicGuide, loadGuideTime, todayTashkent } from "@/lib/slot-rules.server";
 
 const APP_BASE_URL = "https://hamrohim.com";
 
+/**
+ * The mobile app still sends duration, contacts and payment method. They are accepted and ignored:
+ * the server takes them from the tour and the account.
+ */
 export const bookingSchema = z
   .object({
     tour_id: z.string().uuid(),
     slot_id: z.string().uuid().nullable().optional(),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    start_time: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).optional(),
+    date: z.string().refine(isDate, "Invalid date"),
+    start_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/).optional(),
     duration_minutes: z.number().int().min(30).max(720).optional(),
     adults: z.number().int().min(1).max(50),
     children: z.number().int().min(0).max(50).default(0),
@@ -41,11 +49,10 @@ export const bookingSchema = z
     source: z.string().max(64).optional(),
     locale: z.enum(["ru", "uz", "en"]).optional(),
     payment_method: z.enum(["cash", "online"]).default("cash"),
+    /** What the traveller saw. A different amount stops the booking instead of surprising them. */
+    expected_total: z.number().int().nonnegative().optional(),
     offer_version: z.string().min(1).max(40),
     offer_accepted: z.literal(true),
-  })
-  .refine((d) => d.customer_email || d.customer_telegram_chat_id, {
-    message: "Email or Telegram contact is required",
   });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
@@ -195,6 +202,11 @@ export function computeBasePrice(
   return { base_price: tier.price, pricing_mode: mode, resolved_tier: tier };
 }
 
+// Values allowed by the bookings_source_check constraint.
+const SOURCES = ["web", "instagram", "facebook", "telegram", "whatsapp", "other", "mobile"];
+
+const busyError = () => Object.assign(new Error("This time is already booked. Please choose another time."), { code: "TIME_CONFLICT" });
+
 export type BookingCoreResult = { id: string; status: string };
 
 export const quoteSchema = z.object({
@@ -228,12 +240,12 @@ export async function quoteBookingCore(input: QuoteInput): Promise<PriceQuote> {
   const { data: tour, error: tourErr } = await supabaseAdmin
     .from("tours")
     .select(
-      "id, price_from, pricing_mode, base_language, language_multipliers, group_prices, pricing_modes, fixed_price, fixed_max_guests, per_person_price, group_tiers, max_guests, published",
+      "id, price_from, pricing_mode, base_language, language_multipliers, group_prices, pricing_modes, fixed_price, fixed_max_guests, per_person_price, group_tiers, max_guests, published, guide_id",
     )
     .eq("id", input.tour_id)
     .maybeSingle();
   if (tourErr) throw new Error(tourErr.message);
-  if (!tour || !(tour as any).published) throw new Error("Tour not available");
+  if (!tour || !(tour as any).published || !(await isPublicGuide((tour as any).guide_id))) throw new Error("Tour not available");
 
   const pricing = readTourPricing(tour as any);
   const { base_price, pricing_mode, resolved_tier } = computeBasePrice(
@@ -242,25 +254,16 @@ export async function quoteBookingCore(input: QuoteInput): Promise<PriceQuote> {
     input.pricing_mode,
   );
 
-  const langMults = ((tour as any).language_multipliers ?? {}) as Record<string, number>;
-  const baseLanguage = (tour as any).base_language as string | null;
   const lang = input.language ?? null;
-  const mult = !lang || lang === baseLanguage ? 0 : Number(langMults[lang] ?? 0);
-  const subtotal = Math.round(base_price * (1 + mult / 100));
+  const mult = languagePct(tour as any, lang);
 
   const { data: sfSetting } = await supabaseAdmin
     .from("app_settings")
     .select("value")
     .eq("key", "hamroh_service_fee_rate")
     .maybeSingle();
-  const sfRaw = (sfSetting as any)?.value;
-  const serviceFeeRate = typeof sfRaw === "number" ? sfRaw : Number(sfRaw);
-  const effectiveServiceFeeRate =
-    Number.isFinite(serviceFeeRate) && serviceFeeRate >= 0 && serviceFeeRate < 1
-      ? serviceFeeRate
-      : 0.05;
-  const fee = Math.round(subtotal * effectiveServiceFeeRate);
-  const total = subtotal + fee;
+  const effectiveServiceFeeRate = readFeeRate((sfSetting as any)?.value);
+  const { subtotal, fee, total } = travellerPrice(base_price, mult, effectiveServiceFeeRate);
 
   return {
     base_price,
@@ -269,7 +272,7 @@ export async function quoteBookingCore(input: QuoteInput): Promise<PriceQuote> {
     service_fee: fee,
     service_fee_rate: effectiveServiceFeeRate,
     total,
-    currency: "USD",
+    currency: "UZS",
     pricing_mode,
     available_modes: pricing.available_modes,
     resolved_tier,
@@ -279,9 +282,8 @@ export async function quoteBookingCore(input: QuoteInput): Promise<PriceQuote> {
 
 /**
  * Create a booking with full server-authoritative validation, pricing,
- * and side-effects. Callers MUST pass an already-resolved user id
- * (or null for guest bookings); this function never trusts client-supplied
- * user_id fields.
+ * and side-effects. Callers MUST pass an already-resolved user id; guests are
+ * refused. This function never trusts client-supplied user_id fields.
  *
  * Throws Error with a human-readable message on validation failure.
  * DB triggers handle: commission/payout math, slot reservation,
@@ -292,6 +294,9 @@ export async function createBookingCore(
   authedUserId: string | null,
 ): Promise<BookingCoreResult> {
   const clientLocale = normalizeLocale(data.locale);
+
+  // The guide and the tourist only meet in the Hamroh chat, and a chat needs an account on both sides.
+  if (!authedUserId) throw new Error("Please sign in to book a tour.");
 
   // Verify accepted offer version is the current one
   const { data: currentOffer, error: offerErr } = await supabaseAdmin
@@ -316,18 +321,29 @@ export async function createBookingCore(
     .eq("id", data.tour_id)
     .maybeSingle();
   if (tourErr) throw new Error(tourErr.message);
-  if (!tour || !tour.published) throw new Error("Tour not available");
+  if (!tour || !tour.published || !(await isPublicGuide(tour.guide_id))) throw new Error("Tour not available");
+  const startsAt = data.start_time ? tashkent(data.date, data.start_time) : null;
+  if (data.date < todayTashkent() || (startsAt !== null && startsAt <= Date.now())) throw new Error("Tour date has already passed.");
+  const minutes = Math.max(30, Math.round(Number(tour.duration_hours) * 60) || 120);
+  const customerName = maskContacts(data.customer_name);
+  const notes = maskContacts(data.notes ?? "");
 
-  const langMults = ((tour as any).language_multipliers ?? {}) as Record<string, number>;
-  const baseLanguage = (tour as any).base_language as string | null;
+  // Where to write to the traveller comes from the account, never from the request.
+  const [{ data: account }, { data: telegram }] = await Promise.all([
+    supabaseAdmin.auth.admin.getUserById(authedUserId),
+    supabaseAdmin.from("telegram_accounts").select("email, telegram_user_id, telegram_chat_id, telegram_username").eq("user_id", authedUserId).maybeSingle(),
+  ]);
+  if (!account?.user) throw new Error("Please sign in to book a tour.");
+  const authEmail = account.user.email && !account.user.email.endsWith("@telegram.hamrohim.com") ? account.user.email : null;
+  const customerEmail = authEmail ?? telegram?.email ?? null;
+
 
   const pricing = readTourPricing(tour as any);
   const { base_price: basePrice, pricing_mode: resolvedMode, resolved_tier: resolvedTier } =
     computeBasePrice(pricing, data.adults, data.pricing_mode);
 
   const lang = data.language ?? null;
-  const mult = !lang || lang === baseLanguage ? 0 : Number(langMults[lang] ?? 0);
-  const subtotal = Math.round(basePrice * (1 + mult / 100));
+  const mult = languagePct(tour as any, lang);
 
   // Prevent guides from booking their own tour
   if (authedUserId) {
@@ -347,17 +363,13 @@ export async function createBookingCore(
     .select("value")
     .eq("key", "hamroh_service_fee_rate")
     .maybeSingle();
-  const sfRaw = (sfSetting as any)?.value;
-  const serviceFeeRate = typeof sfRaw === "number" ? sfRaw : Number(sfRaw);
-  const effectiveServiceFeeRate =
-    Number.isFinite(serviceFeeRate) && serviceFeeRate >= 0 && serviceFeeRate < 1
-      ? serviceFeeRate
-      : 0.05;
-  const fee = Math.round(subtotal * effectiveServiceFeeRate);
-  const total = subtotal + fee;
+  const effectiveServiceFeeRate = readFeeRate((sfSetting as any)?.value);
+  const { subtotal, fee, total } = travellerPrice(basePrice, mult, effectiveServiceFeeRate);
+  if (data.expected_total != null && data.expected_total !== total) throw new Error(`PRICE_CHANGED: the price is now ${total}.`);
 
   const totalGuests = data.adults + data.children;
-  const isInstant = !!data.slot_id;
+  const slotId = data.slot_id ? await findOwnSlot(data.slot_id, tour.guide_id, data.date, data.start_time) : null;
+  const isInstant = !!slotId;
   const experienceLabel = data.language ? `${tour.title} (${data.language})` : tour.title;
 
   // Compute response deadline based on how soon the tour starts
@@ -365,7 +377,7 @@ export async function createBookingCore(
   if (!isInstant) {
     const rawTime = data.start_time ?? "12:00";
     const normalizedTime = rawTime.length >= 8 ? rawTime.slice(0, 8) : `${rawTime}:00`;
-    const tourStart = new Date(`${data.date}T${normalizedTime}`);
+    const tourStart = new Date(`${data.date}T${normalizedTime}+05:00`);
     const hoursUntilTour = (tourStart.getTime() - Date.now()) / 3600000;
     let responseHours = 24;
     if (hoursUntilTour < 24) responseHours = 2;
@@ -377,30 +389,39 @@ export async function createBookingCore(
     expiresAt = new Date(Math.max(deadlineMs, Date.now() + 30 * 60000)).toISOString();
   }
 
+  {
+    const time = await loadGuideTime(tour.guide_id, data.date, data.date);
+    const day = tashkent(data.date);
+    // Without a start time the guide still picks one, so only a fully closed day is refused.
+    const free = data.start_time
+      ? time.isFree(data.date, data.start_time, minutes)
+      : !time.closed.some(([s, e]) => Math.min(e, day + 86400000) - Math.max(s, day) >= 23 * 3600000);
+    if (!free) throw busyError();
+  }
+
   const insertPayload = {
     tour_id: tour.id,
     guide_id: tour.guide_id,
-    slot_id: data.slot_id ?? null,
+    slot_id: slotId,
     experience: experienceLabel,
     language: data.language ?? null,
     date: data.date,
     start_time: data.start_time ?? null,
-    duration_minutes:
-      data.duration_minutes ?? Math.round(Number(tour.duration_hours) * 60) ?? 120,
+    duration_minutes: minutes,
     guests: totalGuests,
     adults: data.adults,
     children: data.children,
     group_category: data.group_category ?? null,
-    customer_name: data.customer_name,
-    customer_email: data.customer_email || null,
-    customer_telegram_user_id: data.customer_telegram_user_id ?? null,
-    customer_telegram_chat_id: data.customer_telegram_chat_id ?? null,
-    customer_telegram_username: data.customer_telegram_username ?? null,
-    notes: data.notes ?? "",
+    customer_name: customerName,
+    customer_email: customerEmail,
+    customer_telegram_user_id: telegram?.telegram_user_id ?? null,
+    customer_telegram_chat_id: telegram?.telegram_chat_id ?? null,
+    customer_telegram_username: telegram?.telegram_username ?? null,
+    notes,
     tour_price: subtotal,
     total,
-    payment_method: data.payment_method,
-    source: data.source ?? "web",
+    payment_method: "cash",
+    source: SOURCES.includes(data.source ?? "web") ? data.source ?? "web" : "other",
     user_id: authedUserId,
     status: isInstant ? "confirmed" : "pending",
     locale: clientLocale,
@@ -414,12 +435,8 @@ export async function createBookingCore(
     .select("id, status")
     .single();
   if (error) {
-    // Trigger bookings_prevent_time_conflict raises with "TIME_CONFLICT:" prefix
-    if (error.message?.includes("TIME_CONFLICT")) {
-      const err = new Error("This time is already booked. Please choose another time.");
-      (err as any).code = "TIME_CONFLICT";
-      throw err;
-    }
+    // The same check inside the database catches two people booking at once.
+    if (/TIME_CONFLICT|TIME_BLOCKED/.test(error.message ?? "")) throw busyError();
     throw new Error(error.message);
   }
 
@@ -435,22 +452,13 @@ export async function createBookingCore(
     const guideLocale = normalizeLocale(guide?.locale);
     const status = (row.status as "confirmed" | "pending") ?? "pending";
 
-    let notificationEmail = data.customer_email || null;
-    if (!notificationEmail && authedUserId) {
-      const { data: clientTelegram } = await supabaseAdmin
-        .from("telegram_accounts")
-        .select("email")
-        .eq("user_id", authedUserId)
-        .maybeSingle();
-      notificationEmail = clientTelegram?.email ?? null;
-    }
-    if (notificationEmail) {
+    if (customerEmail) {
       await enqueueTransactionalEmail({
         supabase: supabaseAdmin,
         templateName: "booking-confirmation-client",
-        recipientEmail: notificationEmail,
+        recipientEmail: customerEmail,
         templateData: {
-          customerName: data.customer_name,
+          customerName,
           guideName,
           experience: experienceLabel,
           date: data.date,
@@ -465,17 +473,8 @@ export async function createBookingCore(
       });
     }
 
-    let clientChatId = data.customer_telegram_chat_id ?? null;
-    if (!clientChatId && authedUserId) {
-      const { data: clientTelegram } = await supabaseAdmin
-        .from("telegram_accounts")
-        .select("telegram_chat_id")
-        .eq("user_id", authedUserId)
-        .maybeSingle();
-      clientChatId = clientTelegram?.telegram_chat_id ?? null;
-    }
     await sendTelegramMessage(
-      clientChatId,
+      telegram?.telegram_chat_id ?? null,
       bookingDetailsText({
         title: status === "confirmed" ? "Booking confirmed" : "Booking request received",
         guideName,
@@ -495,7 +494,7 @@ export async function createBookingCore(
         entityId: row.id,
         entityType: "booking",
         title: status === "confirmed" ? "Booking confirmed" : "Booking request sent",
-        body: guideName ? `${experienceLabel} with ${guideName}` : experienceLabel,
+        body: guideName ? `${experienceLabel}, ${guideName}` : experienceLabel,
         icon: status === "confirmed" ? "✅" : "📅",
         link: `/my-bookings`,
       });
@@ -514,14 +513,14 @@ export async function createBookingCore(
           recipientEmail: guideEmail,
           templateData: {
             guideName,
-            customerName: data.customer_name,
-            customerEmail: data.customer_email || "Telegram",
+            customerName,
             experience: experienceLabel,
             date: data.date,
             startTime: data.start_time,
             guests: totalGuests,
-            total,
-            notes: data.notes,
+            // The guide works with their own price, without the service fee.
+            total: subtotal,
+            notes,
             bookingUrl: `${APP_BASE_URL}/guide`,
             status,
             locale: guideLocale,
@@ -538,7 +537,7 @@ export async function createBookingCore(
         guideTelegram?.telegram_chat_id,
         bookingDetailsText({
           title: "New booking request",
-          customerName: data.customer_name,
+          customerName,
           experience: experienceLabel,
           date: data.date,
           startTime: data.start_time,
@@ -554,7 +553,7 @@ export async function createBookingCore(
         entityId: row.id,
         entityType: "booking",
         title: status === "confirmed" ? "New booking" : "New booking request",
-        body: `${data.customer_name} — ${experienceLabel}`,
+        body: `${customerName} — ${experienceLabel}`,
         icon: "📅",
         link: `/guide`,
       });

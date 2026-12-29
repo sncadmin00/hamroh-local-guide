@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { maskContacts } from "@/lib/mask-contacts";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // List chat threads = bookings the user is part of (as client or guide), with last message preview
@@ -17,7 +18,7 @@ export const listMessageThreads = createServerFn({ method: "GET" })
 
     let query = supabase
       .from("bookings")
-      .select("id, experience, date, status, user_id, guide_id, guides(name, photo_url)")
+      .select("id, experience, date, status, user_id, guide_id, customer_name, guides(name, photo_url)")
       .order("created_at", { ascending: false });
 
     if (guideIds.length > 0) {
@@ -55,8 +56,9 @@ export const listMessageThreads = createServerFn({ method: "GET" })
       date: b.date,
       status: b.status,
       role: b.user_id === userId ? "client" as const : "guide" as const,
-      counterpart_name: (b as { guides?: { name?: string } }).guides?.name ?? "Guide",
-      counterpart_photo: (b as { guides?: { photo_url?: string } }).guides?.photo_url ?? null,
+      // A guide sees the traveller, a traveller sees the guide.
+      counterpart_name: b.user_id === userId ? ((b as { guides?: { name?: string } }).guides?.name ?? "Hamroh") : b.customer_name,
+      counterpart_photo: b.user_id === userId ? ((b as { guides?: { photo_url?: string } }).guides?.photo_url ?? null) : null,
       last_message: lastByBooking.get(b.id) ?? null,
       unread: unreadByBooking.get(b.id) ?? 0,
     }));
@@ -104,7 +106,7 @@ export const getMessageThread = createServerFn({ method: "GET" })
         counterpart_name: role === "client"
           ? ((booking as { guides?: { name?: string } }).guides?.name ?? "Guide")
           : booking.customer_name,
-        counterpart_photo: (booking as { guides?: { photo_url?: string } }).guides?.photo_url ?? null,
+        counterpart_photo: role === "client" ? ((booking as { guides?: { photo_url?: string } }).guides?.photo_url ?? null) : null,
       },
       role,
       messages: messages ?? [],
@@ -140,7 +142,7 @@ export const sendMessage = createServerFn({ method: "POST" })
         booking_id: data.booking_id,
         sender_id: userId,
         sender_role: role,
-        body: data.body,
+        body: maskContacts(data.body),
       })
       .select("id, sender_id, sender_role, body, created_at, read_at")
       .single();

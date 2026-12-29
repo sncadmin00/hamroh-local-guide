@@ -8,23 +8,23 @@ import { createNotification } from "@/lib/notifications.server";
 const APP_BASE_URL = "https://hamrohim.com";
 
 const welcomeSchema = z.object({
-  email: z.string().email().max(255),
-  name: z.string().max(120).optional(),
+  user_id: z.string().uuid(),
   locale: z.enum(["ru", "uz", "en"]).optional(),
 });
 
-/** Welcome email after signup. Public (signup is anon-callable). */
+/** Welcome email after signup. There may be no session yet, so it only goes to an account created minutes ago, once. */
 export const sendWelcomeEmail = createServerFn({ method: "POST" })
   .inputValidator((input) => welcomeSchema.parse(input))
   .handler(async ({ data }) => {
-    const email = data.email.trim().toLowerCase();
     try {
+      const { data: found } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+      const email = found?.user?.email?.toLowerCase();
+      if (!email || Date.now() - Date.parse(found.user!.created_at) > 10 * 60000) return { ok: true };
       await enqueueTransactionalEmail({
         supabase: supabaseAdmin,
         templateName: "welcome",
         recipientEmail: email,
         templateData: {
-          name: data.name,
           exploreUrl: `${APP_BASE_URL}/`,
           locale: data.locale ?? "ru",
         },

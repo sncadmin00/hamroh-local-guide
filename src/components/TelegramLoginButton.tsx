@@ -1,11 +1,18 @@
 import { useEffect, useId, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n";
 import {
   getTelegramBotUsername,
   linkTelegramAccount,
   signInWithTelegram,
 } from "@/lib/telegram.functions";
+
+const T = {
+  linked: { en: "Telegram is connected", ru: "Telegram подключён", uz: "Telegram ulandi" },
+  taken: { en: "This Telegram is already connected to another account", ru: "Этот Telegram уже подключён к другому аккаунту", uz: "Bu Telegram boshqa hisobga ulangan" },
+  failed: { en: "Telegram did not respond. Please try again.", ru: "Telegram не ответил. Попробуйте ещё раз.", uz: "Telegram javob bermadi. Qayta urinib ko'ring." },
+};
 
 type TelegramPayload = {
   id: number;
@@ -30,6 +37,7 @@ export function TelegramLoginButton({
   mode: "signin" | "link";
   onLinked?: () => void;
 }) {
+  const { lang } = useI18n();
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const callbackName = `telegramAuth_${rawId}` as const;
   const [botUsername, setBotUsername] = useState<string | null>(null);
@@ -44,7 +52,8 @@ export function TelegramLoginButton({
       .then((username) => {
         if (!cancelled) setBotUsername(username);
       })
-      .catch((error) => toast.error(error instanceof Error ? error.message : "Telegram is unavailable"))
+      // Without the bot there is nothing to press: the other ways to sign in stay.
+      .catch((error) => console.error("Telegram is unavailable", error))
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
@@ -64,10 +73,10 @@ export function TelegramLoginButton({
           return;
         }
         await linkAccount({ data: user });
-        toast.success("Telegram linked");
+        toast.success(T.linked[lang]);
         onLinked?.();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Telegram verification failed");
+        toast.error(/already linked/i.test(error instanceof Error ? error.message : "") ? T.taken[lang] : T.failed[lang]);
       } finally {
         setLoading(false);
       }
@@ -91,8 +100,9 @@ export function TelegramLoginButton({
       delete window[callbackName];
       container.innerHTML = "";
     };
-  }, [botUsername, callbackName, linkAccount, mode, onLinked, signIn]);
+  }, [botUsername, callbackName, lang, linkAccount, mode, onLinked, signIn]);
 
+  if (!loading && !botUsername) return null;
   return (
     <div className="w-full">
       {loading && (

@@ -3,6 +3,31 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+/** The auth API returns users page by page. */
+async function allUsers() {
+  const perPage = 1000;
+  const users = [];
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
+    if (error) throw new Error(error.message);
+    users.push(...data.users);
+    if (data.users.length < perPage) break;
+  }
+  return users;
+}
+
+/** One request returns at most 1000 rows. */
+async function allRows<R>(page: (from: number, to: number) => PromiseLike<{ data: R[] | null; error: { message: string } | null }>) {
+  const size = 1000, rows: R[] = [];
+  for (let from = 0; from < 100 * size; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < size) break;
+  }
+  return rows;
+}
+
 async function assertAdmin(userId: string) {
   const { data: isAdmin } = await supabaseAdmin.rpc("has_role", {
     _user_id: userId,
@@ -16,26 +41,33 @@ export const listAppUsers = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.userId);
 
-    const { data: list, error } = await supabaseAdmin.auth.admin.listUsers({ perPage: 200 });
-    if (error) throw new Error(error.message);
-
-    const { data: roles } = await supabaseAdmin
-      .from("user_roles")
-      .select("user_id, role");
-
-    const adminIds = new Set<string>();
-    for (const r of roles ?? []) {
-      if (r.role === "admin") adminIds.add(r.user_id);
-    }
+    const [users, admins, guides, profiles] = await Promise.all([
+      allUsers(),
+      allRows<{ user_id: string }>((a, b) => supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin").order("user_id").range(a, b)),
+      allRows<{ user_id: string | null; name: string }>((a, b) => supabaseAdmin.from("guides").select("user_id, name").not("user_id", "is", null).order("id").range(a, b)),
+      allRows<{ id: string; full_name: string | null }>((a, b) => supabaseAdmin.from("profiles").select("id, full_name").order("id").range(a, b)),
+    ]);
+    const adminIds = new Set(admins.map((r) => r.user_id));
+    const guideNames = new Map(guides.map((g) => [g.user_id, g.name]));
+    const names = new Map(profiles.map((p) => [p.id, p.full_name]));
 
     return {
-      users: (list?.users ?? []).map((u) => ({
-        id: u.id,
-        email: u.email ?? "",
-        created_at: u.created_at,
-        last_sign_in_at: u.last_sign_in_at ?? null,
-        is_admin: adminIds.has(u.id),
-      })),
+      me: context.userId,
+      users: users
+        .map((u) => {
+          const meta = (u.user_metadata ?? {}) as { full_name?: unknown; name?: unknown };
+          const own = [meta.full_name, meta.name].find((x): x is string => typeof x === "string" && !!x.trim());
+          return {
+            id: u.id,
+            email: u.email ?? "",
+            name: (names.get(u.id) || guideNames.get(u.id) || own || "").trim(),
+            created_at: u.created_at,
+            last_sign_in_at: u.last_sign_in_at ?? null,
+            is_admin: adminIds.has(u.id),
+            is_guide: guideNames.has(u.id),
+          };
+        })
+        .sort((a, b) => b.created_at.localeCompare(a.created_at)),
     };
   });
 
@@ -81,8 +113,8 @@ export const inviteAdminUser = createServerFn({ method: "POST" })
     await assertAdmin(context.userId);
 
     let userId: string | null = null;
-    const { data: list } = await supabaseAdmin.auth.admin.listUsers({ perPage: 200 });
-    const existing = list?.users.find((u) => u.email?.toLowerCase() === data.email.toLowerCase());
+    const users = await allUsers();
+    const existing = users.find((u) => u.email?.toLowerCase() === data.email.toLowerCase());
 
     if (existing) {
       userId = existing.id;

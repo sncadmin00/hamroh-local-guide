@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { CITY } from "@/components/home/shared";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   AlertCircle,
@@ -10,7 +11,6 @@ import {
   Loader2,
   Sparkles,
   Upload,
-  Video,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -20,9 +20,12 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyAdminsOfGuideApplication } from "@/lib/newsletter.functions";
 import { generateGuideBio } from "@/lib/guide-application.functions";
+import { aiError } from "@/lib/ai-error";
+import { badUpload } from "@/lib/upload-check";
 import { assessLanguageTest } from "@/lib/language-test.functions";
 import { markInvitationRegistered } from "@/lib/guide-invitations.functions";
 import { useI18n } from "@/lib/i18n";
+import { CertificatePage } from "@/components/home/CertificatePage";
 
 
 type LangTestResult = {
@@ -34,6 +37,8 @@ type LangTestResult = {
 
 
 export const Route = createFileRoute("/become-a-guide")({
+  // `certificate=1` comes from the request to send a certificate for an application already sent.
+  validateSearch: (s: Record<string, unknown>): { certificate?: 1 } => (String(s.certificate) === "1" ? { certificate: 1 } : {}),
   head: () => ({
     meta: [
       { title: "Become a Guide — Hamroh" },
@@ -42,12 +47,14 @@ export const Route = createFileRoute("/become-a-guide")({
     ],
     links: [{ rel: "canonical", href: "https://hamrohim.com/become-a-guide" }],
   }),
-  component: BecomeAGuidePage,
+  component: BecomeAGuideRoute,
 });
 
+function BecomeAGuideRoute() {
+  return Route.useSearch().certificate ? <CertificatePage /> : <BecomeAGuidePage />;
+}
+
 const MAX_PHOTOS = 5;
-const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const DRAFT_KEY = "guide-application-draft-v1";
 
 const finalSchema = z.object({
@@ -112,14 +119,15 @@ function BecomeAGuidePage() {
   const assessLang = useServerFn(assessLanguageTest);
   const markInviteRegistered = useServerFn(markInvitationRegistered);
   const [inviteToken, setInviteToken] = useState<string | null>(null);
-  const { t, tCategory, tLanguage } = useI18n();
+  const { t, lang, tCategory, tLanguage } = useI18n();
+  const navigate = useNavigate();
 
   const [otherLanguage, setOtherLanguage] = useState("");
   const [languageTests, setLanguageTests] = useState<Record<string, LangTestResult>>({});
 
 
 
-  const [cities, setCities] = useState<{ id: string; name: string }[]>([]);
+  const [cities, setCities] = useState<{ id: string; slug: string; name: string }[]>([]);
   const [categories, setCategories] = useState<{ id: string; slug: string; name: string; icon: string }[]>([]);
   const [allLanguages, setAllLanguages] = useState<{ id: string; name: string }[]>([]);
 
@@ -132,7 +140,6 @@ function BecomeAGuidePage() {
   const [portrait, setPortrait] = useState<File | null>(null);
   const [idDocument, setIdDocument] = useState<File | null>(null);
   const [photos, setPhotos] = useState<File[]>([]);
-  const [video, setVideo] = useState<File | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [hasTransport, setHasTransport] = useState<boolean>(false);
   const [transportSeats, setTransportSeats] = useState<string>("");
@@ -183,7 +190,7 @@ function BecomeAGuidePage() {
 
 
   useEffect(() => {
-    supabase.from("cities").select("id, name").order("sort_order").then(({ data }) => {
+    supabase.from("cities").select("id, slug, name").order("sort_order").then(({ data }) => {
       if (data) setCities(data);
     });
     supabase.from("categories").select("id, slug, name, icon").order("sort_order").then(({ data }) => {
@@ -246,11 +253,12 @@ function BecomeAGuidePage() {
   const toggleCategory = (id: string) =>
     setSelectedCategories((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
-  // Photo / video handlers
+  // Photo handlers
   const addPhotos = (files: File[]) => {
     for (const f of files) {
-      if (f.size > MAX_PHOTO_BYTES) {
-        toast.error(t("bg.s7.tooBig").replace("{name}", f.name));
+      const bad = badUpload(f, lang);
+      if (bad) {
+        toast.error(`${f.name}: ${bad}`);
         return;
       }
     }
@@ -258,12 +266,12 @@ function BecomeAGuidePage() {
   };
   const setOnePhoto = (
     file: File | null,
-    limit: number,
     setter: (f: File | null) => void,
-    label: string,
+    pdf = false,
   ) => {
-    if (file && file.size > limit) {
-      toast.error(label);
+    const bad = file && badUpload(file, lang, pdf);
+    if (bad) {
+      toast.error(bad);
       return;
     }
     setter(file);
@@ -292,8 +300,7 @@ function BecomeAGuidePage() {
       update("about", bio);
       toast.success(t("bg.s5.ok"));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : t("bg.s5.fail");
-      toast.error(msg);
+      toast.error(aiError(err, lang, t("bg.s5.fail")));
     } finally {
       setAiLoading(false);
     }
@@ -317,7 +324,6 @@ function BecomeAGuidePage() {
             <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("bg.s0.b1")}</li>
             <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("bg.s0.b2")}</li>
             <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("bg.s0.b3")}</li>
-            <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("bg.s0.b4")}</li>
           </ul>
           <div className="rounded-xl bg-muted/50 p-4">
             <p className="font-medium text-foreground flex items-center gap-2 mb-2">
@@ -326,7 +332,6 @@ function BecomeAGuidePage() {
             </p>
             <ul className="space-y-1.5 text-muted-foreground">
               <li className="flex gap-2"><span className="shrink-0">•</span> {t("bg.s0.rem1")}</li>
-              <li className="flex gap-2"><span className="shrink-0">•</span> {t("bg.s0.rem2")}</li>
               <li className="flex gap-2"><span className="shrink-0">•</span> {t("bg.s0.rem3")}</li>
               <li className="flex gap-2"><span className="shrink-0">•</span> {t("bg.s0.rem4")}</li>
             </ul>
@@ -368,7 +373,7 @@ function BecomeAGuidePage() {
             {cities.length > 0 ? (
               <select className={inputCls} value={form.city} onChange={(e) => update("city", e.target.value)}>
                 <option value="">{t("bg.s2.cityPick")}</option>
-                {cities.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                {cities.map((c) => <option key={c.id} value={c.name}>{CITY[c.slug]?.name[lang] ?? c.name}</option>)}
                 <option value="Other">{t("bg.s2.cityOther")}</option>
               </select>
             ) : (
@@ -660,7 +665,7 @@ function BecomeAGuidePage() {
       render: () => (
         <PhotoSlot
           file={idDocument}
-          onPick={(f) => setOnePhoto(f, MAX_PHOTO_BYTES, setIdDocument, t("bg.sId.tooBig"))}
+          onPick={(f) => setOnePhoto(f, setIdDocument, true)}
           onClear={() => setIdDocument(null)}
           accept="image/*"
           captureMode="environment"
@@ -677,7 +682,7 @@ function BecomeAGuidePage() {
       render: () => (
         <PhotoSlot
           file={portrait}
-          onPick={(f) => setOnePhoto(f, MAX_PHOTO_BYTES, setPortrait, t("bg.s6.portraitTooBig"))}
+          onPick={(f) => setOnePhoto(f, setPortrait)}
           onClear={() => setPortrait(null)}
           accept="image/*"
           captureMode="user"
@@ -704,21 +709,6 @@ function BecomeAGuidePage() {
       ),
     },
     {
-      title: t("bg.s8.title"),
-      subtitle: t("bg.s8.sub"),
-      canNext: () => true,
-      render: () => (
-        <VideoSlot
-          file={video}
-          onPick={(f) => setOnePhoto(f, MAX_VIDEO_BYTES, setVideo, t("bg.s8.videoTooBig"))}
-          onClear={() => setVideo(null)}
-          recordLabel={t("bg.s8.record")}
-          uploadLabel={t("bg.s8.upload")}
-          removeLabel={t("bg.remove")}
-        />
-      ),
-    },
-    {
       title: t("bg.s9.title"),
       canNext: () => true,
       render: () => (
@@ -733,7 +723,6 @@ function BecomeAGuidePage() {
           portrait={portrait}
           idDocument={idDocument}
           photos={photos}
-          video={video}
           labels={{
             name: t("bg.rv.name"),
             email: t("bg.rv.email"),
@@ -748,7 +737,6 @@ function BecomeAGuidePage() {
             portrait: t("bg.rv.portrait"),
             idDoc: t("bg.rv.idDoc"),
             photos: t("bg.rv.photos"),
-            video: t("bg.rv.video"),
             languageTests: t("bg.rv.languageTests"),
             level: t("bg.lt.level"),
           }}
@@ -762,7 +750,12 @@ function BecomeAGuidePage() {
   const current = steps[step];
   const isLast = step === total - 1;
 
-  const goNext = () => {
+  const goNext = async () => {
+    // Without an account a guide could never answer tourists, so signing in comes first.
+    if (step === 0 && !(await supabase.auth.getSession()).data.session) {
+      void navigate({ to: "/login", search: { redirect: window.location.pathname + window.location.search } as never });
+      return;
+    }
     if (!current.canNext()) {
       if (current.nextHint) toast.error(current.nextHint);
       return;
@@ -785,7 +778,6 @@ function BecomeAGuidePage() {
     try {
       const { data: userData } = await supabase.auth.getUser();
       let portrait_url: string | null = null;
-      let video_url: string | null = null;
       let id_document_url: string | null = null;
       let certificate_url: string | null = null;
       const photo_urls: string[] = [];
@@ -794,7 +786,6 @@ function BecomeAGuidePage() {
       if (idDocument) id_document_url = await uploadTo("guide-application-photos", idDocument);
       if (hasCertificate && certificate) certificate_url = await uploadTo("guide-application-photos", certificate);
       for (const p of photos) photo_urls.push(await uploadTo("guide-application-photos", p));
-      if (video) video_url = await uploadTo("guide-application-videos", video);
 
       const applicationId = crypto.randomUUID();
       const { error } = await supabase
@@ -812,7 +803,6 @@ function BecomeAGuidePage() {
           about: parsed.data.about,
           user_id: userData.user?.id ?? null,
           portrait_url,
-          video_url,
           id_document_url,
           photo_urls,
           category_ids: selectedCategories,
@@ -871,7 +861,6 @@ function BecomeAGuidePage() {
           <div className="rounded-3xl border border-border/60 bg-secondary/30 p-8 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
             <h2 className="mt-4 font-display text-2xl font-semibold">{t("bg.thanksTitle")}</h2>
-            <p className="mt-2 text-muted-foreground">{t("bg.thanksSub")}</p>
             <Button asChild className="mt-6 rounded-full px-6"><Link to="/">{t("bg.toMain")}</Link></Button>
           </div>
         ) : (
@@ -986,27 +975,6 @@ function PhotoSlot({
   );
 }
 
-function VideoSlot({ file, onPick, onClear, recordLabel, uploadLabel, removeLabel }: { file: File | null; onPick: (f: File | null) => void; onClear: () => void; recordLabel: string; uploadLabel: string; removeLabel: string }) {
-  const previewUrl = useObjectUrl(file);
-  if (file) {
-    return (
-      <div className="flex items-center gap-3 rounded-xl border border-input bg-background p-3">
-        {previewUrl && <video src={previewUrl} className="h-24 w-32 rounded-lg object-cover bg-black" controls />}
-        <span className="flex-1 truncate text-sm">{file.name}</span>
-        <button type="button" onClick={onClear} className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label={removeLabel}>
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <PickButton icon={<Video className="h-4 w-4" />} label={recordLabel} accept="video/*" capture="user" onPick={(fs) => onPick(fs[0] ?? null)} />
-      <PickButton icon={<Upload className="h-4 w-4" />} label={uploadLabel} accept="video/*" onPick={(fs) => onPick(fs[0] ?? null)} />
-    </div>
-  );
-}
-
 function PhotoGrid({ photos, onAdd, onRemove, max, takeLabel, pickLabel, removeLabel }: { photos: File[]; onAdd: (fs: File[]) => void; onRemove: (i: number) => void; max: number; takeLabel: string; pickLabel: string; removeLabel: string }) {
   return (
     <div className="space-y-3">
@@ -1087,7 +1055,6 @@ function ReviewBlock({
   portrait,
   idDocument,
   photos,
-  video,
   labels,
 }: {
   form: FormState;
@@ -1097,11 +1064,10 @@ function ReviewBlock({
   portrait: File | null;
   idDocument: File | null;
   photos: File[];
-  video: File | null;
   labels: {
     name: string; email: string; phone: string; telegram: string; city: string; years: string;
     languages: string; categories: string; specialization: string; about: string;
-    portrait: string; idDoc: string; photos: string; video: string; languageTests: string; level: string;
+    portrait: string; idDoc: string; photos: string; languageTests: string; level: string;
   };
 }) {
   const rows: Array<[string, string]> = [
@@ -1148,7 +1114,6 @@ function ReviewBlock({
         <span>{labels.portrait}: {portrait ? "✓" : "—"}</span>
         <span>· {labels.idDoc}: {idDocument ? "✓" : "—"}</span>
         <span>· {labels.photos}: {photos.length}</span>
-        <span>· {labels.video}: {video ? "✓" : "—"}</span>
       </div>
     </div>
   );
@@ -1181,6 +1146,7 @@ function LanguageTestCard({
     tooShort: string; micFail: string; assessFail: string; transcript: string;
   };
 }) {
+  const { lang } = useI18n();
   const [recording, setRecording] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -1238,7 +1204,7 @@ function LanguageTestCard({
       });
       onResult({ level: r.level, transcript: r.transcript, feedback: r.feedback });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : labels.assessFail);
+      toast.error(aiError(err, lang, labels.assessFail));
     } finally {
       setBusy(false);
     }

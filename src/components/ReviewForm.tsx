@@ -4,16 +4,42 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Star, ImagePlus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { submitReview, getMyReviewForBooking } from "@/lib/reviews.functions";
+import { badUpload } from "@/lib/upload-check";
 import { supabase } from "@/integrations/supabase/client";
 
+import { useI18n, type Lang } from "@/lib/i18n";
+
 const MAX_PHOTOS = 6;
+
+const R: Record<string, Record<Lang, string>> = {
+  thanks: { en: "Thanks for your review!", ru: "Спасибо за отзыв", uz: "Sharhingiz uchun rahmat" },
+  max: { en: "You can attach up to 6 photos.", ru: "Можно добавить до 6 фото.", uz: "6 tagacha surat qo'shish mumkin." },
+  sign: { en: "Please sign in to upload photos.", ru: "Войдите, чтобы добавить фото.", uz: "Surat qo'shish uchun kiring." },
+  notImage: { en: "not an image", ru: "это не фото", uz: "bu surat emas" },
+  big: { en: "max 15 MB", ru: "не больше 15 МБ", uz: "15 MB dan oshmasin" },
+  preview: { en: "could not open the photo", ru: "не удалось открыть фото", uz: "suratni ochib bo'lmadi" },
+  done: { en: "Review submitted", ru: "Отзыв отправлен", uz: "Sharh yuborildi" },
+  edit: { en: "Edit", ru: "Изменить", uz: "O'zgartirish" },
+  leave: { en: "Leave a review", ru: "Оставить отзыв", uz: "Sharh qoldirish" },
+  rate: { en: "Rate your trip", ru: "Оцените тур", uz: "Turni baholang" },
+  text: { en: "Share what made the experience great (optional)…", ru: "Что понравилось (необязательно)", uz: "Nima yoqdi (ixtiyoriy)" },
+  add: { en: "Add photos", ru: "Добавить фото", uz: "Surat qo'shish" },
+  remove: { en: "Remove photo", ru: "Убрать фото", uz: "Suratni olib tashlash" },
+  up: { en: "Uploading…", ru: "Загружаем…", uz: "Yuklanmoqda…" },
+  cancel: { en: "Cancel", ru: "Отмена", uz: "Bekor qilish" },
+  saving: { en: "Saving…", ru: "Сохраняем…", uz: "Saqlanmoqda…" },
+  update: { en: "Update review", ru: "Обновить отзыв", uz: "Sharhni yangilash" },
+  submit: { en: "Submit review", ru: "Отправить отзыв", uz: "Sharhni yuborish" },
+};
 
 type PhotoItem = {
   path: string; // storage path in traveler-media bucket
   url: string; // signed URL or object URL for preview
 };
 
-export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideName?: string }) {
+export function ReviewForm({ bookingId, guideName, lang: given }: { bookingId: string; guideName?: string; lang?: Lang }) {
+  const { lang: current } = useI18n();
+  const lang = given ?? current;
   const fetchMine = useServerFn(getMyReviewForBooking);
   const submit = useServerFn(submitReview);
   const qc = useQueryClient();
@@ -58,7 +84,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
         },
       }),
     onSuccess: () => {
-      toast.success("Thanks for your review!");
+      toast.success(R.thanks![lang]);
       qc.invalidateQueries({ queryKey: ["my-review", bookingId] });
       qc.invalidateQueries({ queryKey: ["my-bookings"] });
       qc.invalidateQueries({ queryKey: ["guide-reviews"] });
@@ -73,7 +99,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
     if (!files || files.length === 0) return;
     const remaining = MAX_PHOTOS - photos.length;
     if (remaining <= 0) {
-      toast.error(`You can attach up to ${MAX_PHOTOS} photos.`);
+      toast.error(R.max![lang]);
       return;
     }
     const list = Array.from(files).slice(0, remaining);
@@ -82,17 +108,14 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
       const { data: u } = await supabase.auth.getUser();
       const userId = u.user?.id;
       if (!userId) {
-        toast.error("Please sign in to upload photos.");
+        toast.error(R.sign![lang]);
         return;
       }
       const uploaded: PhotoItem[] = [];
       for (const file of list) {
-        if (!file.type.startsWith("image/")) {
-          toast.error(`${file.name}: not an image`);
-          continue;
-        }
-        if (file.size > 15 * 1024 * 1024) {
-          toast.error(`${file.name}: max 15 MB`);
+        const bad = badUpload(file, lang);
+        if (bad) {
+          toast.error(`${file.name}: ${bad}`);
           continue;
         }
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
@@ -108,7 +131,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
           .from("traveler-media")
           .createSignedUrl(path, 60 * 60 * 24 * 7);
         if (sErr || !signed?.signedUrl) {
-          toast.error(`${file.name}: could not sign preview URL`);
+          toast.error(`${file.name}: ${R.preview![lang]}`);
           continue;
         }
         uploaded.push({ path, url: signed.signedUrl });
@@ -144,9 +167,9 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
             />
           ))}
         </span>
-        <span>Review submitted{existing.data.photos.length > 0 ? ` · ${existing.data.photos.length} photo${existing.data.photos.length === 1 ? "" : "s"}` : ""}</span>
+        <span>{R.done![lang]}</span>
         <button onClick={() => setOpen(true)} className="text-primary hover:underline">
-          Edit
+          {R.edit![lang]}
         </button>
       </div>
     );
@@ -158,7 +181,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 hover:underline"
       >
-        <Star className="h-3.5 w-3.5" /> Leave a review
+        <Star className="h-3.5 w-3.5" /> {R.leave![lang]}
       </button>
     );
   }
@@ -168,7 +191,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
   return (
     <div className="mt-3 rounded-xl ring-1 ring-border/60 bg-card p-3">
       <p className="text-sm font-medium">
-        Rate your trip{guideName ? ` with ${guideName}` : ""}
+        {R.rate![lang]}{guideName ? `, ${guideName}` : ""}
       </p>
       <div className="mt-2 flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -192,7 +215,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
         onChange={(e) => setComment(e.target.value)}
         maxLength={1000}
         rows={3}
-        placeholder="Share what made the experience great (optional)…"
+        placeholder={R.text![lang]}
         className="mt-3 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
       />
 
@@ -200,11 +223,11 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
       <div className="mt-3">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-muted-foreground">
-            Add photos <span className="opacity-70">({photos.length}/{MAX_PHOTOS})</span>
+            {R.add![lang]} <span className="opacity-70">({photos.length}/{MAX_PHOTOS})</span>
           </p>
           {uploading && (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <Loader2 className="h-3 w-3 animate-spin" /> Uploading…
+              <Loader2 className="h-3 w-3 animate-spin" /> {R.up![lang]}
             </span>
           )}
         </div>
@@ -225,7 +248,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
                 type="button"
                 onClick={() => removePhoto(i)}
                 className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white hover:bg-black/80"
-                aria-label="Remove photo"
+                aria-label={R.remove![lang]}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -237,7 +260,7 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               className="flex aspect-square items-center justify-center rounded-lg border-2 border-dashed border-border text-muted-foreground hover:bg-secondary disabled:opacity-50"
-              aria-label="Add photo"
+              aria-label={R.add![lang]}
             >
               <ImagePlus className="h-5 w-5" />
             </button>
@@ -261,14 +284,14 @@ export function ReviewForm({ bookingId, guideName }: { bookingId: string; guideN
           }}
           className="h-9 rounded-full px-3 text-xs font-medium text-muted-foreground hover:bg-secondary"
         >
-          Cancel
+          {R.cancel![lang]}
         </button>
         <button
           onClick={() => mut.mutate()}
           disabled={mut.isPending || uploading}
           className="h-9 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >
-          {mut.isPending ? "Saving…" : existing.data ? "Update review" : "Submit review"}
+          {mut.isPending ? R.saving![lang] : existing.data ? R.update![lang] : R.submit![lang]}
         </button>
       </div>
     </div>

@@ -87,7 +87,7 @@ function SpotlightPage() {
         </Link>
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#C9A84C]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-primary">
             {t(KIND_LABEL_KEY[s.kind])}
           </span>
           {s.badge && (
@@ -97,7 +97,7 @@ function SpotlightPage() {
           )}
         </div>
 
-        <h1 className="font-serif text-3xl leading-tight text-[var(--foreground)] md:text-5xl">
+        <h1 className="font-display text-3xl leading-tight text-[var(--foreground)] md:text-5xl">
           {title}
         </h1>
 
@@ -140,13 +140,13 @@ function SpotlightPage() {
               )}
               {guide.rating != null && (
                 <div className="mt-0.5 flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
-                  <Star className="h-3 w-3 fill-[#C9A84C] text-[#C9A84C]" />
+                  <Star className="h-3 w-3 fill-gold text-gold" />
                   <span>{Number(guide.rating).toFixed(1)}</span>
                   {guide.reviews != null && <span>· {guide.reviews}</span>}
                 </div>
               )}
             </div>
-            <span className="text-xs font-medium text-[#C9A84C]">{viewGuideLabel} →</span>
+            <span className="text-xs font-medium text-primary">{viewGuideLabel} →</span>
           </Link>
         )}
 
@@ -156,7 +156,7 @@ function SpotlightPage() {
               <Link
                 to="/tours/$slug"
                 params={{ slug: tour.slug }}
-                className="inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-6 py-3 text-sm font-semibold text-[#0B1430] transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
               >
                 {viewTourLabel}: {tourTitle}
                 <ArrowUpRight className="h-4 w-4" />
@@ -166,7 +166,7 @@ function SpotlightPage() {
               <a
                 href={s.href}
                 {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                className="inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-6 py-3 text-sm font-semibold text-[#0B1430] transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
               >
                 {t("spot.cta.view")}
                 <ArrowUpRight className="h-4 w-4" />
@@ -185,13 +185,13 @@ function SpotlightNotFound() {
     <div className="min-h-screen bg-[var(--background)]">
       <SiteHeader />
       <div className="mx-auto max-w-2xl px-6 py-24 text-center">
-        <h1 className="font-serif text-3xl text-[var(--foreground)]">Spotlight not found</h1>
+        <h1 className="font-display text-3xl text-[var(--foreground)]">Spotlight not found</h1>
         <p className="mt-3 text-[var(--muted-foreground)]">
           This spotlight is no longer available.
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm text-[#C9A84C] hover:underline"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to home
@@ -208,14 +208,14 @@ function SpotlightError({ error, reset }: { error: unknown; reset: () => void })
     <div className="min-h-screen bg-[var(--background)]">
       <SiteHeader />
       <div className="mx-auto max-w-2xl px-6 py-24 text-center">
-        <h1 className="font-serif text-3xl text-[var(--foreground)]">Something went wrong</h1>
+        <h1 className="font-display text-3xl text-[var(--foreground)]">Something went wrong</h1>
         <p className="mt-3 text-sm text-[var(--muted-foreground)]">{error instanceof Error ? error.message : String(error)}</p>
         <button
           onClick={() => {
             reset();
             router.invalidate();
           }}
-          className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#C9A84C] px-5 py-2 text-sm font-semibold text-[#0B1430]"
+          className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
           Try again
         </button>

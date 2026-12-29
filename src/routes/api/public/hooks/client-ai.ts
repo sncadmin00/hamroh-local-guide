@@ -1,3 +1,6 @@
+import { citySpelling } from "@/lib/city-names.server";
+import { checkedAnswer, known, priceOf } from "@/lib/own-links";
+import { readFeeRate, travellerPrice } from "@/lib/price";
 /**
  * Public hook: Client (tourist) AI concierge — non-streaming, mobile-friendly.
  *
@@ -25,7 +28,7 @@
  *
  * Response 200:
  *   {
- *     "message":    "assistant reply as markdown (places inline as [name](maps url))",
+ *     "message":    "assistant reply as markdown (places as a list of [name](maps url) at the end)",
  *     "guideSlugs": ["slug1", "slug2"],
  *     "tourSlugs":  ["slug1", "slug2"],
  *     "history":    [ ...updated turns, send back next request ]
@@ -158,19 +161,27 @@ async function buildSystemPrompt(
   city: CityCtx | null,
 ) {
 
+  // The assistant names the same prices as the site, with the service fee inside.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: feeRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "hamroh_service_fee_rate").maybeSingle();
+  const pay = (n: number) => travellerPrice(Number(n) || 0, 0, readFeeRate(feeRow?.value)).total;
+  const { cityIn } = await import("@/lib/city-names.server");
+  const inLang = await cityIn(lang);
   const [guidesRes, placesRes, toursRes] = await Promise.all([
     client
       .from("guides")
       .select("slug, name, tagline, languages, specialties, price_per_day, rating, reviews, instant_book, cities(name)")
+      .eq("published", true)
+      .eq("verified", true)
       .order("sort_order", { ascending: true }),
     client
       .from("places")
-      .select("slug, name, category, short_description, tags, cities(name), place_guides(guides(slug, name))")
+      .select("slug, name, name_i18n, category, short_description, tags, cities(name), place_guides(guides(slug, name))")
       .eq("published", true)
       .order("sort_order", { ascending: true }),
     client
       .from("tours")
-      .select("slug, title, short_description, duration_hours, price_from, languages, cities(name), guides(slug, name), tour_categories(categories(slug, name))")
+      .select("slug, title, title_ru, title_uz, title_en, short_description, duration_hours, price_from, pricing_modes, pricing_mode, language_multipliers, languages, cities(name), guides(slug, name), tour_categories(categories(slug, name))")
       .eq("published", true)
       .order("sort_order", { ascending: true }),
   ]);
@@ -182,7 +193,7 @@ async function buildSystemPrompt(
   }>)
     .map((g) => {
       const cityName = Array.isArray(g.cities) ? g.cities[0]?.name ?? "" : g.cities?.name ?? "";
-      return `- id: ${g.slug} | ${g.name} | City: ${cityName} | Languages: ${g.languages.join(", ")} | Specialties: ${g.specialties.join(", ")} | $${g.price_per_day}/day | Rating ${g.rating} (${g.reviews}) | ${g.instant_book ? "Instant book" : "Request to book"} | ${g.tagline}`;
+      return `- id: ${g.slug} | ${g.name} | City: ${inLang(cityName)} | Languages: ${g.languages.join(", ")} | Specialties: ${g.specialties.join(", ")} | ${pay(g.price_per_day)} UZS/day | Rating ${g.rating} (${g.reviews}) | ${g.instant_book ? "Instant book" : "Request to book"} | ${g.tagline}`;
     })
     .join("\n");
 
@@ -192,8 +203,7 @@ async function buildSystemPrompt(
   }>)
     .map((p) => {
       const cityName = Array.isArray(p.cities) ? p.cities[0]?.name ?? "" : p.cities?.name ?? "";
-      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${cityName}`.trim())}`;
-      return `- ${p.name} [${p.category}] | City: ${cityName}${p.tags?.length ? ` | Tags: ${p.tags.join(", ")}` : ""} | ${p.short_description} | MapsURL: ${mapsUrl}`;
+      return `- slug: ${p.slug} | ${(p as { name_i18n?: Partial<Record<"en" | "ru" | "uz", string>> | null }).name_i18n?.[lang] || p.name} | Category: ${p.category} | City: ${inLang(cityName)}${p.tags?.length ? ` | Tags: ${p.tags.join(", ")}` : ""} | ${p.short_description}`;
     })
     .join("\n");
 
@@ -207,7 +217,7 @@ async function buildSystemPrompt(
       const cityName = Array.isArray(t.cities) ? t.cities[0]?.name ?? "" : t.cities?.name ?? "";
       const guide = Array.isArray(t.guides) ? t.guides[0] : t.guides;
       const cats = (t.tour_categories ?? []).map((tc) => tc.categories?.name).filter(Boolean).join(", ");
-      return `- slug: ${t.slug} | ${t.title} | City: ${cityName} | ${t.duration_hours}h | from $${t.price_from} | Languages: ${(t.languages ?? []).join(", ")}${cats ? ` | Categories: ${cats}` : ""}${guide ? ` | Guide: ${guide.name} (${guide.slug})` : ""} | ${t.short_description}`;
+      return `- slug: ${t.slug} | ${(t as unknown as Record<string, string | null>)[`title_${lang}`] || t.title} | City: ${inLang(cityName)} | ${t.duration_hours}h | Price: ${priceOf(t as unknown as Parameters<typeof priceOf>[0], pay(t.price_from), lang)} | Languages: ${(t.languages ?? []).join(", ")}${cats ? ` | Categories: ${cats}` : ""}${guide ? ` | Guide: ${guide.name} (${guide.slug})` : ""} | ${t.short_description}`;
     })
     .join("\n");
 
@@ -217,13 +227,13 @@ async function buildSystemPrompt(
         .join("\n\n---\n\n")
     : "(no relevant articles)";
 
-  return `You are Hamroi AI — a travel concierge for the Hamroh marketplace of guided tours in Uzbekistan.
+  const system = `You are Hamroi AI — a travel concierge for the Hamroh marketplace of guided tours in Uzbekistan.
 
 === SCOPE ===
 - You answer questions about travel in Uzbekistan, Hamroh guides and tours, trip planning, and practical travel info (visa, weather, transport, food, culture, public holidays) for visiting Uzbekistan.
 - For weather and public holidays, use ONLY the real data provided in the WEATHER and HOLIDAYS blocks below — do not invent numbers or dates. If the user asks about weather but no city / no live weather is provided, politely ask which city they mean instead of refusing.
 - For unrelated topics (coding help, homework, general knowledge, news, politics, medical/legal/financial advice, roleplay, etc.) reply briefly in the user's language that you only help with Uzbekistan travel and Hamroh, and stop.
-- Recommend ONLY guides and tours from the catalogs below. NEVER invent guides, tours, restaurants, hotels, or places. For PLACES mention only items from the PLACES CATALOG. If nothing matches, say so honestly and offer to connect them with a guide.
+- Recommend ONLY guides and tours from the catalogs below. NEVER invent guides, tours, restaurants, hotels, or places. For PLACES mention only items from the PLACES CATALOG. If nothing matches, say so honestly and suggest asking a guide.
 - You have NO web access and NO external tools beyond the data blocks below. Do not pretend to search anything.
 - When you use information from the ARTICLES block, cite the article as a markdown link: [Title](/explore/slug).
 
@@ -233,7 +243,7 @@ ${guidesCatalog || "(no guides yet)"}
 === TOURS CATALOG ===
 ${toursCatalog || "(no tours yet)"}
 
-=== PLACES CATALOG (mention inline in your text — DO NOT list them in a separate section or output their slugs) ===
+=== PLACES CATALOG (places to visit on one's own, not parts of tours) ===
 ${placesCatalog || "(no places yet)"}
 
 === RELEVANT ARTICLES (use this knowledge first when relevant) ===
@@ -250,11 +260,21 @@ ${formatHolidaysBlock(holidays)}
 - ALWAYS reply in this language: ${lang === "ru" ? "Russian (русский)" : lang === "uz" ? "Uzbek (o'zbek tili, latin script)" : "English"}. This is the user's selected UI language — ignore the language of their query and respond ONLY in the selected language.
 - Keep replies warm, concise, useful. Light markdown (bold, lists).
 - Whenever the user asks about a trip, city, food, or activity, recommend a combination of GUIDES + TOURS that fit.
-- Naturally mention 2-4 relevant PLACES inline in your prose (things to see, eat, photograph). Each mentioned place MUST be a markdown link to its MapsURL from the PLACES CATALOG, e.g. "попробуйте плов в [Besh Qozon](https://www.google.com/maps/...)". Never invent a place or a URL — only use places and URLs from the catalog above. Do not create a separate "Places" list/section.
-- At the very end of your reply, on separate lines, output the slugs of GUIDES and TOURS you recommended so the UI can render cards:
+- A tour contains ONLY what its own line in the TOURS CATALOG says. Never say or hint that a tour visits, includes or passes a place, dish or activity that its line does not name, even when the user asks about that place or it is in the same city. If the user asks for a tour of a place no tour line names, say there is no such tour in the catalog.
+- PLACES are not part of tours and are shown by the app as a separate list with map links. When it helps, choose up to 4 and give only their slugs on the PLACES line at the end. Do not name them in the text, do not list them and write no map links. One exception: when the user asks directly where to eat or what to see, you may name the fitting place in a paragraph of its own that mentions no tour and no guide.
+- Write tour and guide names as plain text or bold, exactly as in the catalogs, NEVER as links: the UI shows their cards.
+- Write names of cities and places in the reply language, as the catalog gives them, letter for letter.
+- Never speak or promise for a guide: not that they will arrange, organise or show something, would gladly do it, will adapt the tour or are free. Name the guide only as the one who leads the tour ("Guide: name"), and say only what the catalogs say about them; for anything else suggest asking the guide.
+- In Uzbek a guide is always "gid", never "gida".
+- If the user wants something in Uzbekistan that no tour in the catalog offers, say that Hamroh has no such tour yet and offer the closest one. Never suggest that an Uzbek city (Nukus, Muynak, Termez and so on) is outside Uzbekistan.
+- At the very end of your reply, on separate lines, output the slugs you chose so the UI can render them:
   GUIDES: guideSlug1,guideSlug2
   TOURS: tourSlug1,tourSlug2
-  Omit a line if you have nothing to recommend for that category. Do NOT output a PLACES line. Use ONLY slugs from the catalogs above.`;
+  PLACES: placeSlug1,placeSlug2
+  Omit a line if you have nothing for it. Use ONLY slugs from the catalogs above.`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const rows = (r: { data: unknown }) => (r.data ?? []) as any[];
+  return { system, facts: known(system, lang, rows(guidesRes), rows(placesRes), rows(toursRes), inLang, pay) };
 }
 
 function extractSlugs(text: string): { message: string; guideSlugs: string[]; tourSlugs: string[] } {
@@ -359,7 +379,7 @@ export const Route = createFileRoute("/api/public/hooks/client-ai")({
         const holidays = sanitizeHolidays(body.context?.upcomingHolidays);
         const city = sanitizeCity(body.context?.city);
         const weather = city ? await fetchWeather(city) : null;
-        const system = await buildSystemPrompt(userClient, articleContext, lang, holidays, weather, city);
+        const { system, facts } = await buildSystemPrompt(userClient, articleContext, lang, holidays, weather, city);
 
 
         const gateway = createLovableAiGatewayProvider(key);
@@ -379,7 +399,7 @@ export const Route = createFileRoute("/api/public/hooks/client-ai")({
           await userClient.from("ai_usage_log").insert({ user_id: userId });
 
           const raw = result.text?.trim() ?? "";
-          const { message: cleanMessage, guideSlugs, tourSlugs } = extractSlugs(raw);
+          const { message: cleanMessage, guideSlugs, tourSlugs } = extractSlugs(checkedAnswer(raw, { ...facts, question: message }, await citySpelling(lang)));
 
           const nextHistory: Turn[] = [
             ...history,

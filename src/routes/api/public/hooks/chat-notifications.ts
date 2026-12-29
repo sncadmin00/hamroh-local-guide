@@ -1,20 +1,26 @@
+import { isCron } from '@/lib/cron-auth.server'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 import { enqueueTransactionalEmail } from '@/lib/email/enqueue.server'
+import { sendTelegramMessage } from '@/lib/telegram-notifications.server'
 
 const APP_BASE_URL = 'https://hamrohim.com'
 const TEMPLATE_NAME = 'unread-chat-message'
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const cut = (s: string) => (s.length > 180 ? s.slice(0, 180) + '…' : s)
+const telegramText = (from: string | undefined, body: string, url: string, locale: string) => {
+  const l = locale.slice(0, 2)
+  const title = l === 'en' ? 'New message' : l === 'uz' ? 'Yangi xabar' : 'Новое сообщение'
+  const answer = l === 'en' ? 'Reply' : l === 'uz' ? 'Javob berish' : 'Ответить'
+  return `<b>${title}${from ? `: ${esc(from)}` : ''}</b>\n${esc(cut(body))}\n${answer}: ${url}`
+}
 
 export const Route = createFileRoute('/api/public/hooks/chat-notifications')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const authHeader = request.headers.get('authorization') ?? request.headers.get('apikey') ?? ''
-        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : authHeader.trim()
-        if (!token || token !== process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          return Response.json({ error: 'Forbidden' }, { status: 403 })
-        }
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -25,6 +31,10 @@ export const Route = createFileRoute('/api/public/hooks/chat-notifications')({
         const supabase = createClient(supabaseUrl, serviceKey, {
           auth: { autoRefreshToken: false, persistSession: false },
         })
+
+        // A moved meeting point becomes one chat line per booked tourist; the lines are notified below like any other.
+        const { error: moveError } = await supabase.rpc('send_meeting_changes')
+        if (moveError) console.error('Meeting point changes not sent', moveError)
 
         // Find unread messages older than 1 minute that haven't been notified yet
         const cutoff = new Date(Date.now() - 60 * 1000).toISOString()
@@ -124,7 +134,7 @@ export const Route = createFileRoute('/api/public/hooks/chat-notifications')({
                   type: 'chat_message',
                   entity_id: booking.id,
                   entity_type: 'booking',
-                  title: senderName ? `New message from ${senderName}` : 'New message',
+                  title: `${recipientLocale === 'en' ? 'New message' : recipientLocale === 'uz' ? 'Yangi xabar' : 'Новое сообщение'}${senderName ? `, ${senderName}` : ''}`,
                   body: preview,
                   icon: '💬',
                   link: `/messages/${booking.id}`,
@@ -136,12 +146,28 @@ export const Route = createFileRoute('/api/public/hooks/chat-notifications')({
             }
 
 
-            if (!recipientEmail) {
+            // The chat is the only way for a guide and a traveller to talk, so it also reaches Telegram.
+            let chatId: number | null = null
+            if (recipientUserId) {
+              const { data: tg } = await supabase
+                .from('telegram_accounts')
+                .select('telegram_chat_id')
+                .eq('user_id', recipientUserId)
+                .maybeSingle()
+              chatId = (tg?.telegram_chat_id as number | null) ?? null
+            }
+            const tellTelegram = () =>
+              sendTelegramMessage(chatId, telegramText(senderName, msg.body as string, `${APP_BASE_URL}/messages/${booking.id}`, recipientLocale))
+
+            // Accounts created through Telegram have a technical address nobody reads.
+            if (!recipientEmail || recipientEmail.endsWith('@telegram.hamrohim.com')) {
+              const told = await tellTelegram()
               await supabase
                 .from('booking_messages')
                 .update({ notification_sent_at: new Date().toISOString() })
                 .eq('id', msg.id)
-              skipped++
+              if (told) queued++
+              else skipped++
               continue
             }
 
@@ -168,7 +194,8 @@ export const Route = createFileRoute('/api/public/hooks/chat-notifications')({
               idempotencyKey: `chat-msg-${msg.id}`,
             })
 
-            if (!ok) {
+            const told = await tellTelegram()
+            if (!ok && !told) {
               await supabase
                 .from('booking_messages')
                 .update({ notification_sent_at: new Date().toISOString() })

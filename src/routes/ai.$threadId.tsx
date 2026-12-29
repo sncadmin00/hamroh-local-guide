@@ -175,7 +175,7 @@ function ChatWindow({ threadId, initial, token }: { threadId: string; initial: {
               {messages.map((m) => (
                 <MessageBubble key={m.id} message={m} />
               ))}
-              {isLoading && messages[messages.length - 1]?.role === "user" && (
+              {isLoading && !(messages[messages.length - 1]?.role === "assistant" && messages[messages.length - 1]!.parts.some((p) => p.type === "text" && p.text)) && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <div className="h-2 w-2 rounded-full bg-muted-foreground animate-pulse" />
                   {t("ai.thinking")}

@@ -334,17 +334,17 @@ export const Route = createFileRoute("/api/public/hooks/guide-ai")({
             },
           }),
           getIncome: tool({
-            description: "Sum of confirmed/completed bookings over a period, in USD.",
+            description: "Sum of confirmed/completed bookings over a period, in UZS (Uzbek soum).",
             inputSchema: z.object({ from: z.string(), to: z.string() }),
             execute: async ({ from, to }) => {
               const { data, error } = await userClient
-                .from("bookings").select("total, status, date")
+                .from("bookings").select("tour_price, total, status, date")
                 .eq("guide_id", guideId)
                 .gte("date", from.slice(0, 10)).lte("date", to.slice(0, 10))
                 .in("status", ["confirmed", "completed"]);
               if (error) { const out = { error: error.message }; record("getIncome", { from, to }, out); return out; }
-              const total = (data ?? []).reduce((s, b) => s + Number(b.total ?? 0), 0);
-              const out = { count: data?.length ?? 0, total_usd: total };
+              const total = (data ?? []).reduce((s, b) => s + Number(b.tour_price ?? b.total ?? 0), 0);
+              const out = { count: data?.length ?? 0, total_uzs: total };
               record("getIncome", { from, to }, out);
               return out;
             },

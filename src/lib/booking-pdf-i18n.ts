@@ -11,11 +11,11 @@ export function normalizePdfLocale(input: unknown): PdfLocale {
 type Dict = Record<PdfLocale, string>;
 
 export const T = {
-  docTitle: { ru: 'Подтверждение бронирования', en: 'Booking confirmation', uz: 'Bronlash tasdig‘i' } as Dict,
+  docTitle: { ru: 'Подтверждение бронирования', en: 'Booking confirmation', uz: 'Bronlaş tasdiği' } as Dict,
   statusConfirmed: { ru: 'Подтверждено', en: 'Confirmed', uz: 'Tasdiqlangan' } as Dict,
   bookingNo: { ru: 'Бронь №', en: 'Booking #', uz: 'Bron №' } as Dict,
   tour: { ru: 'Тур', en: 'Tour', uz: 'Sayohat' } as Dict,
-  city: { ru: 'Город', en: 'City', uz: 'Shahar' } as Dict,
+  city: { ru: 'Город', en: 'City', uz: 'Şahar' } as Dict,
   description: { ru: 'Описание', en: 'Description', uz: 'Tavsif' } as Dict,
   duration: { ru: 'Длительность', en: 'Duration', uz: 'Davomiyligi' } as Dict,
   hours: { ru: 'ч', en: 'h', uz: 'soat' } as Dict,
@@ -30,12 +30,12 @@ export const T = {
 
   bookingDetails: { ru: 'Детали бронирования', en: 'Booking details', uz: 'Bron tafsilotlari' } as Dict,
   date: { ru: 'Дата', en: 'Date', uz: 'Sana' } as Dict,
-  startTime: { ru: 'Время начала', en: 'Start time', uz: 'Boshlanish vaqti' } as Dict,
-  meetingPoint: { ru: 'Место встречи', en: 'Meeting point', uz: 'Uchrashuv joyi' } as Dict,
-  endPoint: { ru: 'Место окончания тура', en: 'End of tour', uz: 'Tur tugash joyi' } as Dict,
-  samePlace: { ru: '(окончание там же)', en: '(ends at the same place)', uz: '(shu joyda tugaydi)' } as Dict,
-  notSpecified: { ru: 'не указано', en: 'not specified', uz: 'ko‘rsatilmagan' } as Dict,
-  openOnMap: { ru: 'Открыть на карте', en: 'Open on map', uz: 'Xaritada ochish' } as Dict,
+  startTime: { ru: 'Время начала', en: 'Start time', uz: 'Boşlaniş vaqti' } as Dict,
+  meetingPoint: { ru: 'Место встречи', en: 'Meeting point', uz: 'Uçraşuv joyi' } as Dict,
+  endPoint: { ru: 'Место окончания тура', en: 'End of tour', uz: 'Tur tugaş joyi' } as Dict,
+  samePlace: { ru: '(окончание там же)', en: '(ends at the same place)', uz: '(şu joyda tugaydi)' } as Dict,
+  notSpecified: { ru: 'не указано', en: 'not specified', uz: 'körsatilmagan' } as Dict,
+  openOnMap: { ru: 'Открыть на карте', en: 'Open on map', uz: 'Xaritada oçiş' } as Dict,
   guests: { ru: 'Гости', en: 'Guests', uz: 'Mehmonlar' } as Dict,
   adults: { ru: 'взр.', en: 'adults', uz: 'kattalar' } as Dict,
   children: { ru: 'дет.', en: 'children', uz: 'bolalar' } as Dict,
@@ -44,20 +44,20 @@ export const T = {
   total: { ru: 'Итого', en: 'Total', uz: 'Jami' } as Dict,
   clientNotes: { ru: 'Комментарий клиента', en: 'Client notes', uz: 'Mijoz izohi' } as Dict,
 
-  guideBlock: { ru: 'Ваш гид', en: 'Your guide', uz: 'Yo‘lboshchingiz' } as Dict,
+  guideBlock: { ru: 'Ваш гид', en: 'Your guide', uz: 'Hamrohingiz' } as Dict,
   rating: { ru: 'Рейтинг', en: 'Rating', uz: 'Reyting' } as Dict,
   phone: { ru: 'Телефон', en: 'Phone', uz: 'Telefon' } as Dict,
   telegram: { ru: 'Telegram', en: 'Telegram', uz: 'Telegram' } as Dict,
 
   footerLine: {
-    ru: 'Hamroh — гиды Узбекистана и Таджикистана. hamrohim.com',
-    en: 'Hamroh — local guides in Uzbekistan and Tajikistan. hamrohim.com',
-    uz: 'Hamroh — O‘zbekiston va Tojikiston yo‘lboshchilari. hamrohim.com',
+    ru: 'Hamroh — местные гиды Узбекистана. hamrohim.com',
+    en: 'Hamroh — local guides of Uzbekistan. hamrohim.com',
+    uz: 'Hamroh — Özbekistonning mahalliy hamrohlari. hamrohim.com',
   } as Dict,
   generated: { ru: 'Сгенерировано', en: 'Generated', uz: 'Yaratilgan' } as Dict,
 
   groupPrivate: { ru: 'Индивидуальный', en: 'Private', uz: 'Individual' } as Dict,
-  groupSmall: { ru: 'Малая группа', en: 'Small group', uz: 'Kichik guruh' } as Dict,
+  groupSmall: { ru: 'Малая группа', en: 'Small group', uz: 'Kiçik guruh' } as Dict,
   groupGroup: { ru: 'Группа', en: 'Group', uz: 'Guruh' } as Dict,
   groupLarge: { ru: 'Большая группа', en: 'Large group', uz: 'Katta guruh' } as Dict,
 };
@@ -90,3 +90,29 @@ export function localizedTour(tour: {
     description: pick(tour.description_md, tour.description_md_ru, tour.description_md_en, tour.description_md_uz),
   };
 }
+
+/** City and language names are stored in English. */
+const PLACES: Record<string, { ru: string; uz: string }> = {
+  Tashkent: { ru: 'Ташкент', uz: 'Toşkent' },
+  Samarkand: { ru: 'Самарканд', uz: 'Samarqand' },
+  Bukhara: { ru: 'Бухара', uz: 'Buxoro' },
+  Khiva: { ru: 'Хива', uz: 'Xiva' },
+};
+const LANGS: Record<string, { ru: string; uz: string }> = {
+  English: { ru: 'английский', uz: 'ingliz' },
+  Russian: { ru: 'русский', uz: 'rus' },
+  Uzbek: { ru: 'узбекский', uz: 'özbek' },
+  Tajik: { ru: 'таджикский', uz: 'tojik' },
+  French: { ru: 'французский', uz: 'fransuz' },
+  German: { ru: 'немецкий', uz: 'nemis' },
+  Spanish: { ru: 'испанский', uz: 'ispan' },
+  Italian: { ru: 'итальянский', uz: 'italyan' },
+  Turkish: { ru: 'турецкий', uz: 'turk' },
+  Arabic: { ru: 'арабский', uz: 'arab' },
+  Chinese: { ru: 'китайский', uz: 'xitoy' },
+  Japanese: { ru: 'японский', uz: 'yapon' },
+  Korean: { ru: 'корейский', uz: 'koreys' },
+};
+/** Same spelling as on the site. */
+export const placeName = (n: string, l: PdfLocale) => (l === 'en' ? n : PLACES[n]?.[l] ?? n);
+export const langName = (n: string, l: PdfLocale) => (l === 'en' ? n : LANGS[n]?.[l] ?? n);

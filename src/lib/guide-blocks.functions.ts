@@ -97,7 +97,8 @@ export const blockTime = createServerFn({ method: 'POST' })
     const blockStart = new Date(data.starts_at).getTime()
     const blockEnd = new Date(data.ends_at).getTime()
     const conflicts = (candidates ?? []).filter((b: any) => {
-      const bs = new Date(`${b.date}T${b.start_time}Z`).getTime()
+      // Booking date/time is Tashkent local time (UTC+5, no DST).
+      const bs = new Date(`${b.date}T${b.start_time}+05:00`).getTime()
       const be = bs + ((b.duration_minutes ?? 120) as number) * 60000
       return bs < blockEnd && be > blockStart
     })

@@ -1,3 +1,4 @@
+import { sum } from '@/lib/money'
 import {
   Body, Button, Container, Head, Heading, Html, Img, Preview, Section, Text,
 } from '@react-email/components'
@@ -8,7 +9,6 @@ import { normalizeLocale, pick, type Locale } from './_i18n'
 interface Props {
   guideName?: string
   customerName?: string
-  customerEmail?: string
   experience?: string
   date?: string
   startTime?: string
@@ -30,7 +30,6 @@ const T = {
   introConfirmed: { ru: 'У вас новое подтверждённое бронирование.', uz: 'Sizda yangi tasdiqlangan bron bor.', en: 'You have a new confirmed booking.' },
   experience: { ru: 'Опыт', uz: 'Sayohat', en: 'Experience' },
   client: { ru: 'Клиент', uz: 'Mijoz', en: 'Customer' },
-  email: { ru: 'Email', uz: 'Email', en: 'Email' },
   date: { ru: 'Дата', uz: 'Sana', en: 'Date' },
   at: { ru: 'в', uz: 'da', en: 'at' },
   guests: { ru: 'Гостей', uz: 'Mehmonlar', en: 'Guests' },
@@ -43,7 +42,7 @@ const T = {
 }
 
 const Email = ({
-  guideName, customerName, customerEmail, experience, date, startTime,
+  guideName, customerName, experience, date, startTime,
   guests, total, notes, bookingUrl, status, locale,
 }: Props) => {
   const L = normalizeLocale(locale)
@@ -62,10 +61,9 @@ const Email = ({
           <Section style={card}>
             {experience && <Text style={row}><b>{pick(T.experience, L)}:</b> {experience}</Text>}
             {customerName && <Text style={row}><b>{pick(T.client, L)}:</b> {customerName}</Text>}
-            {customerEmail && <Text style={row}><b>{pick(T.email, L)}:</b> {customerEmail}</Text>}
             {date && <Text style={row}><b>{pick(T.date, L)}:</b> {date}{startTime ? ` ${pick(T.at, L)} ${startTime}` : ''}</Text>}
             {guests != null && <Text style={row}><b>{pick(T.guests, L)}:</b> {guests}</Text>}
-            {total != null && <Text style={row}><b>{pick(T.total, L)}:</b> {total} TJS</Text>}
+            {total != null && <Text style={row}><b>{pick(T.total, L)}:</b> {sum(total, L)}</Text>}
             {notes && <Text style={row}><b>{pick(T.notes, L)}:</b> {notes}</Text>}
           </Section>
           {bookingUrl && (
@@ -91,9 +89,9 @@ export const template = {
   },
   displayName: 'New booking (guide)',
   previewData: {
-    guideName: 'Мария', customerName: 'Алексей', customerEmail: 'a@example.com',
+    guideName: 'Мария', customerName: 'Алексей',
     experience: 'Прогулка по Старому городу', date: '2026-06-15', startTime: '10:00',
-    guests: 2, total: 240, notes: 'Будем с ребёнком',
+    guests: 2, total: 1200000, notes: 'Будем с ребёнком',
     bookingUrl: 'https://hamrohim.com/guide', status: 'pending', locale: 'ru',
   },
 } satisfies TemplateEntry

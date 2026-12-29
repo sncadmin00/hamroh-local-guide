@@ -61,18 +61,19 @@ export const Route = createFileRoute("/api/public/hooks/delete-account")({
 
         try {
           // 1) Anonymize bookings — keep financial history, strip PII.
-          await admin
+          const { error: anonErr } = await admin
             .from("bookings")
             .update({
               user_id: null,
               customer_email: null,
-              customer_phone: null,
-              customer_telegram: null,
               customer_telegram_user_id: null,
+              customer_telegram_chat_id: null,
+              customer_telegram_username: null,
               customer_name: "Deleted user",
-              notes: null,
+              notes: "",
             })
             .eq("user_id", userId);
+          if (anonErr) throw new Error(anonErr.message);
 
           // 2) If caller is a guide — unpublish and detach.
           const { data: guideRow } = await admin
@@ -81,6 +82,8 @@ export const Route = createFileRoute("/api/public/hooks/delete-account")({
             .eq("user_id", userId)
             .maybeSingle();
           if (guideRow?.id) {
+            const { deleteVoice } = await import("@/lib/guide-voice.server");
+            await deleteVoice(guideRow.id).catch((e) => console.error("[delete-account] voice", e));
             await admin
               .from("guides")
               .update({
@@ -106,6 +109,8 @@ export const Route = createFileRoute("/api/public/hooks/delete-account")({
             "notification_preferences",
             "ai_threads",
             "travel_diaries",
+            "trip_plans",
+            "support_messages",
             "trip_wallets",
             "trip_budgets",
             "wallet_expenses",

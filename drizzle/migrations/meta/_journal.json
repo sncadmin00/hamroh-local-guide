@@ -8,6 +8,139 @@
       "when": 1798063214716,
       "tag": "0000_restrict_public_slot_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798133523710,
+      "tag": "0001_set_booking_functions_tashkent_timezone",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798146000000,
+      "tag": "0002_prices_in_soum",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798200000000,
+      "tag": "0003_chat_counters_and_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798250000000,
+      "tag": "0004_booking_rules_and_masking",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0005_home_and_trip_plan",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798500000000,
+      "tag": "0006_support_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798510000000,
+      "tag": "0007_wishlist_folders",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798520000000,
+      "tag": "0008_guidebook",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798530000000,
+      "tag": "0009_guidebook_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798540000000,
+      "tag": "0010_guard_payout_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798550000000,
+      "tag": "0011_guide_extras",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798560000000,
+      "tag": "0012_support_threads",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798570000000,
+      "tag": "0013_unfinished_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798580000000,
+      "tag": "0014_guard_team_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798590000000,
+      "tag": "0015_guard_completion_and_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798600000000,
+      "tag": "0016_guard_closed_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798610000000,
+      "tag": "0017_guard_booking_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798620000000,
+      "tag": "0018_tour_revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798630000000,
+      "tag": "0019_meeting_change_message",
+      "breakpoints": true
     }
   ]
 }

@@ -32,11 +32,6 @@ const T = {
     uz: 'Ro‘yxatdan o‘tganingiz uchun rahmat. Hamroh O‘zbekistondagi tasdiqlangan mahalliy yo‘lboshchilarni tanlab beradi — Eski shaharda sayrlardan tortib gastro-turlar va fotosessiyalargacha.',
     en: 'Thanks for signing up. Hamroh matches you with verified local guides across Uzbekistan — from old-town walks to food tours and photoshoots.',
   },
-  body2: {
-    ru: 'Расскажите AI о своей поездке — и мы найдём идеального гида за секунды.',
-    uz: 'AI’ga sayohatingiz haqida ayting — va biz mukammal yo‘lboshchini soniyalarda topib beramiz.',
-    en: 'Tell our AI about your trip — and we’ll match you with the perfect guide in seconds.',
-  },
   cta: { ru: 'Найти гида', uz: 'Yo‘lboshchi topish', en: 'Find a guide' },
   footer: {
     ru: 'Хорошего путешествия! — команда Hamroh',
@@ -62,7 +57,6 @@ const Email = ({ name, exploreUrl, locale }: Props) => {
           <Heading style={styles.h1}>{pick(T.heading, L)}</Heading>
           <Text style={styles.text}>{pick(T.greet, L)(name)}</Text>
           <Text style={styles.text}>{pick(T.body1, L)}</Text>
-          <Text style={styles.text}>{pick(T.body2, L)}</Text>
           {exploreUrl && (
             <Section style={{ textAlign: 'center' }}>
               <Button href={exploreUrl} style={styles.button}>{pick(T.cta, L)}</Button>

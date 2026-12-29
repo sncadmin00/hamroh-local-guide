@@ -3,6 +3,10 @@
 
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
+import { sum } from '@/lib/money';
+import { LOGO_PATHS } from '@/lib/logo-path';
+import { maskContacts } from '@/lib/mask-contacts';
+import { cap, categoryName } from '@/components/hm/base';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import regularAsset from '@/assets/fonts/NotoSans-Regular.ttf.asset.json';
@@ -12,6 +16,8 @@ import {
   normalizePdfLocale,
   tt,
   localizedTour,
+  langName,
+  placeName,
 } from '@/lib/booking-pdf-i18n';
 
 // ----------------- HMAC token helpers -----------------
@@ -24,32 +30,49 @@ function getPdfSecret(): string {
   return `booking-pdf::${s}`;
 }
 
-export function signBookingPdfToken(bookingId: string): string {
-  return createHmac('sha256', getPdfSecret()).update(bookingId).digest('hex');
-}
+const HOUR = 3600;
+const now = () => Math.floor(Date.now() / 1000);
+const hmac = (text: string) => createHmac('sha256', getPdfSecret()).update(text).digest('hex');
+/** The end of the 30th day after the tour, Tashkent time. */
+const monthAfter = (date: string) => Math.floor(Date.parse(`${date}T23:59:59+05:00`) / 1000) + 30 * 24 * HOUR;
 
-export function verifyBookingPdfToken(bookingId: string, token: string | null | undefined): boolean {
-  if (!token || typeof token !== 'string') return false;
-  const expected = signBookingPdfToken(bookingId);
-  try {
-    const a = Buffer.from(token, 'hex');
-    const b = Buffer.from(expected, 'hex');
-    if (a.length !== b.length) return false;
-    return timingSafeEqual(a, b);
-  } catch {
-    return false;
-  }
+/** For a button: `<expires>.<signature>`, works for an hour. */
+export function signBookingPdfToken(bookingId: string): string {
+  const until = now() + HOUR;
+  return `${until}.${hmac(`${bookingId}.${until}`)}`;
 }
+/** For an email: ends 30 days after the tour, also when the tour is moved. The date is checked on opening, see `mailLinkEnded`. */
+export const signBookingPdfMailToken = (bookingId: string) => hmac(bookingId);
+
+const same = (given: string, expected: string) => {
+  const a = Buffer.from(given, 'hex'), b = Buffer.from(expected, 'hex');
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
+export function verifyBookingPdfToken(bookingId: string, token: string | null | undefined): 'ok' | 'expired' | 'bad' | 'mail' {
+  if (!token) return 'bad';
+  const [until, sign] = token.split('.');
+  if (!sign) return same(token, hmac(bookingId)) ? 'mail' : 'bad';
+  if (!/^\d{10}$/.test(until!) || !same(sign, hmac(`${bookingId}.${until}`))) return 'bad';
+  return Number(until) < now() ? 'expired' : 'ok';
+}
+export const mailLinkEnded = (tourDate: string) => monthAfter(tourDate) < now();
 
 // ----------------- Font loading -----------------
 
 let _fontCache: { regular: Uint8Array; bold: Uint8Array } | null = null;
 
+// A failed answer must not be remembered as a font.
+const readFont = (r: Response) => {
+  if (!r.ok) throw new Error(`Font ${r.status}`);
+  return r.arrayBuffer();
+};
+
 async function loadFonts(origin: string): Promise<{ regular: Uint8Array; bold: Uint8Array }> {
   if (_fontCache) return _fontCache;
   const [reg, bold] = await Promise.all([
-    fetch(new URL(regularAsset.url, origin).toString()).then((r) => r.arrayBuffer()),
-    fetch(new URL(boldAsset.url, origin).toString()).then((r) => r.arrayBuffer()),
+    fetch(new URL(regularAsset.url, origin).toString()).then(readFont),
+    fetch(new URL(boldAsset.url, origin).toString()).then(readFont),
   ]);
   _fontCache = { regular: new Uint8Array(reg), bold: new Uint8Array(bold) };
   return _fontCache;
@@ -62,8 +85,7 @@ interface FullBooking {
   tour: any | null;
   guide: any | null;
   city: { name: string } | null;
-  guideTelegram: { telegram_username: string | null } | null;
-  categoryNames: string[];
+  categoryNames: { name: string; slug: string }[];
 }
 
 export async function loadFullBooking(bookingId: string): Promise<FullBooking | null> {
@@ -78,13 +100,13 @@ export async function loadFullBooking(bookingId: string): Promise<FullBooking | 
     booking.tour_id
       ? supabaseAdmin
           .from('tours')
-          .select('*, tour_categories(category_id, categories(name))')
+          .select('*, tour_categories(category_id, categories(name, slug))')
           .eq('id', booking.tour_id)
           .maybeSingle()
       : Promise.resolve({ data: null }),
     supabaseAdmin
       .from('guides')
-      .select('id, name, photo_url, rating, reviews, identity_phone, user_id, city_id')
+      .select('id, name, photo_url, rating, reviews, city_id')
       .eq('id', booking.guide_id)
       .maybeSingle(),
   ]);
@@ -98,27 +120,15 @@ export async function loadFullBooking(bookingId: string): Promise<FullBooking | 
     ? await supabaseAdmin.from('cities').select('name').eq('id', cityId).maybeSingle()
     : { data: null };
 
-  // Guide's telegram (optional)
-  let guideTelegram: { telegram_username: string | null } | null = null;
-  if (guide?.user_id) {
-    const r = await supabaseAdmin
-      .from('telegram_accounts')
-      .select('telegram_username')
-      .eq('user_id', guide.user_id)
-      .maybeSingle();
-    guideTelegram = (r.data as any) ?? null;
-  }
-
-  const categoryNames: string[] = ((tour?.tour_categories ?? []) as any[])
-    .map((tc) => tc?.categories?.name)
-    .filter((x: any): x is string => typeof x === 'string' && x.length > 0);
+  const categoryNames: { name: string; slug: string }[] = ((tour?.tour_categories ?? []) as any[])
+    .map((tc) => tc?.categories)
+    .filter((x: any) => typeof x?.name === 'string' && x.name.length > 0);
 
   return {
     booking,
     tour,
     guide,
     city: (cityRes.data as any) ?? null,
-    guideTelegram,
     categoryNames,
   };
 }
@@ -130,11 +140,10 @@ const PAGE_H = 841.89;
 const MARGIN_X = 48;
 const MARGIN_TOP = 56;
 const MARGIN_BOTTOM = 56;
-const COLOR_TEXT = rgb(0.13, 0.13, 0.15);
-const COLOR_MUTED = rgb(0.45, 0.45, 0.5);
-const COLOR_PRIMARY = rgb(0.09, 0.4, 0.85);
-const COLOR_BORDER = rgb(0.88, 0.88, 0.9);
-const COLOR_OK = rgb(0.13, 0.55, 0.27);
+const COLOR_TEXT = rgb(0.07, 0.137, 0.239);
+const COLOR_MUTED = rgb(0.33, 0.4, 0.49);
+const COLOR_PRIMARY = rgb(0.039, 0.486, 0.502);
+const COLOR_BORDER = rgb(0.83, 0.886, 0.925);
 
 interface Cursor {
   page: PDFPage;
@@ -295,6 +304,15 @@ function formatDate(iso: string | null | undefined, locale: PdfLocale): string {
   } catch { return String(iso); }
 }
 
+/** Texts written by people: contacts stay inside Hamroh, and markdown signs are not printed. */
+const plain = (v: unknown) =>
+  maskContacts(String(v ?? ''))
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s{0,3}(?:#{1,6}|>)\s+/gm, '')
+    .replace(/^(\s*)[*+-]\s+/gm, '$1• ')
+    .replace(/(\*\*|__|`)/g, '')
+    .replace(/\*(\S(?:[^*\n]*\S)?)\*/g, '$1');
+
 export async function buildBookingPdf(
   data: FullBooking,
   opts: { origin: string; locale?: PdfLocale },
@@ -315,10 +333,11 @@ export async function buildBookingPdf(
   const c: Cursor = { page, y: PAGE_H - MARGIN_TOP, doc, regular: fontRegular, bold: fontBold };
 
   // Header
-  c.page.drawText('Hamroh', { x: MARGIN_X, y: c.y - 20, size: 22, font: fontBold, color: COLOR_PRIMARY });
+  const logo = 98 / 15640;
+  for (const d of LOGO_PATHS) c.page.drawSvgPath(d, { x: MARGIN_X - 1890 * logo, y: c.y + 2 - 6240 * logo, scale: logo, color: COLOR_PRIMARY });
   c.page.drawText(tt('docTitle', locale), {
     x: MARGIN_X,
-    y: c.y - 38,
+    y: c.y - 40,
     size: 12,
     font: fontRegular,
     color: COLOR_MUTED,
@@ -332,12 +351,12 @@ export async function buildBookingPdf(
   const badgeY = c.y - 24;
   c.page.drawRectangle({
     x: badgeX, y: badgeY, width: badgeW, height: badgeH,
-    color: rgb(0.91, 0.97, 0.93),
-    borderColor: COLOR_OK,
+    color: rgb(0.9, 0.955, 0.957),
+    borderColor: COLOR_PRIMARY,
     borderWidth: 0.8,
   });
   c.page.drawText(badgeText, {
-    x: badgeX + 8, y: badgeY + 6, size: badgeSize, font: fontBold, color: COLOR_OK,
+    x: badgeX + 8, y: badgeY + 6, size: badgeSize, font: fontBold, color: COLOR_PRIMARY,
   });
   // Booking number (short)
   const shortId = String(data.booking.id).slice(0, 8).toUpperCase();
@@ -349,16 +368,17 @@ export async function buildBookingPdf(
 
   // ----- Tour block -----
   const tour = data.tour;
-  const titleI18n = tour ? localizedTour(tour, locale) : { title: data.booking.experience, short: '', description: '' };
+  const raw = tour ? localizedTour(tour, locale) : { title: data.booking.experience, short: '', description: '' };
+  const titleI18n = { title: plain(raw.title || data.booking.experience), short: plain(raw.short), description: plain(raw.description) };
 
   drawSectionHeading(c, tt('tour', locale));
-  drawText(c, titleI18n.title || data.booking.experience || '', { size: 14, bold: true });
-  if (data.city?.name) drawLabelValue(c, tt('city', locale), data.city.name);
+  drawText(c, titleI18n.title, { size: 14, bold: true });
+  if (data.city?.name) drawLabelValue(c, tt('city', locale), placeName(data.city.name, locale));
   if (tour) {
     drawLabelValue(c, tt('duration', locale), `${Number(tour.duration_hours)} ${tt('hours', locale)}`);
     drawLabelValue(c, tt('transport', locale), tour.transport_included ? tt('transportYes', locale) : tt('transportNo', locale));
-    if ((tour.languages ?? []).length) drawLabelValue(c, tt('languages', locale), (tour.languages as string[]).join(', '));
-    if (data.categoryNames.length) drawLabelValue(c, tt('categories', locale), data.categoryNames.join(', '));
+    if ((tour.languages ?? []).length) drawLabelValue(c, tt('languages', locale), (tour.languages as string[]).map((l) => langName(l, locale)).join(', '));
+    if (data.categoryNames.length) drawLabelValue(c, tt('categories', locale), data.categoryNames.map((x) => cap(categoryName(x.slug, x.name, locale))).join(', '));
   }
 
   if (titleI18n.short) {
@@ -374,17 +394,17 @@ export async function buildBookingPdf(
     if ((tour.highlights ?? []).length) {
       c.y -= 4;
       drawText(c, tt('highlights', locale), { size: 11, bold: true });
-      drawBullets(c, tour.highlights as string[]);
+      drawBullets(c, (tour.highlights as string[]).map(plain));
     }
     if ((tour.included ?? []).length) {
       c.y -= 4;
       drawText(c, tt('included', locale), { size: 11, bold: true });
-      drawBullets(c, tour.included as string[]);
+      drawBullets(c, (tour.included as string[]).map(plain));
     }
     if ((tour.not_included ?? []).length) {
       c.y -= 4;
       drawText(c, tt('notIncluded', locale), { size: 11, bold: true });
-      drawBullets(c, tour.not_included as string[]);
+      drawBullets(c, (tour.not_included as string[]).map(plain));
     }
   }
 
@@ -401,20 +421,20 @@ export async function buildBookingPdf(
     `${Math.round((Number(data.booking.duration_minutes ?? 120) / 60) * 10) / 10} ${tt('hours', locale)}`,
   );
 
-  const meeting = (tour?.meeting_point ?? '').trim() || tt('notSpecified', locale);
-  const end = (tour?.end_point ?? '').trim() || tt('notSpecified', locale);
+  const meeting = plain(tour?.meeting_point).trim() || tt('notSpecified', locale);
+  const end = plain(tour?.end_point).trim();
   drawLabelValue(c, tt('meetingPoint', locale), meeting);
   if (tour?.meeting_lat != null && tour?.meeting_lng != null) {
-    const url = `https://www.google.com/maps?q=${Number(tour.meeting_lat)},${Number(tour.meeting_lng)}`;
-    drawText(c, `${tt('openOnMap', locale)}: ${url}`, { size: 9, color: rgb(0.18, 0.39, 0.78), indent: 8 });
+    const url = `https://www.google.com/maps?q=${Number(tour.meeting_lat).toFixed(5)},${Number(tour.meeting_lng).toFixed(5)}`;
+    drawText(c, `${tt('openOnMap', locale)}: ${url}`, { size: 9, color: COLOR_PRIMARY, indent: 8 });
   }
   const endLabel = tour?.end_same_as_meeting
     ? `${end} ${tt('samePlace', locale)}`
     : end;
-  drawLabelValue(c, tt('endPoint', locale), endLabel);
+  if (endLabel) drawLabelValue(c, tt('endPoint', locale), endLabel);
   if (tour?.end_lat != null && tour?.end_lng != null) {
     const url = `https://www.google.com/maps?q=${Number(tour.end_lat)},${Number(tour.end_lng)}`;
-    drawText(c, `${tt('openOnMap', locale)}: ${url}`, { size: 9, color: rgb(0.18, 0.39, 0.78), indent: 8 });
+    drawText(c, `${tt('openOnMap', locale)}: ${url}`, { size: 9, color: COLOR_PRIMARY, indent: 8 });
   }
 
   const adults = Number(data.booking.adults ?? 1);
@@ -426,14 +446,14 @@ export async function buildBookingPdf(
     drawLabelValue(c, tt('groupType', locale), groupLabel(data.booking.group_category, locale));
   }
   if (data.booking.language) {
-    drawLabelValue(c, tt('tourLanguage', locale), String(data.booking.language));
+    drawLabelValue(c, tt('tourLanguage', locale), langName(String(data.booking.language), locale));
   }
-  drawLabelValue(c, tt('total', locale), `$${Number(data.booking.total ?? 0).toFixed(0)}`);
+  drawLabelValue(c, tt('total', locale), sum(Number(data.booking.total ?? 0), locale).replace(/\u00a0/g, ' ').replace("so'm", 'söm'));
 
   if (data.booking.notes && String(data.booking.notes).trim()) {
     c.y -= 4;
     drawText(c, tt('clientNotes', locale), { size: 11, bold: true });
-    drawText(c, String(data.booking.notes), { size: 10 });
+    drawText(c, plain(data.booking.notes), { size: 10 });
   }
 
   drawDivider(c);
@@ -441,34 +461,22 @@ export async function buildBookingPdf(
   // ----- Guide -----
   if (data.guide) {
     drawSectionHeading(c, tt('guideBlock', locale));
-    drawText(c, data.guide.name ?? '', { size: 12, bold: true });
-    if (data.guide.rating != null) {
+    drawText(c, plain(data.guide.name), { size: 12, bold: true });
+    if (data.guide.rating != null && Number(data.guide.reviews) >= 5) {
       drawLabelValue(
         c, tt('rating', locale),
         `${Number(data.guide.rating).toFixed(1)} / 5 (${data.guide.reviews ?? 0})`,
       );
     }
-    if (data.guide.identity_phone) drawLabelValue(c, tt('phone', locale), String(data.guide.identity_phone));
-    if (data.guideTelegram?.telegram_username) {
-      drawLabelValue(c, tt('telegram', locale), `@${data.guideTelegram.telegram_username}`);
-    }
+    // No guide phone or Telegram here: tourists write to the guide only inside Hamroh.
   }
 
   // ----- Footer on every page -----
   const pages = doc.getPages();
   const footerText = tt('footerLine', locale);
-  const generatedAt = new Date().toLocaleString(locale === 'ru' ? 'ru-RU' : locale === 'uz' ? 'uz-UZ' : 'en-US');
   for (const p of pages) {
     p.drawText(footerText, { x: MARGIN_X, y: 28, size: 8, font: fontRegular, color: COLOR_MUTED });
-    p.drawText(`${tt('generated', locale)}: ${generatedAt}`, {
-      x: MARGIN_X, y: 16, size: 8, font: fontRegular, color: COLOR_MUTED,
-    });
   }
 
   return await doc.save();
-}
-
-export function buildBookingPdfUrl(origin: string, bookingId: string): string {
-  const token = signBookingPdfToken(bookingId);
-  return `${origin.replace(/\/$/, '')}/api/public/bookings/${bookingId}/pdf?token=${token}`;
 }

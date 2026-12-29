@@ -1,3 +1,4 @@
+import { isCron } from '@/lib/cron-auth.server'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 
@@ -30,13 +31,9 @@ export const Route = createFileRoute('/api/public/hooks/notifications/push')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const auth = request.headers.get('authorization') ?? request.headers.get('apikey') ?? ''
-        const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : auth.trim()
-        const internal = process.env.INTERNAL_HOOK_SECRET
-        const svc = process.env.SUPABASE_SERVICE_ROLE_KEY
-        const ok = !!token && ((!!internal && token === internal) || (!!svc && token === svc))
-        if (!ok) return Response.json({ error: 'Forbidden' }, { status: 403 })
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
+        const svc = process.env.SUPABASE_SERVICE_ROLE_KEY
         const url = import.meta.env.VITE_SUPABASE_URL
         if (!url || !svc) return Response.json({ error: 'Server misconfigured' }, { status: 500 })
         const supabase = createClient(url, svc, {

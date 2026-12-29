@@ -17,7 +17,6 @@ const COPY = {
     uz: "Taklifingizni ochmoqdamiz…",
     en: "Opening your invitation…",
   },
-  error: { ru: "Ошибка", uz: "Xato", en: "Error" },
 } as const;
 
 export const Route = createFileRoute("/invite/$token")({
@@ -47,7 +46,8 @@ function InviteLanding() {
         if (res.invitation.city) params.set("city", res.invitation.city);
         window.location.replace(`/become-a-guide?${params.toString()}`);
       } catch (e) {
-        setError(e instanceof Error ? e.message : COPY.error[lang]);
+        console.error("invitation failed", e);
+        setError(COPY.notFound[lang]);
       }
     })();
   }, [token, markOpened, lang]);
@@ -56,7 +56,7 @@ function InviteLanding() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="text-center">
         {error ? (
-          <p className="text-sm text-destructive">{error}</p>
+          <p className="text-lg">{error}</p>
         ) : (
           <>
             <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />

@@ -116,6 +116,7 @@ export const Route = createFileRoute("/api/public/hooks/retranslate-tour")({
               base_language: (current.base_language ?? "Russian") as string,
             },
             userId,
+            { retranslate: true },
           );
           return Response.json(
             { ok: true, tour },

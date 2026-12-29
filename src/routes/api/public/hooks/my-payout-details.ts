@@ -85,11 +85,16 @@ export const Route = createFileRoute("/api/public/hooks/my-payout-details")({
         }
         const userId = userRes.user.id;
 
-        const { data: guide } = await sb
+        // Signed-in users have no right to read the payout columns, so the server reads them for the verified owner.
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: guide, error: guideErr } = await supabaseAdmin
           .from("guides")
           .select("id, payout_method, payout_details, payout_details_updated_at")
           .eq("user_id", userId)
           .maybeSingle();
+        if (guideErr) {
+          return Response.json({ error: "ServerError" }, { status: 500, headers: cors });
+        }
         if (!guide) {
           return Response.json(
             { error: "NotFound", message: "You are not linked to a guide profile yet." },

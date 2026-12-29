@@ -19,6 +19,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/guides", changefreq: "daily", priority: "0.9" },
+          { path: "/tours", changefreq: "daily", priority: "0.9" },
           { path: "/explore", changefreq: "weekly", priority: "0.8" },
           { path: "/how-it-works", changefreq: "monthly", priority: "0.6" },
           { path: "/become-a-guide", changefreq: "monthly", priority: "0.7" },
@@ -27,6 +28,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/contact", changefreq: "monthly", priority: "0.5" },
           { path: "/terms", changefreq: "yearly", priority: "0.3" },
           { path: "/privacy", changefreq: "yearly", priority: "0.3" },
+          { path: "/offer", changefreq: "yearly", priority: "0.3" },
+          { path: "/support", changefreq: "yearly", priority: "0.3" },
           { path: "/refund-policy", changefreq: "yearly", priority: "0.3" },
           { path: "/delete-account", changefreq: "yearly", priority: "0.3" },
         ];
@@ -38,6 +41,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               .from("guides")
               .select("id, slug, updated_at")
               .eq("published", true)
+              .eq("verified", true)
               .order("slug")
               .order("id")
               .range(from, from + 999);
@@ -56,6 +60,33 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         } catch (e) {
           console.error("sitemap guides fetch", e);
+          throw e;
+        }
+
+        try {
+          for (let from = 0; ; from += 1000) {
+            const { data, error } = await supabase
+              .from("tours")
+              .select("id, slug, updated_at, guides!inner(verified, published)")
+              .eq("published", true)
+              .eq("guides.verified", true)
+              .eq("guides.published", true)
+              .order("slug")
+              .order("id")
+              .range(from, from + 999);
+            if (error) throw new Error(error.message);
+            for (const t of data ?? []) {
+              entries.push({
+                path: `/tours/${t.slug}`,
+                lastmod: t.updated_at ? new Date(t.updated_at).toISOString() : undefined,
+                changefreq: "weekly",
+                priority: "0.8",
+              });
+            }
+            if (!data || data.length < 1000) break;
+          }
+        } catch (e) {
+          console.error("sitemap tours fetch", e);
           throw e;
         }
 

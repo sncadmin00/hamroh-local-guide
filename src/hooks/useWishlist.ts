@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-export type WishlistType = "guide" | "tour" | "city" | "place" | "article" | "spotlight";
+export type WishlistType =
+  "guide" | "tour" | "city" | "place" | "article" | "spotlight";
 export type WishlistItem = {
   type: WishlistType;
   id: string;
@@ -37,37 +38,48 @@ function writeGuest(items: WishlistItem[]) {
   }
 }
 
-function keyOf(type: WishlistType, id: string) {
-  return `${type}:${id}`;
-}
+const changed = () => window.dispatchEvent(new CustomEvent(EVENT));
+const check = <T extends { error: { message: string } | null }>(r: T) => {
+  if (r.error) throw new Error(r.error.message);
+  return r;
+};
+const wishlists = () => supabase.from("wishlists" as any);
+const folders = () => supabase.from("wishlist_collections" as any);
 
+/** Saved cards and their folders. `collectionId` null means the card has no folder and stays under "Favourites". */
 export function useWishlist() {
-  const [userId, setUserId] = useState<string | null>(null);
+  // `undefined` while the session is being restored.
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [collections, setCollections] = useState<WishlistCollection[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      setUserId(data.session?.user.id ?? null);
+    void supabase.auth.getSession().then(({ data }) => {
+      if (mounted) setUserId(data.session?.user.id ?? null);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_e, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       const uid = session?.user.id ?? null;
       setUserId(uid);
-      if (uid) {
-        const guest = readGuest();
-        if (guest.length > 0) {
-          await supabase
-            .from("wishlists" as any)
-            .upsert(
-              guest.map((g) => ({ user_id: uid, item_type: g.type, item_id: g.id })),
-              { onConflict: "user_id,item_type,item_id", ignoreDuplicates: true },
-            );
+      // Deferred: awaiting Supabase inside this callback deadlocks auth.
+      if (uid)
+        setTimeout(async () => {
+          const guest = readGuest();
+          if (!guest.length) return;
+          const { error } = await wishlists().upsert(
+            guest.map((g) => ({
+              user_id: uid,
+              item_type: g.type,
+              item_id: g.id,
+            })),
+            { onConflict: "user_id,item_type,item_id", ignoreDuplicates: true },
+          );
+          // Kept on the device until they are safely in the account.
+          if (error) return;
           localStorage.removeItem(STORAGE_KEY);
-        }
-      }
+          changed();
+        }, 0);
     });
     return () => {
       mounted = false;
@@ -76,27 +88,29 @@ export function useWishlist() {
   }, []);
 
   const reload = useCallback(async () => {
+    if (userId === undefined) return;
     if (userId) {
       const [w, c] = await Promise.all([
-        supabase
-          .from("wishlists" as any)
+        wishlists()
           .select("id, item_type, item_id, collection_id")
-          .eq("user_id", userId),
-        supabase
-          .from("wishlist_collections" as any)
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
+        folders()
           .select("id, name, emoji, created_at")
           .eq("user_id", userId)
           .order("created_at", { ascending: true }),
       ]);
+      // A failed request leaves what is already on the screen.
+      if (w.error || c.error) return;
       setItems(
-        ((w.data as any[]) ?? []).map((r) => ({
+        (w.data as any[]).map((r) => ({
           type: r.item_type,
           id: r.item_id,
           dbId: r.id,
           collectionId: r.collection_id,
         })),
       );
-      setCollections(((c.data as any[]) ?? []) as WishlistCollection[]);
+      setCollections(c.data as unknown as WishlistCollection[]);
     } else {
       setItems(readGuest());
       setCollections([]);
@@ -105,8 +119,8 @@ export function useWishlist() {
   }, [userId]);
 
   useEffect(() => {
-    reload();
-    const onChange = () => reload();
+    void reload();
+    const onChange = () => void reload();
     window.addEventListener(EVENT, onChange);
     window.addEventListener("storage", onChange);
     return () => {
@@ -116,79 +130,104 @@ export function useWishlist() {
   }, [reload]);
 
   const isWishlisted = useCallback(
-    (type: WishlistType, id: string) => items.some((i) => i.type === type && i.id === id),
+    (type: WishlistType, id: string) =>
+      items.some((i) => i.type === type && i.id === id),
     [items],
   );
 
-  const toggle = useCallback(
-    async (type: WishlistType, id: string) => {
-      const has = items.some((i) => i.type === type && i.id === id);
-      const next = has
-        ? items.filter((i) => !(i.type === type && i.id === id))
-        : [...items, { type, id }];
-      setItems(next);
+  /** Saves a card into a folder, or moves it there when it is already saved. */
+  const save = useCallback(
+    async (type: WishlistType, id: string, collectionId: string | null) => {
+      if (!userId) {
+        const guest = readGuest();
+        if (!guest.some((i) => i.type === type && i.id === id))
+          writeGuest([...guest, { type, id }]);
+        return;
+      }
+      try {
+        check(
+          await wishlists().upsert(
+            {
+              user_id: userId,
+              item_type: type,
+              item_id: id,
+              collection_id: collectionId,
+            },
+            { onConflict: "user_id,item_type,item_id" },
+          ),
+        );
+      } finally {
+        changed();
+      }
+    },
+    [userId],
+  );
 
-      if (userId) {
-        if (has) {
-          await supabase
-            .from("wishlists" as any)
+  const remove = useCallback(
+    async (type: WishlistType, id: string) => {
+      setItems((all) => all.filter((i) => !(i.type === type && i.id === id)));
+      if (!userId)
+        return writeGuest(
+          readGuest().filter((i) => !(i.type === type && i.id === id)),
+        );
+      try {
+        check(
+          await wishlists()
             .delete()
             .eq("user_id", userId)
             .eq("item_type", type)
-            .eq("item_id", id);
-        } else {
-          await supabase
-            .from("wishlists" as any)
-            .insert({ user_id: userId, item_type: type, item_id: id });
-        }
-        reload();
-      } else {
-        writeGuest(next);
+            .eq("item_id", id),
+        );
+      } finally {
+        changed();
       }
-      return !has;
     },
-    [items, userId, reload],
+    [userId],
   );
 
   const createCollection = useCallback(
-    async (name: string, emoji: string) => {
-      if (!userId) return null;
-      const { data, error } = await supabase
-        .from("wishlist_collections" as any)
-        .insert({ user_id: userId, name: name.trim().slice(0, 80), emoji: emoji || "❤️" })
-        .select()
-        .single();
-      if (error) throw error;
-      await reload();
+    async (name: string) => {
+      if (!userId) throw new Error("Unauthorized");
+      const { data } = check(
+        await folders()
+          .insert({
+            user_id: userId,
+            name: name.trim().slice(0, 80),
+            emoji: "❤️",
+          })
+          .select()
+          .single(),
+      );
+      changed();
       return data as unknown as WishlistCollection;
     },
-    [userId, reload],
+    [userId],
   );
 
+  const renameCollection = useCallback(
+    async (id: string, name: string) => {
+      if (!userId) throw new Error("Unauthorized");
+      check(
+        await folders()
+          .update({ name: name.trim().slice(0, 80) })
+          .eq("id", id)
+          .eq("user_id", userId)
+          .select("id")
+          .single(),
+      );
+      changed();
+    },
+    [userId],
+  );
+
+  /** The cards inside stay saved, without a folder. */
   const deleteCollection = useCallback(
     async (id: string) => {
-      if (!userId) return;
-      await supabase
-        .from("wishlist_collections" as any)
-        .delete()
-        .eq("id", id)
-        .eq("user_id", userId);
-      await reload();
+      if (!userId) throw new Error("Unauthorized");
+      check(await folders().delete().eq("id", id).eq("user_id", userId));
+      changed();
     },
-    [userId, reload],
-  );
-
-  const moveItem = useCallback(
-    async (dbId: string, collectionId: string | null) => {
-      if (!userId) return;
-      await supabase
-        .from("wishlists" as any)
-        .update({ collection_id: collectionId })
-        .eq("id", dbId)
-        .eq("user_id", userId);
-      await reload();
-    },
-    [userId, reload],
+    [userId],
   );
 
   return {
@@ -197,10 +236,10 @@ export function useWishlist() {
     ready,
     userId,
     isWishlisted,
-    toggle,
+    save,
+    remove,
     createCollection,
+    renameCollection,
     deleteCollection,
-    moveItem,
-    keyOf,
   };
 }

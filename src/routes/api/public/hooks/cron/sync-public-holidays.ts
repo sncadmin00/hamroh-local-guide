@@ -5,12 +5,14 @@
  * public.local_events as global (city_id = NULL, kind = 'holiday') rows.
  * Idempotent via external_id.
  */
+import { isCron } from '@/lib/cron-auth.server'
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/public/hooks/cron/sync-public-holidays")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
         const apiKey = process.env.CALENDARIFIC_API_KEY;
         if (!apiKey) {
           return Response.json({ error: "CALENDARIFIC_API_KEY not configured" }, { status: 500 });

@@ -92,7 +92,7 @@ export const Route = createFileRoute("/api/public/hooks/submit-tour-for-review")
 
         const { data: tour, error: tErr } = await supabaseAdmin
           .from("tours")
-          .select("id, moderation_status, title, city_id, duration_hours, pricing_modes")
+          .select("id, moderation_status, title, city_id, duration_hours, pricing_modes, meeting_point, meeting_lat, meeting_lng")
           .eq("id", parsed.data.id)
           .eq("guide_id", guide.id)
           .maybeSingle();
@@ -124,6 +124,13 @@ export const Route = createFileRoute("/api/public/hooks/submit-tour-for-review")
         if (!tour.title || !tour.city_id || !tour.duration_hours || !(tour.pricing_modes ?? []).length) {
           return Response.json(
             { error: "ValidationError", message: "Fill in title, city, duration and at least one pricing mode before submitting." },
+            { status: 400, headers: corsHeaders() },
+          );
+        }
+
+        if (!tour.meeting_point?.trim() || tour.meeting_lat == null || tour.meeting_lng == null) {
+          return Response.json(
+            { error: "ValidationError", message: "Укажите место встречи и поставьте точку на карте. / Uchrashuv joyini yozing va xaritada belgilang. / Add the meeting place and put a pin on the map." },
             { status: 400, headers: corsHeaders() },
           );
         }

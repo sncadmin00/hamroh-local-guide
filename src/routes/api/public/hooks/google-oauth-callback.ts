@@ -17,7 +17,6 @@ export const Route = createFileRoute("/api/public/hooks/google-oauth-callback")(
         const error = url.searchParams.get("error");
 
         const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-
         const returnHtml = (msg: string, ok: boolean) =>
           new Response(
             `<!doctype html><meta charset="utf-8"><title>Google Calendar</title>

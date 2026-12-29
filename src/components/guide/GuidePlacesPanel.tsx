@@ -1,3 +1,4 @@
+import { useTr } from "@/components/guide/tr";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { MapPin, Plus, Clock, Check, X } from "lucide-react";
@@ -14,6 +15,7 @@ type Row = {
 };
 
 export function GuidePlacesPanel({ guideId }: { guideId: string }) {
+  const tr = useTr();
   const [rows, setRows] = useState<Row[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -36,26 +38,26 @@ export function GuidePlacesPanel({ guideId }: { guideId: string }) {
 
   return (
     <div className="rounded-2xl p-6" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-lg font-semibold" style={{ fontFamily: "'DM Serif Display', serif" }}>My places</h2>
-          <p className="text-xs" style={{ color: "var(--muted-foreground)" }}>Submit places you love — an admin will review and publish them.</p>
+          <h2 className="text-lg font-semibold" >{tr("My places", "Мои места", "Mening joylarim")}</h2>
+          <p className="text-xs" style={{ color: "var(--muted-foreground)" }}>{tr("Submit places you love — an admin will review and publish them.", "Предложите места, которые любите. После проверки мы их опубликуем.", "O‘zingiz yoqtirgan joylarni taklif qiling. Tekshiruvdan so‘ng e’lon qilamiz.")}</p>
         </div>
         <button
           onClick={() => setOpen(true)}
           className="inline-flex items-center gap-2 px-4 h-10 rounded-full text-sm font-semibold"
-          style={{ background: "#C9A84C", color: "#0F1F5C" }}
+          style={{ background: "#0a7c80", color: "#fff" }}
         >
-          <Plus className="h-4 w-4" /> Add a place
+          <Plus className="h-4 w-4" />{" "}{tr("Add a place", "Добавить место", "Joy qo‘shish")}
         </button>
       </div>
 
       {loading ? (
-        <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>Loading…</p>
+        <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>{tr("Loading…", "Загрузка…", "Yuklanmoqda…")}</p>
       ) : rows.length === 0 ? (
         <div className="text-sm py-8 text-center" style={{ color: "var(--muted-foreground)" }}>
           <MapPin className="h-8 w-8 mx-auto mb-2 opacity-60" />
-          No submissions yet.
+          {tr("No submissions yet.", "Мест пока нет.", "Hozircha joy yo‘q.")}
         </div>
       ) : (
         <ul className="divide-y" style={{ borderColor: "var(--border)" }}>
@@ -83,10 +85,11 @@ export function GuidePlacesPanel({ guideId }: { guideId: string }) {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const tr = useTr();
   const map: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-    pending: { icon: Clock, color: "#C9A84C", label: "Pending" },
-    approved: { icon: Check, color: "#7AB87A", label: "Approved" },
-    rejected: { icon: X, color: "#E07A5F", label: "Rejected" },
+    pending: { icon: Clock, color: "#C9A84C", label: tr("Pending", "На проверке", "Tekshiruvda") },
+    approved: { icon: Check, color: "#7AB87A", label: tr("Approved", "Одобрено", "Tasdiqlangan") },
+    rejected: { icon: X, color: "#E07A5F", label: tr("Rejected", "Отклонено", "Rad etilgan") },
   };
   const cfg = map[status] || map.pending;
   const Icon = cfg.icon;

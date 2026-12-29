@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, MapPin, Car } from "lucide-react";
+import { useTravellerPrice } from "@/hooks/useFeeRate";
 import { useI18n } from "@/lib/i18n";
+import { sum } from "@/lib/money";
 import { pickTourTitle, type TourRow } from "@/lib/content-queries";
 
 const PLACEHOLDER =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='%23e5e7eb'/></svg>";
 
 export function TourCard({ tour }: { tour: TourRow }) {
-  const { t, lang } = useI18n();
+  const { t, lang } = useI18n(), pay = useTravellerPrice()(tour.price_from);
   return (
     <Link
       to="/tours/$slug"
@@ -40,10 +42,10 @@ export function TourCard({ tour }: { tour: TourRow }) {
         {tour.guides?.name && (
           <p className="mt-0.5 text-[10px] text-muted-foreground">{t("tours.by")} {tour.guides.name}</p>
         )}
-        <div className="mt-1.5 text-xs">
+        {pay && <div className="mt-1.5 text-xs">
           <span className="text-muted-foreground">{t("tours.priceFrom")} </span>
-          <span className="font-semibold">${Number(tour.price_from).toFixed(0)}</span>
-        </div>
+          <span className="font-semibold">{sum(pay, lang)}</span>
+        </div>}
       </div>
     </Link>
   );

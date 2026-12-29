@@ -1,3 +1,4 @@
+import { sum } from '@/lib/money'
 import {
   Body, Button, Container, Head, Heading, Html, Img, Preview, Section, Text,
 } from '@react-email/components'
@@ -25,7 +26,7 @@ const T = {
   headingPending: { ru: 'Заявка отправлена', uz: 'Ariza yuborildi', en: 'Request sent' },
   greet: { ru: (n?: string) => n ? `Здравствуйте, ${n}!` : 'Здравствуйте!', uz: (n?: string) => n ? `Assalomu alaykum, ${n}!` : 'Assalomu alaykum!', en: (n?: string) => n ? `Hi ${n},` : 'Hi,' },
   introConfirmed: { ru: 'Ваше бронирование на Hamroh подтверждено.', uz: 'Hamroh’dagi bronyangiz tasdiqlandi.', en: 'Your Hamroh booking is confirmed.' },
-  introPending: { ru: 'Мы получили вашу заявку и передали её гиду. Он подтвердит её в ближайшее время.', uz: 'Arizangizni qabul qildik va yo‘lboshchiga yubordik. Yaqin orada tasdiqlaydi.', en: 'We received your request and forwarded it to the guide. They will confirm shortly.' },
+  introPending: { ru: 'Мы получили вашу заявку и передали её гиду.', uz: 'Arizangizni qabul qildik va yo‘lboshchiga yubordik.', en: 'We received your request and forwarded it to the guide.' },
   experience: { ru: 'Опыт', uz: 'Sayohat', en: 'Experience' },
   guide: { ru: 'Гид', uz: 'Yo‘lboshchi', en: 'Guide' },
   date: { ru: 'Дата', uz: 'Sana', en: 'Date' },
@@ -59,7 +60,7 @@ const Email = ({
             {guideName && <Text style={row}><b>{pick(T.guide, L)}:</b> {guideName}</Text>}
             {date && <Text style={row}><b>{pick(T.date, L)}:</b> {date}{startTime ? ` ${pick(T.at, L)} ${startTime}` : ''}</Text>}
             {guests != null && <Text style={row}><b>{pick(T.guests, L)}:</b> {guests}</Text>}
-            {total != null && <Text style={row}><b>{pick(T.total, L)}:</b> {total} TJS</Text>}
+            {total != null && <Text style={row}><b>{pick(T.total, L)}:</b> {sum(total, L)}</Text>}
           </Section>
           {bookingUrl && (
             <Section style={{ textAlign: 'center' }}>
@@ -85,7 +86,7 @@ export const template = {
   displayName: 'Booking confirmation (client)',
   previewData: {
     customerName: 'Алексей', guideName: 'Мария', experience: 'Прогулка по Старому городу',
-    date: '2026-06-15', startTime: '10:00', guests: 2, total: 240,
+    date: '2026-06-15', startTime: '10:00', guests: 2, total: 1200000,
     bookingUrl: 'https://hamrohim.com/my-bookings', status: 'confirmed', locale: 'ru',
   },
 } satisfies TemplateEntry

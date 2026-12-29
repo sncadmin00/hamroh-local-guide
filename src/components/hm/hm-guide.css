@@ -1,0 +1,2793 @@
+.hm:where(.gv_) .ld {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.hm:where(.gv_) .wr {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.hm:where(.gv_) .wr b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hm:where(.gv_) .wr span {
+  overflow-wrap: anywhere;
+}
+.hm:where(.gv_) .fx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 15px;
+}
+.hm:where(.gv_) .fx b {
+  font-weight: 600;
+}
+.hm:where(.gv_) .wr svg {
+  color: var(--teal);
+}
+.hm:where(.gv_) .wr {
+  align-items: center;
+}
+.hm:where(.gv_) .wr > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.hm:where(.gv_) .wr span span {
+  min-width: 0;
+}
+.hm:where(.gv_) .wr span b {
+  display: block;
+  white-space: normal;
+}
+.hm:where(.gv_) .wr small {
+  color: var(--mute);
+}
+.hm:where(.gv_) .wr button {
+  width: 44px;
+  height: 44px;
+  margin: -6px -12px -6px -8px;
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .wr button svg {
+  color: var(--mute) !important;
+  width: 17px;
+}
+.hm:where(.gv_) #hd.of_ {
+  visibility: hidden;
+}
+.hm:where(.gv_) .g_a {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: #075e61;
+  display: grid;
+  place-items: center;
+  font: 400 26px/1 var(--disp);
+  flex: none;
+}
+.hm:where(.gv_) .g_i,
+.hm:where(.gv_) .g_w {
+  display: flex;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--mute);
+  padding: 0 4px;
+}
+.hm:where(.gv_) .g_i svg,
+.hm:where(.gv_) .g_w svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.hm:where(.gv_) .g_w {
+  color: #8a6414;
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+.hm:where(.gv_) .g_n {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+.hm:where(.gv_) .g_f {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hm:where(.gv_) .g_f > b {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.hm:where(.gv_) .g_v {
+  margin: 12px 10px 0;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hm:where(.gv_) .g_v > b {
+  font-weight: 600;
+}
+.hm:where(.gv_) .g_v p {
+  font-size: 15px;
+}
+.hm:where(.gv_) .g_v .bt.s {
+  background: var(--card);
+}
+.hm:where(.gv_) .g_x {
+  display: flex;
+  flex-direction: column;
+}
+.hm:where(.gv_) .g_e {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 60px;
+  width: 100%;
+  padding: 8px 0;
+  text-align: left;
+}
+.hm:where(.gv_) .g_e + .g_e {
+  border-top: 1px solid var(--line);
+}
+.hm:where(.gv_) .g_e > b {
+  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.hm:where(.gv_) .g_e > b small {
+  display: block;
+  font-weight: 400;
+  color: var(--mute);
+}
+.hm:where(.gv_) .g_e > b svg {
+  color: var(--teal);
+}
+.hm:where(.gv_) .g_e span b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.hm:where(.gv_) .g_e span small {
+  display: block;
+  color: var(--mute);
+  margin-top: 2px;
+}
+.hm:where(.gv_) .g_e > svg {
+  width: 18px;
+  color: var(--teal);
+}
+.hm:where(.gv_) .g_o {
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 24px -10px rgba(13, 20, 36, 0.28);
+}
+.hm:where(.gv_) .g_o > :where(.hm-letter),
+.hm:where(.gv_) .g_o > img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+.hm:where(.gv_) .g_o > div {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hm:where(.gv_) .g_o h3 {
+  margin: 0;
+  font-size: 26px;
+}
+.hm:where(.gv_) .g_o small {
+  color: var(--mute);
+  margin-bottom: -4px;
+}
+.hm:where(.gv_) .g_o .fx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.hm:where(.gv_) .g_o .fx b {
+  font-weight: 600;
+}
+.hm:where(.gv_) .g_o .chips button {
+  padding: 0 13px;
+}
+.hm:where(.gv_) .g_z :where(.hm-letter),
+.hm:where(.gv_) .g_z img,
+.hm:where(.gv_) .g_z > i {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.hm:where(.gv_) .g_z > i {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: #075e61;
+}
+.hm:where(.gv_) .g_ph {
+  cursor: pointer;
+  flex-direction: row !important;
+  font-size: 16px !important;
+  color: #075e61 !important;
+}
+.hm:where(.gv_) .g_ph span {
+  margin: 0 !important;
+  font-weight: 600 !important;
+}
+.hm:where(.gv_) .g_ph:has(:focus-visible) {
+  outline: 3px solid var(--gold);
+}
+.hm:where(.gv_) .g_k {
+  padding: 14px 0;
+}
+.hm:where(.gv_) .g_k + .g_k {
+  border-top: 1px solid var(--line);
+}
+.hm:where(.gv_) .g_k b {
+  font-weight: 600;
+}
+.hm:where(.gv_) .g_k i {
+  display: inline-flex;
+  margin-left: 8px;
+  color: #8d7125;
+  vertical-align: -3px;
+}
+.hm:where(.gv_) .g_k svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+.hm:where(.gv_) .sheet .g_e .bwt {
+  color: #8a6414;
+}
+@media (max-width: 374px) {
+  .hm:where(.gv_) .g_e {
+    grid-template-columns: 50px 1fr auto;
+  }
+}
+.hm:where(.gv_) .lc-rb {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 14px 8px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.hm:where(.gv_) .lc-rb::-webkit-scrollbar {
+  display: none;
+}
+.hm:where(.gv_) .lc-d {
+  position: relative;
+  display: flex;
+  flex: none;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--bg);
+  text-align: left;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hm:where(.gv_) .lc-rb .lc-d {
+  width: 58px;
+  height: 204px;
+}
+.hm:where(.gv_) .lc-d.l-sel:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 3px var(--gold);
+  pointer-events: none;
+}
+.hm:where(.gv_) .lc-d.l-sel:after {
+  box-shadow: inset 0 0 0 3px var(--teal);
+}
+.hm:where(.gv_) .g_v .chips button {
+  background: var(--card);
+}
+.hm:where(.gv_) .lc-n {
+  display: flex;
+  gap: 10px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8f1dd;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.hm:where(.gv_) .lc-n svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #8a6414;
+}
+.hm:where(.gv_) .g_u {
+  min-height: 44px;
+  padding: 0 4px;
+  color: #075e61;
+  font-weight: 600;
+  font-size: 15px;
+}
+.hm:where(.gv_) .g_v .fm textarea,
+.hm:where(.gv_) .g_v .fm input {
+  background: var(--card);
+}
+.hm:where(.gv_) .lc-mt {
+  display: flex;
+  gap: 22px;
+}
+.hm:where(.gv_) .lc-mt button {
+  position: relative;
+  min-height: 44px;
+  font: 400 25px/1 var(--disp);
+  color: var(--mute);
+}
+.hm:where(.gv_) .lc-mt [aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--teal);
+}
+.hm:where(.gv_) .lc-mt i {
+  position: absolute;
+  top: 8px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.hm:where(.gv_) .lc-sp {
+  display: flex;
+  height: 44px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.hm:where(.gv_) .lc-sp span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.hm:where(.gv_) .lc-sp span:after {
+  content: "";
+  width: calc(100% - 3px);
+  height: 8px;
+  border-radius: 2px;
+  background: #d3dae2;
+  flex: none;
+}
+.hm:where(.gv_) .lc-sp .l-past {
+  opacity: 0.6;
+}
+.hm:where(.gv_) .lc-sp .l-bk:after {
+  height: 18px;
+  background: var(--navy);
+}
+.hm:where(.gv_) .lc-sp .l-wt:after {
+  height: 18px;
+  background: var(--gold);
+}
+.hm:where(.gv_) .lc-sp .l-of:after {
+  background: repeating-linear-gradient(115deg, #a4aebb 0 2px, #e9edf2 2px 4px);
+}
+.hm:where(.gv_) .lc-rv {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hm:where(.gv_) .lc-rv .lc-d {
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  touch-action: pan-y;
+}
+.hm:where(.gv_) .lc-rv .l-pt {
+  box-shadow: inset 0 0 0 3px var(--navy);
+  background: #dfe6ec;
+}
+.hm:where(.gv_) .lc-rv .g_v {
+  margin: 6px 0 4px;
+}
+.hm:where(.gv_) .pv_h.bw > img:first-child {
+  filter: grayscale(1);
+}
+.hm:where(.gv_) .pv_m {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.hm:where(.gv_) .nw_a {
+  background: var(--tint);
+  border-radius: 24px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+.hm:where(.gv_) .nw_a > label {
+  font: 400 22px/1.15 var(--disp);
+}
+.hm:where(.gv_) .nw_b {
+  position: relative;
+}
+.hm:where(.gv_) .nw_b textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  padding: 13px 60px 13px 14px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+  resize: none;
+}
+.hm:where(.gv_) .nw_b textarea::placeholder {
+  color: #66738a;
+}
+.hm:where(.gv_) .nw_v {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--teal);
+  color: #fff;
+}
+.hm:where(.gv_) .nw_v.on {
+  background: var(--gold);
+  color: var(--navy);
+  animation: nwp 1.2s infinite;
+}
+.hm:where(.gv_) .nw_h {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: #4c5a70;
+}
+.hm:where(.gv_) .nw_h span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s;
+}
+.hm:where(.gv_) .nw_h svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.35;
+}
+.hm:where(.gv_) .nw_h .on {
+  color: #075e61;
+  font-weight: 600;
+}
+.hm:where(.gv_) .nw_h .on svg {
+  opacity: 1;
+}
+.hm:where(.gv_) .nw_a .bt svg {
+  width: 20px;
+  height: 20px;
+}
+.hm:where(.gv_) .nw_c {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-height: 210px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(150deg, #1d3a4a, var(--navy));
+  color: #fff;
+  text-align: left;
+  isolation: isolate;
+}
+.hm:where(.gv_) .nw_c > :where(.hm-letter),
+.hm:where(.gv_) .nw_c > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.hm:where(.gv_) .nw_c:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    rgba(13, 20, 36, 0.1) 25%,
+    rgba(13, 20, 36, 0.88)
+  );
+}
+.hm:where(.gv_) .nw_t {
+  padding: 18px;
+  width: 100%;
+  min-width: 0;
+}
+.hm:where(.gv_) .nw_c .nw_t small {
+  color: #fff;
+  margin: 0;
+}
+.hm:where(.gv_) .nw_t h3 {
+  font: 400 28px/1.08 var(--disp) !important;
+  color: #fff;
+  margin: 4px 0 6px !important;
+  overflow-wrap: anywhere;
+}
+.hm:where(.gv_) .nT em.gst_,
+.hm:where(.gv_) .nw_g {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--navy);
+}
+.hm:where(.gv_) .nT em.gst_,
+.hm:where(.gv_) .nw_g.wait {
+  background: #f8f1dd;
+  color: #73520d;
+}
+.hm:where(.gv_) .nT em.gst_ {
+  right: auto;
+  left: 14px;
+  top: 14px;
+}
+.hm:where(.gv_) .g_o {
+  position: relative;
+}
+.hm:where(.gv_) .nw_r {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hm:where(.gv_) .nw_r section {
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--card);
+}
+.hm:where(.gv_) .nw_r section > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  min-height: 68px;
+}
+.hm:where(.gv_) .nw_r section > button > i {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: #075e61;
+}
+.hm:where(.gv_) .nw_r section > button > span {
+  flex: 1;
+  min-width: 0;
+}
+.hm:where(.gv_) .nw_r section > button b {
+  display: block;
+  font-weight: 600;
+}
+.hm:where(.gv_) .nw_r section > button small {
+  display: block;
+  color: var(--mute);
+  line-height: 1.3;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.hm:where(.gv_) .nw_r section > button small.bwt {
+  color: #8a6414;
+}
+.hm:where(.gv_) .nw_r section > button > svg {
+  width: 20px;
+  flex: none;
+  transition: rotate 0.2s;
+}
+.hm:where(.gv_) .nw_r .on > button > svg {
+  rotate: 180deg;
+}
+.hm:where(.gv_) .nw_r svg {
+  width: 22px;
+  height: 22px;
+}
+.hm:where(.gv_) .nw_r .fm {
+  padding: 4px 14px 16px;
+  margin: 0;
+}
+.hm:where(.gv_) .nw_r .fm > small {
+  color: var(--mute);
+  margin-bottom: -6px;
+  font-size: 14px;
+}
+.hm:where(.gv_) .nw_r .fm .nt {
+  font-size: 14px;
+  margin: 0;
+}
+.hm:where(.gv_) .nw_r .fm .chips button {
+  padding: 0 13px;
+}
+.hm:where(.gv_) .nw_ai svg,
+.hm:where(.gv_) .nw_r .g_m svg {
+  width: 18px;
+  height: 18px;
+}
+.hm:where(.gv_) .nw_r .g_m {
+  align-self: flex-start;
+}
+.hm:where(.gv_) .nw_m {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 190px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.hm:where(.gv_) .nw_m :where(.hm-letter),
+.hm:where(.gv_) .nw_m img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hm:where(.gv_) .nw_m em {
+  position: absolute;
+  translate: -50% -92%;
+  color: #fff;
+}
+.hm:where(.gv_) .nw_m em svg {
+  width: 42px;
+  height: 42px;
+  fill: var(--teal);
+  stroke-width: 1.4;
+}
+.hm:where(.gv_) .nw_m span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background: var(--navy);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hm:where(.gv_) .nw_s {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.hm:where(.gv_) .nw_s span {
+  flex: 1;
+  font-size: 15px;
+}
+.hm:where(.gv_) .nw_s button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: #075e61;
+  font-size: 22px;
+  line-height: 1;
+}
+.hm:where(.gv_) .nw_s b {
+  min-width: 72px;
+  text-align: center;
+  font-weight: 600;
+}
+.hm:where(.gv_) .nw_o {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 8px;
+}
+.hm:where(.gv_) .nw_o input {
+  min-width: 0;
+}
+.hm:where(.gv_) .nw_o .bt {
+  padding: 0 8px;
+  font-size: 15px;
+}
+.hm:where(.gv_) .nw_l {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.hm:where(.gv_) .nw_l .chips {
+  flex-wrap: nowrap;
+}
+.hm:where(.gv_) .nw_l .chips button {
+  padding: 0 11px !important;
+}
+.hm:where(.gv_) .nw_e {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hm:where(.gv_) .nw_d {
+  align-self: center;
+  color: #a23b2d !important;
+}
+.hm:where(.gv_) .sheet:has(.nw_e) .pv_n {
+  margin-bottom: -8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm:where(.gv_) .nw_v.on {
+    animation: none;
+  }
+}
+.hm:where(.gv_) .nw_7 {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px !important;
+}
+.hm:where(.gv_) .nw_r .nw_7 button {
+  padding: 0 !important;
+  min-width: 0;
+  width: 100%;
+}
+.hm:where(.gv_) .nw_s button {
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .nw_p:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hm:where(.gv_) .nw_r .nw_7 button {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.hm:where(.gv_) .mp_h {
+  min-height: 330px;
+}
+.hm:where(.gv_) .mp_h > :where(.hm-letter),
+.hm:where(.gv_) .mp_h > img {
+  object-position: 50% 20%;
+}
+.hm:where(.gv_) .mp_x {
+  color: #fff;
+  margin: 0 0 6px;
+}
+.hm:where(.gv_) .mp_c {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  cursor: pointer;
+}
+.hm:where(.gv_) .mp_c svg {
+  width: 22px;
+  height: 22px;
+}
+.hm:where(.gv_) .mp_c:focus-within {
+  outline: 3px solid var(--gold);
+}
+.hm:where(.gv_) .mp_b label {
+  display: block;
+  margin-bottom: 6px;
+}
+.hm:where(.gv_) .mp_ .mp_b textarea {
+  background: var(--bg);
+}
+.hm:where(.gv_) .mp_l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.hm:where(.gv_) .mp_l span {
+  flex: 1;
+}
+.hm:where(.gv_) .mp_l em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: #075e61;
+}
+.hm:where(.gv_) .mp_l em.wait {
+  color: #8a6414;
+}
+.hm:where(.gv_) .mp_l button {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  padding: 0;
+}
+.hm:where(.gv_) .mp_l svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+.hm:where(.gv_) .mp_f {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.hm:where(.gv_) .mp_f span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hm:where(.gv_) .mp_f :where(.hm-letter),
+.hm:where(.gv_) .mp_f img,
+.hm:where(.gv_) .mp_f i {
+  flex: none;
+  width: 96px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.hm:where(.gv_) .mp_f i {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: #075e61;
+  font-style: normal;
+  font-weight: 700;
+}
+.hm:where(.gv_) .nw_r .fm label:has(input:not([type="file"]):focus-visible),
+.hm:where(.gv_) .nw_r .fm label:has(textarea:focus-visible) {
+  outline: none;
+}
+.hm:where(.gv_) .bq_l {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.hm:where(.gv_) .bq_a {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hm:where(.gv_) .bq_a .bt {
+  margin: 0;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 10px;
+}
+.hm:where(.gv_) .bq_a .bt svg {
+  margin: 0;
+  width: 20px;
+}
+.hm:where(.gv_) .bq_a .bt:disabled {
+  opacity: 1;
+}
+.hm:where(.gv_) .sw_ {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 30px;
+  padding: 18px;
+  outline: 0;
+  animation: u 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hm:where(.gv_) .sw_h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hm:where(.gv_) .sw_h h2 {
+  font-size: 29px;
+}
+.hm:where(.gv_) .sw_h button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .sw_ p {
+  color: var(--mute);
+  line-height: 1.4;
+  margin: 6px 0 16px;
+}
+.hm:where(.gv_) .sw_g {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.hm:where(.gv_) .sw_g a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.hm:where(.gv_) .sw_g i {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .sw_g svg {
+  width: 26px;
+  height: 26px;
+}
+.hm:where(.gv_) .sw_ .bt {
+  margin: 0;
+  width: 100%;
+}
+.hm:where(.gv_) .gp_ {
+  border-radius: 26px;
+  background: var(--tint);
+  padding: 22px 18px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.hm:where(.gv_) .gp_ > i {
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  background: var(--teal);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .gp_ > i svg {
+  width: 32px;
+  height: 32px;
+}
+.hm:where(.gv_) .gp_ > b {
+  font-size: 19px;
+  font-weight: 700;
+}
+.hm:where(.gv_) .gp_ > p {
+  line-height: 1.4;
+  margin: 0;
+}
+.hm:where(.gv_) .gp_ .bt {
+  margin: 8px 0 0;
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+}
+.hm:where(.gv_) .gp_ .bt svg {
+  margin: 0;
+}
+.hm:where(.gv_) .gp_.ok {
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  align-items: stretch;
+  gap: 0;
+}
+.hm:where(.gv_) .gp_m {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  background: #dfe7ea;
+}
+.hm:where(.gv_) .gp_m > div {
+  position: absolute;
+  width: 768px;
+  display: grid;
+  grid-template-columns: repeat(3, 256px);
+}
+.hm:where(.gv_) .gp_m :where(.hm-letter),
+.hm:where(.gv_) .gp_m img {
+  width: 256px;
+  height: 256px;
+  display: block;
+}
+.hm:where(.gv_) .gp_m em {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -100%;
+  color: #fff;
+}
+.hm:where(.gv_) .gp_m em svg {
+  width: 42px;
+  height: 42px;
+  fill: var(--teal);
+  stroke-width: 1.4;
+}
+.hm:where(.gv_) .gp_m small {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #333;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.hm:where(.gv_) .gp_.ok > p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+.hm:where(.gv_) .gp_.ok > p > svg {
+  width: 24px;
+  color: var(--teal);
+}
+.hm:where(.gv_) .gp_.ok span {
+  flex: 1;
+}
+.hm:where(.gv_) .gp_.ok span b,
+.hm:where(.gv_) .gp_.ok span small {
+  display: block;
+}
+.hm:where(.gv_) .gp_.ok span b {
+  font-weight: 600;
+}
+.hm:where(.gv_) .gp_.ok small {
+  color: var(--mute);
+}
+.hm:where(.gv_) .fs_ {
+  margin-bottom: 6px;
+}
+.hm:where(.gv_) .fs_ svg {
+  width: 21px;
+}
+.hm:where(.gv_) .nv {
+  --ink: #12233d;
+  --mute: #56667d;
+  --line: #e4edf4;
+  --tint: #e8f5f5;
+  --sky: #eaf4fc;
+  --gd: #c9a24a;
+  --sh: 0 14px 34px -18px rgba(38, 98, 150, 0.32);
+  --bg: #fff;
+}
+.hm:where(.gv_) #home {
+  padding: 0;
+  overflow-x: hidden;
+  background: #fff;
+  transition: none;
+}
+.hm:where(.gv_) #hd {
+  position: relative;
+  margin: 0;
+  padding: max(14px, env(safe-area-inset-top)) 20px 0 !important;
+  background: none;
+  color: var(--ink);
+  overflow: visible;
+  border-radius: 0;
+  display: block;
+  z-index: 1;
+}
+.hm:where(.gv_) #hd::after {
+  display: none;
+}
+.hm:where(.gv_) #hd::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 250px;
+  height: 194px;
+  background: url(/hm/suz.svg) 0 -206px/400px no-repeat;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 20%, transparent 60%);
+  mask: linear-gradient(#000 20%, transparent 60%);
+}
+.hm:where(.gv_) #home {
+  position: relative;
+}
+.hm:where(.gv_) .n1 .hm-lc {
+  width: 44px;
+  height: 44px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.hm:where(.gv_) #g {
+  display: block;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: #fff;
+  padding: 14px 20px 0;
+  overflow: hidden;
+}
+.hm:where(.gv_) #g > * {
+  position: relative;
+}
+.hm:where(.gv_) #g > .b {
+  margin-top: 16px;
+}
+.hm:where(.gv_) #mini {
+  background: none !important;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 0 !important;
+  height: 48px;
+  left: 14px;
+  right: 14px;
+  top: max(10px, env(safe-area-inset-top));
+}
+.hm:where(.gv_) #mini button {
+  height: 48px;
+  color: var(--mute);
+  font-size: 16px;
+  padding: 0 18px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 26px -8px rgba(38, 98, 150, 0.4);
+}
+.hm:where(.gv_) .lis #srm {
+  background: var(--teal);
+  color: #fff;
+}
+.hm:where(.gv_) #qm {
+  align-items: flex-start;
+  padding: max(68px, calc(env(safe-area-inset-top) + 58px)) 14px 14px !important;
+  background: rgba(18, 35, 61, 0.3);
+  z-index: 9;
+}
+@media (max-width: 374px) {
+  .hm:where(.gv_) #g,
+  .hm:where(.gv_) #hd {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+.hm:where(.gv_) #home {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.hm:where(.gv_) #g {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  margin: 0 !important;
+  background-color: transparent !important;
+}
+.hm:where(.gv_) :focus-visible {
+  outline-color: var(--teal);
+}
+.hm:where(.gv_) #mini button {
+  background: #fff;
+}
+.hm:where(.gv_) #mini {
+  gap: 0;
+}
+.hm:where(.gv_) #mini .nQ {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.hm:where(.gv_) #mini .mm_ {
+  position: relative;
+  flex: none;
+  width: 48px;
+  padding: 0;
+  margin-left: 8px;
+  border-radius: 50%;
+  justify-content: center;
+  color: var(--teal);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow:
+    0 0 0 1px rgba(214, 226, 236, 0.8),
+    0 6px 20px rgba(38, 98, 150, 0.16);
+  transition:
+    width 0.24s cubic-bezier(0.3, 0.8, 0.3, 1),
+    margin 0.24s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 0.18s,
+    visibility 0.24s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm:where(.gv_) #mini .mm_ {
+    transition: none;
+  }
+}
+.hm:where(.gv_) .sheet:has(.lng_) {
+  background: rgba(18, 35, 61, 0.3);
+}
+.hm:where(.gv_) .qp {
+  background: #fff url(/hm/suz.svg) calc(100% + 180px) -222px/290px no-repeat;
+  padding: 18px 12px 12px;
+  box-shadow: 0 22px 50px -18px rgba(16, 32, 60, 0.45);
+}
+.hm:where(.gv_) .qg {
+  row-gap: 12px;
+}
+.hm:where(.gv_) .qg i {
+  width: 58px;
+  height: 68px;
+  border-radius: 29px 29px 13px 13px;
+  background: linear-gradient(170deg, #e4f1fb, #e6f6f4);
+  color: var(--teal);
+}
+.hm:where(.gv_) .qg i svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.6;
+}
+.hm:where(.gv_) .qme {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.hm:where(.gv_) .qme svg {
+  color: var(--teal);
+  width: 21px;
+}
+@media (max-height: 700px) {
+  .hm:where(.gv_) .qg {
+    row-gap: 4px;
+  }
+  .hm:where(.gv_) .qg i {
+    width: 50px;
+    height: 56px;
+    border-radius: 25px 25px 11px 11px;
+  }
+}
+.hm:where(.gv_) .ms p {
+  background: #eef5fa;
+}
+.hm:where(.gv_) .ms .me {
+  background: var(--teal);
+}
+.hm:where(.gv_) .sheet .chips [aria-pressed="true"] {
+  background: var(--teal);
+  color: #fff;
+}
+.hm:where(.gv_) .qme :where(.hm-letter),
+.hm:where(.gv_) .qme img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  flex: none;
+}
+.hm:where(.gv_) .qme {
+  min-height: 58px;
+  padding-left: 12px;
+}
+.hm:where(.gv_) .nw_r section > button > i.o_ {
+  width: 54px;
+  height: 54px;
+  background: none;
+  border-radius: 0;
+}
+@media (max-width: 350px) {
+  .hm:where(.gv_) .qg button {
+    font-size: 13px;
+  }
+}
+.hm:where(.gv_) .ge_ :is(a, button) {
+  width: 44px;
+  height: 44px;
+}
+.hm:where(.gv_) .n1 {
+  align-items: flex-start;
+}
+.hm:where(.gv_) .gb_ {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .gb_ svg {
+  width: 21px;
+  color: var(--teal);
+}
+.hm:where(.gv_) .gb_ i {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d2453d;
+  border: 2px solid #fff;
+}
+.hm:where(.gv_) .mn.gmn_ {
+  padding-left: 5px;
+  gap: 8px;
+}
+.hm:where(.gv_) .gmn_ :where(.hm-letter),
+.hm:where(.gv_) .gmn_ img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.hm:where(.gv_) .gw_ {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 18px;
+  text-align: center;
+  position: relative;
+}
+.hm:where(.gv_) .gw_ span + span {
+  border-left: 1px solid var(--line);
+}
+.hm:where(.gv_) .gw_ svg {
+  display: block;
+  margin: 0 auto 5px;
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.5;
+  color: var(--teal);
+}
+.hm:where(.gv_) .gw_ b {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.hm:where(.gv_) .gw_ small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+.hm:where(.gv_) #g > .nK_ {
+  margin-top: 4px;
+}
+.hm:where(.gv_) #g > .nK_ ~ .nK_ {
+  margin-top: 16px;
+}
+.hm:where(.gv_) .nK_ .g_a {
+  width: 50px;
+  height: 50px;
+  background: #fff;
+  border: 1px solid #cfe3ec;
+}
+.hm:where(.gv_) .gq_ button.w {
+  width: 100%;
+  text-align: left;
+}
+.hm:where(.gv_) .gq_ .w > span {
+  flex: 1;
+  min-width: 0;
+}
+.hm:where(.gv_) .gq_ .w > svg {
+  color: var(--teal);
+  width: 20px;
+}
+.hm:where(.gv_) .gq_ .lf_ {
+  padding-right: 0;
+}
+.hm:where(.gv_) .gq_ .lf_ i {
+  font-style: normal;
+  font-weight: 500;
+  color: #4b5d75;
+  margin-left: 10px;
+}
+.hm:where(.gv_) .gn_ {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: #4b5d75;
+  margin-top: 14px !important;
+}
+.hm:where(.gv_) .gn_ span {
+  display: flex;
+  gap: 9px;
+  line-height: 1.35;
+}
+.hm:where(.gv_) .gn_ svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  color: var(--teal);
+}
+.hm:where(.gv_) .gs9 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid #d3e6ee;
+  margin: 14px 0 12px;
+  padding-top: 12px;
+}
+.hm:where(.gv_) .gs9 small {
+  color: #4b5d75;
+  font-size: 14px;
+}
+.hm:where(.gv_) .gs9 b {
+  font-weight: 600;
+  font-size: 18px;
+}
+.hm:where(.gv_) .gq_ .bt {
+  margin: 0;
+  min-height: 50px;
+  justify-content: center;
+  gap: 9px;
+}
+.hm:where(.gv_) .fm .two,
+.hm:where(.gv_) .gq_ .two {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hm:where(.gv_) .gq_ .bt.s {
+  background: #fff !important;
+  color: var(--ink) !important;
+}
+.hm:where(.gv_) .nBs {
+  display: grid;
+  gap: 10px;
+}
+.hm:where(.gv_) .nBs.g0_ {
+  margin-top: 0;
+}
+.hm:where(.gv_) .ge_ {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+.hm:where(.gv_) .ge_ :is(a, button) {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  display: grid;
+  place-items: center;
+  color: var(--teal);
+}
+.hm:where(.gv_) .ge_ svg {
+  width: 19px;
+  height: 19px;
+}
+.hm:where(.gv_) .nT h3 {
+  padding-right: 11px;
+}
+.hm:where(.gv_) .gc_ {
+  margin: 0 -20px;
+  padding: 4px 20px 6px !important;
+  gap: 10px !important;
+}
+.hm:where(.gv_) .lc-rb .gdy_ {
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+  display: block;
+  text-align: center;
+}
+.hm:where(.gv_) .gd0 {
+  display: block;
+  margin-bottom: 8px;
+}
+.hm:where(.gv_) .gd0 small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+.hm:where(.gv_) .gd0 b {
+  font: 400 27px/1.05 var(--disp);
+}
+.hm:where(.gv_) .gd1 {
+  display: flex;
+  gap: 6px;
+}
+.hm:where(.gv_) .ga_ {
+  display: block;
+}
+.hm:where(.gv_) .ga_ i {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  width: 86px;
+  border-radius: 43px 43px 16px 16px;
+  overflow: hidden;
+  background: linear-gradient(170deg, #e4f1fb, #e6f6f4);
+  color: var(--teal);
+}
+.hm:where(.gv_) .ga_ i :where(.hm-letter),
+.hm:where(.gv_) .ga_ i img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hm:where(.gv_) .ga_ i.f,
+.hm:where(.gv_) .ga_ i.z {
+  width: 56px;
+  border-radius: 28px 28px 14px 14px;
+}
+.hm:where(.gv_) .ga_ i.f {
+  background: #fff;
+  border: 1.5px dashed #9cc9ca;
+}
+.hm:where(.gv_) .ga_ i.z {
+  background: repeating-linear-gradient(
+    115deg,
+    #dbe6ee 0 1.5px,
+    #f5f9fc 1.5px 8px
+  );
+}
+.hm:where(.gv_) .ga_ i svg {
+  width: 22px;
+  height: 22px;
+}
+.hm:where(.gv_) .ga_ b {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  margin-top: 7px;
+}
+.hm:where(.gv_) .ga_ small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.hm:where(.gv_) .ga_ i.z ~ small {
+  font-size: 12px;
+}
+.hm:where(.gv_) .ga_.w i {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--gd);
+}
+.hm:where(.gv_) .ga_.w small {
+  color: #7a5a12;
+  font-weight: 600;
+}
+.hm:where(.gv_) .gdy_.s i {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--teal);
+}
+.hm:where(.gv_) .lc-rb .gdy_::after {
+  display: none !important;
+}
+.hm:where(.gv_) .gsh {
+  margin-top: 12px;
+}
+.hm:where(.gv_) .gsh svg {
+  width: 19px;
+}
+.hm:where(.gv_) .gD {
+  margin-top: 28px;
+}
+.hm:where(.gv_) .gD > a {
+  height: 186px;
+  padding: 0 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  font-weight: 400;
+}
+.hm:where(.gv_) .gD b {
+  font-weight: 600;
+  font-size: 18px;
+}
+.hm:where(.gv_) .gD b.t {
+  font: 600 16px/1.2 inherit;
+  font-family: inherit;
+}
+.hm:where(.gv_) .gD small {
+  color: var(--mute);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.hm:where(.gv_) .gD svg {
+  margin-bottom: 8px;
+}
+.hm:where(.gv_) .gt_ {
+  position: relative;
+  display: flex;
+  margin-bottom: 14px;
+}
+.hm:where(.gv_) .gt_ :where(.hm-letter),
+.hm:where(.gv_) .gt_ img {
+  width: 62px;
+  height: 78px;
+  border-radius: 31px 31px 12px 12px;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #fff;
+}
+.hm:where(.gv_) .gt_ img + :where(.hm-letter),
+.hm:where(.gv_) .gt_ img + img {
+  margin-left: -14px;
+}
+.hm:where(.gv_) .gt_ i {
+  position: absolute;
+  right: -12px;
+  bottom: -8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 3px #fff;
+}
+.hm:where(.gv_) .gt_ i svg {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.hm:where(.gv_) .gA {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 12px 14px;
+  align-items: center;
+  margin-top: 26px;
+  border-radius: 26px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh);
+  padding: 12px;
+}
+.hm:where(.gv_) .gA :where(.hm-letter),
+.hm:where(.gv_) .gA img {
+  width: 62px;
+  height: 74px;
+  border-radius: 31px 31px 13px 13px;
+  object-fit: cover;
+}
+.hm:where(.gv_) .gA b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.hm:where(.gv_) .gA small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.hm:where(.gv_) .gA div {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hm:where(.gv_) .gA .nB {
+  margin: 0;
+  height: 46px;
+}
+.hm:where(.gv_) .nF nav {
+  gap: 0;
+}
+.hm:where(.gv_) .n1 > div {
+  gap: 0;
+}
+.hm:where(.gv_) .n1 .hm-lc {
+  width: 40px;
+}
+.hm:where(.gv_) .mn.gmn_ {
+  padding-right: 13px;
+  margin-left: 5px;
+}
+.hm:where(.gv_) .n1 > button :where(.hm-letter),
+.hm:where(.gv_) .n1 > button img {
+  height: 25px;
+}
+.hm:where(.gv_) .gq_ > .bt {
+  width: 100%;
+}
+.hm:where(.gv_) .gc_ {
+  align-items: flex-start;
+}
+.hm:where(.gv_) .lc-rb .gdy_ {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+}
+.hm:where(.gv_) .lc-rb .gdy_.lc-d:first-child {
+  width: auto;
+}
+.hm:where(.gv_) .gd0,
+.hm:where(.gv_) .gd0 small {
+  padding: 0;
+  line-height: 1.3;
+}
+.hm:where(.gv_) .gc_ .ga_ i.f,
+.hm:where(.gv_) .gc_ .ga_ i.z {
+  margin: 0 auto;
+}
+.hm:where(.gv_) .gc_ .ga_ i :where(.hm-letter),
+.hm:where(.gv_) .gc_ .ga_ i img {
+  border-radius: 0;
+}
+.hm:where(.gv_) .nTw::before {
+  top: 26px;
+}
+.hm:where(.gv_) #mini .gmq {
+  color: var(--ink);
+  font-weight: 600;
+  gap: 11px;
+}
+.hm:where(.gv_) .gmq svg {
+  color: var(--teal);
+}
+.hm:where(.gv_) .gmq i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.hm:where(.gv_) .lc-rv {
+  gap: 0 !important;
+}
+.hm:where(.gv_) .lc-rv section {
+  border-top: 1px solid var(--line);
+}
+.hm:where(.gv_) .lc-rv section:first-child {
+  border: 0;
+}
+.hm:where(.gv_) .lc-rv .gdy_ {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 68px !important;
+  padding: 8px 0;
+  background: none !important;
+  border-radius: 0;
+  overflow: visible;
+  text-align: left;
+}
+.hm:where(.gv_) .lc-rv .gdy_::after {
+  display: none !important;
+}
+.hm:where(.gv_) .lc-rv .gd0 {
+  margin: 0;
+  text-align: center;
+}
+.hm:where(.gv_) .lc-rv .gd1 {
+  flex-direction: column;
+  gap: 8px;
+}
+.hm:where(.gv_) .lc-rv .ga_ {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  column-gap: 13px;
+  align-items: center;
+}
+.hm:where(.gv_) .lc-rv .ga_ i {
+  grid-row: 1/3;
+  width: 58px;
+  height: 68px;
+  border-radius: 29px 29px 12px 12px;
+}
+.hm:where(.gv_) .lc-rv .ga_ b {
+  margin: 0;
+  align-self: end;
+  font-size: 16px;
+}
+.hm:where(.gv_) .lc-rv .ga_ small {
+  align-self: start;
+  font-size: 14px;
+}
+.hm:where(.gv_) .lc-rv .ga_:has(i.f),
+.hm:where(.gv_) .lc-rv .ga_:has(i.z) {
+  position: relative;
+  display: block;
+}
+.hm:where(.gv_) .lc-rv .ga_ i.f,
+.hm:where(.gv_) .lc-rv .ga_ i.z {
+  width: 100%;
+  height: 46px;
+  border-radius: 23px;
+}
+.hm:where(.gv_) .lc-rv .ga_ i.f ~ *,
+.hm:where(.gv_) .lc-rv .ga_ i.z ~ b {
+  display: none;
+}
+.hm:where(.gv_) .lc-rv .ga_ i.z ~ small {
+  position: absolute;
+  left: 14px;
+  top: 11px;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+}
+.hm:where(.gv_) .lc-rv .ga_ i:is(.f, .z) svg {
+  justify-self: end;
+  margin-right: 16px;
+}
+.hm:where(.gv_) .lc-rv .g_v {
+  margin: 4px 0 14px;
+}
+.hm:where(.gv_) .g_v {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh);
+  border-radius: 24px;
+}
+.hm:where(.gv_) .g_v .chips button,
+.hm:where(.gv_) .gq_ .chips button {
+  background: var(--sky);
+  color: #075e61;
+}
+.hm:where(.gv_) .gq_ .g_f {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hm:where(.gv_) .gq_ .chips button {
+  background: #fff;
+}
+.hm:where(.gv_) .gq_ .chips button[aria-pressed="true"] {
+  background: var(--teal);
+  color: #fff;
+}
+.hm:where(.gv_) .gq_ .chips button:disabled {
+  background: none;
+  color: #7b8b9d;
+}
+.hm:where(.gv_) .g_v.gA {
+  display: grid;
+}
+.hm:where(.gv_) .sheet {
+  background: #fff url(/hm/suz.svg) calc(100% + 190px) -230px/400px no-repeat;
+}
+.hm:where(.gv_) .sheet .bar button {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.hm:where(.gv_) .ms p {
+  background: #eef5fa;
+}
+.hm:where(.gv_) .ms .me {
+  background: var(--teal);
+}
+.hm:where(.gv_) .sheet .ms {
+  box-shadow: none;
+  background: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+@media (max-width: 374px) {
+  .hm:where(.gv_) .n1 > button :where(.hm-letter),
+  .hm:where(.gv_) .n1 > button img {
+    height: 22px;
+  }
+  .hm:where(.gv_) .n1 > button span {
+    font-size: 18px;
+  }
+  .hm:where(.gv_) .n1 .hm-lc {
+    width: 34px;
+    font-size: 13px;
+  }
+  .hm:where(.gv_) .mn.gmn_ {
+    padding: 0 10px 0 4px;
+    gap: 6px;
+    margin-left: 2px;
+    font-size: 14px;
+  }
+  .hm:where(.gv_) .gw_ b {
+    font-size: 14px;
+  }
+  .hm:where(.gv_) .gw_ small {
+    font-size: 12px;
+  }
+  .hm:where(.gv_) .nK_ h2 {
+    font-size: 32px;
+    padding-right: 0;
+  }
+}
+.hm:where(.gv_) .gnw_ {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 104px;
+  padding: 14px 18px;
+  margin: 2px 0 10px;
+  border-radius: 26px;
+  text-align: left;
+  border: 1px solid #d9eaf4;
+  background:
+    url(/hm/suz.svg) calc(100% + 230px) -190px/290px no-repeat,
+    linear-gradient(150deg, #eaf5fd, #e5f5f3);
+}
+.hm:where(.gv_) .gnw_ i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 74px;
+  border-radius: 31px 31px 13px 13px;
+  background: var(--teal);
+  color: #fff;
+}
+.hm:where(.gv_) .gnw_ svg {
+  width: 28px;
+  height: 28px;
+}
+.hm:where(.gv_) .gnw_ b {
+  font: 400 25px/1.1 var(--disp);
+}
+@media (max-width: 374px) {
+  .hm:where(.gv_) .gnw_ b {
+    font-size: 22px;
+  }
+}
+@media (min-width: 900px) {
+  .hm:where(.gv_) #home {
+    scroll-padding-top: 96px;
+    scrollbar-width: thin;
+  }
+  .hm:where(.gv_) #hd {
+    position: sticky !important;
+    top: 0;
+    z-index: 5;
+    padding: 0 var(--w) !important;
+    background: none !important;
+    transition: background 0.2s;
+  }
+  .hm:where(.gv_) .wsc #hd {
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .hm:where(.gv_) #hd::before {
+    display: none;
+  }
+  .hm:where(.gv_) .n1 .hm-lc {
+    font-size: 15px;
+  }
+  @media (hover: hover) {
+    .hm:where(.gv_) .n1 .hm-lc:hover {
+      color: var(--teal);
+    }
+  }
+  .hm:where(.gv_) #g {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    margin-top: -84px !important;
+    padding: 112px var(--w) 0 !important;
+    overflow: visible;
+    background:
+      url(/hm/suz.svg)
+        calc(100% + 640px - max(0px, (100vw - 1440px)/3)) -330px/760px no-repeat,
+      url(/hm/suz.svg) calc(-630px + max(0px, (100vw - 1440px)/3)) 720px/760px
+        no-repeat,
+      url(/hm/suz.svg) calc(100% + 640px - max(0px, (100vw - 1440px)/3))
+        1640px/760px no-repeat,
+      #fff !important;
+  }
+  .hm:where(.gv_) #g > * {
+    grid-column: 1/-1;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    min-width: 0;
+  }
+  .hm:where(.gv_) #g > .nQ.big {
+    grid-column: 1/6;
+    height: 76px;
+    align-self: end;
+    margin: 0;
+  }
+  .hm:where(.gv_) #g > .nD {
+    grid-column: 1/9;
+    gap: 24px;
+    margin-top: 44px;
+  }
+  .hm:where(.gv_) #qm {
+    background: rgba(18, 35, 61, 0.34) !important;
+    justify-content: flex-end;
+    padding: 76px var(--w) 20px !important;
+  }
+  .hm:where(.gv_) #qm > .qp {
+    width: 430px !important;
+    flex: none;
+  }
+  .hm:where(.gv_) .cw_ {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hm:where(.gv_) .cw_ .lc-mt {
+    margin-right: auto;
+    gap: 28px;
+  }
+  .hm:where(.gv_) .cw_ .lc-mt button {
+    font-size: 28px;
+  }
+  .hm:where(.gv_) .cw_ .nB {
+    width: auto;
+    margin: 0;
+    padding: 0 20px;
+    height: 46px;
+  }
+  .hm:where(.gv_) .cw_ .nB svg {
+    width: 19px;
+  }
+  .hm:where(.gv_) .cwa {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    color: var(--teal);
+  }
+  .hm:where(.gv_) .cwa svg {
+    width: 19px;
+  }
+  .hm:where(.gv_) .cwa.l svg {
+    rotate: 180deg;
+  }
+  .hm:where(.gv_) .cab .lc-sp {
+    height: 40px;
+  }
+  .hm:where(.gv_) .cab .lc-sp span::after {
+    border-radius: 4px;
+  }
+  .hm:where(.gv_) .cab .lc-sp .l-bk::after {
+    background: var(--teal);
+  }
+  .hm:where(.gv_) .cab .lc-rv {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -40px;
+    padding: 4px 40px 8px;
+    gap: 14px !important;
+    position: relative;
+    align-items: flex-start;
+  }
+  .hm:where(.gv_) .cab .lc-rv::-webkit-scrollbar {
+    display: none;
+  }
+  .hm:where(.gv_) .cab .lc-rv section {
+    border: 0;
+    flex: none;
+    position: relative;
+  }
+  .hm:where(.gv_) .cab .lc-rv .gdy_ {
+    display: block;
+    padding: 0;
+    width: auto;
+    text-align: center;
+    touch-action: pan-x;
+  }
+  .hm:where(.gv_) .cab .lc-rv .gd0 {
+    margin-bottom: 10px;
+  }
+  .hm:where(.gv_) .cab .lc-rv .gd0 b {
+    font-size: 32px;
+  }
+  .hm:where(.gv_) .cab .lc-rv .gd1 {
+    flex-direction: row;
+    gap: 14px;
+  }
+  .hm:where(.gv_) .cab .lc-rv .ga_,
+  .hm:where(.gv_) .cab .lc-rv .ga_:has(i.f),
+  .hm:where(.gv_) .cab .lc-rv .ga_:has(i.z) {
+    display: block;
+    position: static;
+  }
+  .hm:where(.gv_) .cab .lc-rv .ga_ i {
+    width: 126px;
+    height: 156px;
+    border-radius: 66px 66px 22px 22px;
+  }
+  .hm:where(.gv_) .cab .lc-rv .ga_ i.f,
+  .hm:where(.gv_) .cab .lc-rv .ga_ i.z {
+    width: 62px;
+    height: 156px;
+    border-radius: 31px 31px 16px 16px;
+    margin: 0 auto;
+  }
+  .hm:where(.gv_) .cab .lc-rv .ga_ i:is(.f, .z) svg {
+    justify-self: center;
+    margin: 0;
+  }
+  .hm:where(.gv_) .cab .lc-rv .ga_ b {
+    margin-top: 9px;
+    font-size: 16px;
+  }
+  .hm:where(.gv_) .cab .lc-rv .ga_ i.z ~ small {
+    position: static;
+    padding: 0;
+    background: none;
+    font-size: 13px;
+    margin-top: 9px;
+    display: block;
+  }
+  .hm:where(.gv_) .cab .lc-rv .gdy_ {
+    padding: 0 5px 7px;
+  }
+  .hm:where(.gv_) .cab .lc-rv .l-pt {
+    background: none;
+    box-shadow: none;
+  }
+  .hm:where(.gv_) .cab .lc-rv .l-pt i {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px var(--navy);
+  }
+  .hm:where(.gv_) .cab .in > .g_v {
+    margin: 0;
+    padding: 20px 22px;
+  }
+  .hm:where(.gv_) .cab .g_v > b {
+    font: 400 26px/1.1 var(--disp);
+  }
+  .hm:where(.gv_) .cab .in > .g_o {
+    margin: 0;
+  }
+  .hm:where(.gv_) #g > .nK_:first-child {
+    grid-column: 1/8;
+    grid-row: 1/3;
+    margin: 18px 0 0;
+  }
+  .hm:where(.gv_) #g > .nK_ + .nH {
+    grid-column: 8/-1;
+    grid-row: 1;
+    margin: 18px 0 12px;
+  }
+  .hm:where(.gv_) #g > .nK_ + .nH h2 {
+    font-size: 30px;
+  }
+  .hm:where(.gv_) #g > .nK_ + .nH + .nBs {
+    grid-column: 8/-1;
+    grid-row: 2;
+    align-content: start;
+  }
+  .hm:where(.gv_) #g > .nK_ + .nBs {
+    grid-column: 8/-1;
+    grid-row: 1/3;
+    margin: 18px 0 0;
+    align-content: start;
+  }
+  .hm:where(.gv_) #g > .nTw {
+    grid-column: 1/9;
+  }
+  .hm:where(.gv_) #g .nTr {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hm:where(.gv_) #g > .gnw_ {
+    grid-column: 9/-1;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    margin: 0;
+  }
+  .hm:where(.gv_) .gnw_ i {
+    width: 84px;
+    height: 104px;
+    border-radius: 42px 42px 18px 18px;
+  }
+  .hm:where(.gv_) .gnw_ b {
+    font-size: 28px;
+  }
+  .hm:where(.gv_) #g {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  .hm:where(.gv_) #hd {
+    padding-bottom: 0 !important;
+  }
+  .hm:where(.gv_) .gc_ {
+    gap: 16px !important;
+    justify-content: space-between;
+    padding: 4px 6px 8px !important;
+  }
+  .hm:where(.gv_) .gc_ .ga_ i {
+    height: 132px;
+    width: 100px;
+    border-radius: 50px 50px 18px 18px;
+  }
+  .hm:where(.gv_) .gc_ .ga_ i.f,
+  .hm:where(.gv_) .gc_ .ga_ i.z {
+    width: 56px;
+    border-radius: 28px 28px 14px 14px;
+  }
+  .hm:where(.gv_) #g > .gsh {
+    width: auto;
+    justify-self: start;
+    padding: 0 24px;
+  }
+  .hm:where(.gv_) #g > .nD {
+    grid-column: 1/-1;
+  }
+  .hm:where(.gv_) #g > .gA {
+    grid-template-columns: 62px 1fr 260px;
+  }
+  .hm:where(.gv_) #g > .gA > div {
+    grid-column: auto;
+  }
+}
+/* ---------- mockup rules ---------- */
+.hm:where(.gv_) .pv_d span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.hm:where(.gv_) .pv_d small {
+  color: var(--mute);
+  font-size: 12px;
+}
+.hm:where(.gv_) .pv_d b {
+  font: 400 25px/1.1 var(--disp);
+}
+.hm:where(.gv_) .pv_q b {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.hm:where(.gv_) .pv_q small {
+  color: var(--mute);
+}
+.hm:where(.gv_) .pv_c > div {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.hm:where(.gv_) .pv_c p {
+  flex: 1;
+  min-width: 0;
+  font: 400 23px/1.16 var(--disp);
+  padding-bottom: 22px;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.hm:where(.gv_) .pv_w h3 {
+  font: 400 34px/1.05 var(--disp);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hm:where(.gv_) .pv_w svg {
+  width: 21px;
+  color: #8d7125;
+}
+.hm:where(.gv_) .pv_w p {
+  color: var(--mute);
+  margin-top: 5px;
+  line-height: 1.35;
+}
+.hm:where(.gv_) .nw_r section > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  min-height: 68px;
+}
+.hm:where(.gv_) .nw_r section > a > span {
+  flex: 1;
+  min-width: 0;
+}
+.hm:where(.gv_) .nw_r section > a b {
+  display: block;
+  font-weight: 600;
+}
+.hm:where(.gv_) .nw_r section > a small {
+  display: block;
+  color: var(--mute);
+  line-height: 1.3;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.hm:where(.gv_) .nw_r section > a small.bwt {
+  color: #8a6414;
+}
+.hm:where(.gv_) .nw_r section > a > svg {
+  width: 20px;
+  flex: none;
+}
+.hm:where(.gv_) .nw_r section > a > i.o_,
+.hm:where(.gv_) .nw_r section > button > i.o_ {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .nw_r i.o_ svg,
+.hm:where(.gv_) .nw_r i.o_ :where(.hm-letter),
+.hm:where(.gv_) .nw_r i.o_ img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+.hm:where(.gv_) .bq_ {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 10px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 12px 22px -10px rgba(13, 20, 36, 0.3);
+}
+.hm:where(.gv_) .bq_r {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hm:where(.gv_) .bq_r > .hit {
+  z-index: 1;
+}
+.hm:where(.gv_) .bq_d {
+  flex: none;
+  width: 66px;
+  padding: 9px 0 10px;
+  border-radius: 18px;
+  background: var(--teal);
+  color: #fff;
+  text-align: center;
+  line-height: 1.1;
+}
+.hm:where(.gv_) .bq_w .bq_d {
+  background: #f2c14e;
+  color: var(--navy);
+}
+.hm:where(.gv_) .bq_d small {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.hm:where(.gv_) .bq_d b {
+  display: block;
+  font: 400 34px/1 var(--disp);
+  margin: 2px 0;
+}
+.hm:where(.gv_) .bq_t {
+  flex: 1;
+  min-width: 0;
+}
+.hm:where(.gv_) .bq_t > b {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.hm:where(.gv_) .bq_t strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 3px 0 7px;
+}
+.hm:where(.gv_) .bq_t > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+.hm:where(.gv_) .bq_t small {
+  font-size: 14px;
+  color: var(--mute);
+}
+.hm:where(.gv_) .bq_r > svg {
+  width: 20px;
+  flex: none;
+  color: var(--teal);
+  margin-right: 4px;
+}
+.hm:where(.gv_) .bq_r > .ub {
+  margin-right: 4px;
+}
+.hm:where(.gv_) .bq_s {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--tint);
+  color: #075e61;
+}
+.hm:where(.gv_) .bq_s.w {
+  background: #fbe7b4;
+  color: #5c3f00;
+}
+.hm:where(.gv_) .fs_ form {
+  display: flex;
+  align-items: center;
+  border-radius: 17px;
+  background: var(--bg);
+}
+.hm:where(.gv_) .fs_ input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  outline: none;
+}
+.hm:where(.gv_) .fs_ form:focus-within {
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.hm:where(.gv_) .fs_ .go {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--teal);
+}
+.hm:where(.gv_) .nD :is(a, button) {
+  font-weight: 600;
+}
+@media (max-width: 899px) {
+  .hm:where(.gv_) .sheet:not(.tv, .tr_, .uW) > .scr > .in:first-child {
+    padding-top: 74px;
+  }
+  .hm:where(.gv_) .cwa {
+    display: none;
+  }
+  .hm:where(.gv_) .cw_ {
+    display: contents;
+  }
+  .hm:where(.gv_) .cw_ .nB {
+    order: 1;
+  }
+  .hm:where(.gv_) .c1:has(> .cw_) > .lc-rv {
+    order: 2;
+  }
+}
+@media (max-width: 374px) {
+  .hm:where(.gv_) .pv_c > div :where(.hm-letter),
+  .hm:where(.gv_) .pv_c > div img {
+    width: 134px;
+    height: 180px;
+  }
+  .hm:where(.gv_) .pv_c p {
+    font-size: 17px;
+  }
+}
+@media (min-width: 900px) {
+  .hm:where(.gv_) .cab .c3 > * {
+    grid-column: 1/-1;
+    width: 100%;
+    max-width: 520px;
+    justify-self: center;
+  }
+  .hm:where(.gv_) .cab .c3 > h2 {
+    max-width: none;
+  }
+  .hm:where(.gv_) .cab .cR > h3 {
+    margin: 0;
+  }
+  .hm:where(.gv_) .cab .c2 .cL > .nw_p {
+    position: sticky;
+    top: 20px;
+  }
+  .hm:where(.gv_) .cab > .sheet:has(.bar .hm-back) .in > h2:first-child {
+    padding-left: 62px;
+  }
+  .hm:where(.gv_) .cab > .sheet:has(.bar .hm-back) .in > .kk {
+    display: none;
+  }
+  .hm:where(.gv_) .cab > .sheet:has(.bar .hm-back) .in > .kk + h2 {
+    padding-left: 62px;
+  }
+}
+
+/* ---------- what the site adds ---------- */
+.hm:where(.gv_) .gcn_ {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hm:where(.gv_) .hm-ck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.hm:where(.gv_) .hm-ck input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--teal);
+}
+.hm:where(.gv_) .gph_ {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.hm:where(.gv_) .gmp_,
+.hm:where(.gv_) .gmp_ .hm-map {
+  height: auto;
+  min-height: 190px;
+}
+.hm:where(.gv_) .gmp_ .hm-map > * {
+  height: 190px;
+}
+.hm:where(.gv_) .gtr_ {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2.2fr 44px;
+  gap: 8px;
+  align-items: center;
+}
+.hm:where(.gv_) .gtr_ input {
+  min-width: 0;
+  padding: 0 12px;
+}
+.hm:where(.gv_) .gtr_ button {
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .gpt_ {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #075e61;
+}
+.hm:where(.gv_) .gpt_ b {
+  flex: 1;
+  font-weight: 600;
+}
+.hm:where(.gv_) .gpt_ button {
+  min-height: 44px;
+  font-weight: 600;
+}
+.hm:where(.gv_) .grp_ {
+  display: block;
+  min-height: 44px;
+  text-align: left;
+  font-weight: 600;
+  color: #075e61;
+}
+.hm:where(.gv_) .grp_ small {
+  display: block;
+  font-weight: 400;
+  color: var(--mute);
+}
+.hm:where(.gv_) .qr_ {
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+.hm:where(.gv_) .gof_ {
+  display: flex;
+  flex-direction: column;
+}
+.hm:where(.gv_) .gof_ .scr {
+  flex: 1;
+  min-height: 0;
+}
+.hm:where(.gv_) .gof_ .in p {
+  white-space: pre-line;
+}
+.hm:where(.gv_) .gof_e {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  padding: 12px 18px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.hm:where(.gv_) .gno_ {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.hm:where(.gv_) .gno_ h1 {
+  font: 400 36px/1.1 var(--disp);
+  margin-top: 40px;
+}
+.hm:where(.gv_) .gold_ {
+  --background: #fff;
+  --foreground: #101f3a;
+  --card: #fff;
+  --card-foreground: #101f3a;
+  --popover: #fff;
+  --popover-foreground: #101f3a;
+  --primary: #0a7c80;
+  --primary-foreground: #fff;
+  --secondary: #eef5f6;
+  --secondary-foreground: #101f3a;
+  --muted: #eef3f6;
+  --muted-foreground: #52607a;
+  --accent: #0a7c80;
+  --accent-foreground: #fff;
+  --gold: #0a7c80;
+  --gold-foreground: #fff;
+  --border: #dfe7ec;
+  --input: #b9c6d1;
+  --ring: #0a7c80;
+  --shadow-card: 0 1px 2px rgba(16, 31, 58, 0.06);
+  color-scheme: light;
+  color: #101f3a;
+}
+.hm:where(.gv_) .wr > span:has(> small) {
+  display: block;
+}
+.hm:where(.gv_) .wr > span > small {
+  display: block;
+  margin-top: 2px;
+}
+.hm:where(.gv_) .wr .nB {
+  width: auto;
+  height: 44px;
+  margin: 0;
+  padding: 0 18px;
+  flex: none;
+}
+.hm:where(.gv_) .n1 .hm-lc {
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .gbk_ {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hm:where(.gv_) .gbk_ .gn_ {
+  margin-bottom: 6px;
+}
+.hm:where(.gv_) .pv_n + .nw_c,
+.hm:where(.gv_) .pv_n + div {
+  margin-top: 4px;
+}
+.hm:where(.gv_) .qr_ path {
+  stroke: none;
+  fill: #101f3a;
+}
+.hm:where(.gv_) .cnv .ob_ {
+  width: 44px;
+  height: 44px;
+}
+.hm:where(.gv_) .cnv i :where(.hm-letter),
+.hm:where(.gv_) .cnv i img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+.hm:where(.gv_) .gof_ .bt {
+  width: auto;
+  padding: 0 26px;
+}
+/* The older tools keep their own layout: only the light colours come from here. */
+.hm.hm .gold_.gold_ * {
+  all: revert-layer;
+}
+.hm.hm .gold_.gold_ button:is(.bg-foreground, .bg-primary, .btn-gold, [class*="gold"]) {
+  background: #0a7c80;
+  color: #fff;
+}
+.hm:where(.gv_) .tv1 .hm-back {
+  display: grid;
+  place-items: center;
+}
+.hm:where(.gv_) .nH > a {
+  color: #0a7c80;
+  font-weight: 600;
+}
+.hm:where(.gv_) .pv_c p {
+  hyphens: manual;
+}
+@media (min-width: 900px) {
+  .hm:where(.gv_) #g > .nTw:has(.nT:only-child) {
+    grid-column: 1/5;
+  }
+  .hm:where(.gv_) #g > .nTw:has(.nT:only-child) .nTr {
+    grid-template-columns: 1fr;
+  }
+  .hm:where(.gv_) #g > .nTw:has(.nT:only-child) + .gnw_ {
+    grid-column: 5/9;
+  }
+}
+.hm.gv_ .fm .hm-ck {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+.hm.gv_ .fm .hm-ck input {
+  width: 22px;
+  min-height: 22px;
+  padding: 0;
+  flex: none;
+}
+.hm.gv_ .qme small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.hm.gv_ .gold_ :is(button, a[class*="h-"], .inline-flex) {
+  min-height: 44px;
+}
+.hm.gv_ .gold_ button.grid {
+  min-width: 44px;
+}
+@media (max-width: 800px) {
+  .hm.gv_ .cw_ .nB {
+    background: #e4f3f2;
+    border-color: transparent;
+    color: #075e61;
+  }
+}

@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
 
 // Inbox that handles account deletion requests sent from the public page.
-const DELETION_REQUEST_EMAIL = "admin@runonark.com";
+const DELETION_REQUEST_EMAIL = "hello@hamrohim.com";
 
 const schema = z.object({
   email: z.string().trim().email().max(255),

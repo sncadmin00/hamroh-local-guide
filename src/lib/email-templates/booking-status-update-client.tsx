@@ -27,19 +27,19 @@ const T = {
     confirmed: { ru: 'Гид подтвердил ваше бронирование', uz: 'Yo‘lboshchi bronni tasdiqladi', en: 'Your booking has been confirmed' },
     declined: { ru: 'Гид отклонил вашу заявку', uz: 'Yo‘lboshchi arizani rad etdi', en: 'Your request was declined' },
     cancelled: { ru: 'Гид отменил бронирование', uz: 'Yo‘lboshchi bronni bekor qildi', en: 'Your booking was cancelled' },
-    rescheduled: { ru: 'Изменилось время вашей экскурсии', uz: 'Sayohat vaqti o‘zgardi', en: 'Your tour time changed' },
+    rescheduled: { ru: 'Гид предлагает другое время экскурсии', uz: 'Yo‘lboshchi boshqa vaqt taklif qilmoqda', en: 'Your guide proposes another time' },
   },
   heading: {
     confirmed: { ru: 'Бронирование подтверждено', uz: 'Bron tasdiqlandi', en: 'Booking confirmed' },
     declined: { ru: 'Заявка отклонена', uz: 'Ariza rad etildi', en: 'Request declined' },
     cancelled: { ru: 'Бронирование отменено', uz: 'Bron bekor qilindi', en: 'Booking cancelled' },
-    rescheduled: { ru: 'Время экскурсии изменено', uz: 'Vaqt o‘zgardi', en: 'Tour time updated' },
+    rescheduled: { ru: 'Гид предлагает другое время', uz: 'Boshqa vaqt taklifi', en: 'Another time proposed' },
   },
   intro: {
     confirmed: { ru: (g?: string) => `${g ?? 'Гид'} подтвердил ваше бронирование. До встречи!`, uz: (g?: string) => `${g ?? 'Yo‘lboshchi'} bronni tasdiqladi. Ko‘rishguncha!`, en: (g?: string) => `${g ?? 'Your guide'} confirmed your booking. See you soon!` },
     declined: { ru: (g?: string) => `К сожалению, ${g ?? 'гид'} не смог принять заявку. Попробуйте другого гида или другую дату.`, uz: (g?: string) => `Afsus, ${g ?? 'yo‘lboshchi'} arizangizni qabul qila olmadi. Boshqa yo‘lboshchi yoki sanani sinab ko‘ring.`, en: (g?: string) => `Unfortunately ${g ?? 'the guide'} can’t take this request. Please try a different guide or date.` },
     cancelled: { ru: (g?: string) => `${g ?? 'Гид'} был вынужден отменить ваше бронирование.`, uz: (g?: string) => `${g ?? 'Yo‘lboshchi'} bronni bekor qilishga majbur bo‘ldi.`, en: (g?: string) => `${g ?? 'Your guide'} had to cancel this booking.` },
-    rescheduled: { ru: (g?: string) => `${g ?? 'Гид'} предлагает новое время — пожалуйста, подтвердите его в чате.`, uz: (g?: string) => `${g ?? 'Yo‘lboshchi'} yangi vaqt taklif qilmoqda — chatda tasdiqlang.`, en: (g?: string) => `${g ?? 'Your guide'} proposes a new time — please confirm in chat.` },
+    rescheduled: { ru: (g?: string) => `${g ?? 'Гид'} предлагает новое время — ответьте в разделе «Мои брони».`, uz: (g?: string) => `${g ?? 'Yo‘lboshchi'} yangi vaqt taklif qilmoqda — bronlaringiz bo‘limida javob bering.`, en: (g?: string) => `${g ?? 'Your guide'} proposes a new time — please answer in your bookings.` },
   },
   greet: { ru: (n?: string) => n ? `Здравствуйте, ${n}!` : 'Здравствуйте!', uz: (n?: string) => n ? `Assalomu alaykum, ${n}!` : 'Assalomu alaykum!', en: (n?: string) => n ? `Hi ${n},` : 'Hi,' },
   experience: { ru: 'Опыт', uz: 'Sayohat', en: 'Experience' },
@@ -55,7 +55,7 @@ const T = {
     confirmed: { ru: 'Бронирование подтверждено — Hamroh', uz: 'Bron tasdiqlandi — Hamroh', en: 'Booking confirmed — Hamroh' },
     declined: { ru: 'Заявка отклонена — Hamroh', uz: 'Ariza rad etildi — Hamroh', en: 'Request declined — Hamroh' },
     cancelled: { ru: 'Бронирование отменено — Hamroh', uz: 'Bron bekor qilindi — Hamroh', en: 'Booking cancelled — Hamroh' },
-    rescheduled: { ru: 'Изменилось время экскурсии — Hamroh', uz: 'Sayohat vaqti o‘zgardi — Hamroh', en: 'Tour time updated — Hamroh' },
+    rescheduled: { ru: 'Гид предлагает другое время — Hamroh', uz: 'Yo‘lboshchi boshqa vaqt taklif qilmoqda — Hamroh', en: 'Your guide proposes another time — Hamroh' },
   },
 }
 

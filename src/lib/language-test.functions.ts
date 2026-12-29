@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { spendAi } from "@/lib/ai-limit.server";
 
 const Input = z.object({
   language: z.string().trim().min(1).max(64),
@@ -13,6 +14,7 @@ const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2", "N/A"] as const;
 export const assessLanguageTest = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
+    await spendAi();
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("AI is not configured");
 

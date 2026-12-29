@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import { useI18n } from '@/lib/i18n'
 
 export const Route = createFileRoute('/unsubscribe')({
   component: UnsubscribePage,
@@ -8,7 +9,24 @@ export const Route = createFileRoute('/unsubscribe')({
   }),
 })
 
+const T = {
+  ru: {
+    title: 'Отписка от писем', loading: 'Проверяем ссылку…', ready: 'Больше не присылать вам письма?', confirm: 'Отписаться', submitting: 'Отписываем…',
+    success: 'Вы отписались от писем.', already: 'Вы уже отписаны.', invalid: 'Ссылка недействительна или устарела.', error: 'Не получилось. Попробуйте позже.',
+  },
+  uz: {
+    title: 'Xatlardan voz keçiş', loading: 'Havola tekşirilmoqda…', ready: 'Sizga boşqa xat yubormaylikmi?', confirm: 'Voz keçiş', submitting: 'Bajarilmoqda…',
+    success: 'Endi sizga xat yubormaymiz.', already: 'Siz allaqaçon voz keçgansiz.', invalid: 'Havola yaroqsiz yoki eskirgan.', error: 'Bölmadi. Keyinroq urinib köring.',
+  },
+  en: {
+    title: 'Unsubscribe', loading: 'Checking your link…', ready: 'Stop receiving emails from us?', confirm: 'Unsubscribe', submitting: 'Processing…',
+    success: 'You have been unsubscribed.', already: 'You are already unsubscribed.', invalid: 'This link is invalid or expired.', error: 'Something went wrong. Please try again later.',
+  },
+}
+
 function UnsubscribePage() {
+  const { lang } = useI18n()
+  const t = T[lang]
   const { token } = Route.useSearch()
   const [state, setState] = useState<
     'loading' | 'ready' | 'already' | 'invalid' | 'submitting' | 'success' | 'error'
@@ -48,34 +66,34 @@ function UnsubscribePage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-background">
-      <div className="max-w-md w-full text-center space-y-4 border border-border rounded-lg p-8 bg-card">
-        <h1 className="text-2xl font-bold">Unsubscribe</h1>
-        {state === 'loading' && <p className="text-muted-foreground">Checking your link…</p>}
+      <div className="max-w-md w-full text-center space-y-4 border border-border rounded-3xl p-8 bg-card">
+        <h1 className="font-display text-3xl">{t.title}</h1>
+        {state === 'loading' && <p className="text-muted-foreground">{t.loading}</p>}
         {state === 'ready' && (
           <>
             <p className="text-muted-foreground">
-              Click below to stop receiving emails from us.
+              {t.ready}
             </p>
             <button
               onClick={confirm}
-              className="bg-primary text-primary-foreground px-6 py-2 rounded-md font-medium hover:opacity-90"
+              className="bg-primary text-primary-foreground min-h-12 px-7 rounded-full font-medium hover:opacity-90"
             >
-              Confirm unsubscribe
+              {t.confirm}
             </button>
           </>
         )}
-        {state === 'submitting' && <p className="text-muted-foreground">Processing…</p>}
+        {state === 'submitting' && <p className="text-muted-foreground">{t.submitting}</p>}
         {state === 'success' && (
-          <p className="text-foreground">You've been unsubscribed. Sorry to see you go.</p>
+          <p className="text-foreground">{t.success}</p>
         )}
         {state === 'already' && (
-          <p className="text-foreground">You're already unsubscribed.</p>
+          <p className="text-foreground">{t.already}</p>
         )}
         {state === 'invalid' && (
-          <p className="text-destructive">This unsubscribe link is invalid or expired.</p>
+          <p className="text-destructive">{t.invalid}</p>
         )}
         {state === 'error' && (
-          <p className="text-destructive">Something went wrong. Please try again later.</p>
+          <p className="text-destructive">{t.error}</p>
         )}
       </div>
     </div>

@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { generateText, Output } from "ai";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { spendUserAi } from "@/lib/ai-limit.server";
+import { askJson } from "@/lib/ai-json.server";
+import { goodSentences, onlySaid, ownWords } from "@/lib/tour-facts";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 
 const Input = z.object({
@@ -13,25 +16,17 @@ const Input = z.object({
 });
 
 export const generateTourDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => Input.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await spendUserAi(context.userId);
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("AI is not configured");
 
     const gateway = createLovableAiGatewayProvider(key);
     const model = gateway("google/gemini-3-flash-preview");
 
-    const langMap: Record<string, string> = {
-      ru: "Russian",
-      uz: "Uzbek (Latin script)",
-      en: "English",
-    };
-    const langLine =
-      data.language_hint && data.language_hint !== "auto"
-        ? `Write in ${langMap[data.language_hint]}.`
-        : "Detect the language of the guide's seed text (Russian, Uzbek, or English) and write in that same language.";
-
-    const system = `You help local tour guides in Uzbekistan write attractive tour listings for a marketplace. Given a short seed idea from the guide, produce a punchy title, a friendly 1–2 sentence short description shown on the card, and 4–6 concrete highlights of what travelers will actually see and do. Sound human and specific, not markety. No emojis. No quotes. ${langLine}`;
+    const system = `You help local tour guides in Uzbekistan put their own idea into a listing: a short title, a 1–2 sentence description and up to 6 highlights. Use ONLY what the guide wrote, in the guide's own words. Never add a place, food, activity, history, number, comparison or praise that is not written there; with little to go on, write little. No emojis. No quotes. Write in the language of the guide's idea.`;
 
     const facts = [
       data.city && `City: ${data.city}`,
@@ -43,22 +38,17 @@ export const generateTourDraft = createServerFn({ method: "POST" })
       .filter(Boolean)
       .join("\n");
 
-    const { output } = await generateText({
+    const output = await askJson({
       model,
       system,
       prompt: facts,
-      output: Output.object({
-        schema: z.object({
-          title: z.string(),
-          short_description: z.string(),
-          highlights: z.array(z.string()),
-        }),
-      }),
+      schema: z.object({ title: z.string(), short_description: z.string(), highlights: z.array(z.string()) }),
     });
+    const ok = (v: string) => onlySaid(facts, v);
 
     return {
-      title: output.title.trim(),
-      short_description: output.short_description.trim(),
-      highlights: (output.highlights ?? []).map((h) => h.trim()).filter(Boolean).slice(0, 8),
+      title: ok(output.title) ? output.title.trim() : data.seed.split("\n")[0]!.slice(0, 60),
+      short_description: goodSentences(output.short_description.trim(), ok) || ownWords([data.seed]).slice(0, 500),
+      highlights: output.highlights.map((h) => h.trim()).filter((h) => h && ok(h)).slice(0, 8),
     };
   });

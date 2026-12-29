@@ -1,39 +1,36 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
-import { EditorialHero } from "@/components/home/EditorialHero";
-import { ExploreTabs } from "@/components/home/ExploreTabs";
-import { SpotlightBanner } from "@/components/home/SpotlightBanner";
+import { NotFound } from "@/components/NotFound";
+import { createFileRoute } from "@tanstack/react-router";
+import { PAGES, WINDOWS, type Cab } from "@/components/hm/cab";
+import { Stage } from "@/components/hm/Stage";
 
-import { WhyHamroh } from "@/components/home/WhyHamroh";
-import { BookTourBanner } from "@/components/home/BookTourBanner";
-import { TrustBar } from "@/components/home/TrustBar";
-import { FeaturedReviews } from "@/components/home/FeaturedReviews";
-import { DownloadAppBanner } from "@/components/home/DownloadAppBanner";
-import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
-import { spotlightsQueryOptions } from "@/lib/content-queries";
-
+type HomeSearch = { tour?: string; guide?: string; list?: "tours" | "guides"; q?: string; cab?: Cab["page"]; b?: string; w?: Cab["w"]; f?: string };
+const text = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 200) : undefined);
 
 export const Route = createFileRoute("/")({
+  // A card opened over the home page lives here, while the address bar shows its own link.
+  validateSearch: (s: Record<string, unknown>): HomeSearch => ({
+    tour: text(s.tour), guide: text(s.guide), list: s.list === "tours" || s.list === "guides" ? s.list : undefined, q: text(s.q),
+    cab: PAGES.find((x) => x === s.cab), b: text(s.b), w: WINDOWS.find((x) => x === s.w), f: text(s.f),
+  }),
   head: () => ({
     meta: [
       { title: "Hamroh — Verified local guides & tours across Uzbekistan" },
-      { name: "description", content: "Book verified local guides and curated tours in Samarkand, Bukhara, Khiva and Tashkent. AI-matched, transparent pricing, direct chat with your guide." },
+      { name: "description", content: "Book verified local guides and curated tours in Samarkand, Bukhara and Tashkent. Transparent pricing, direct chat with your guide." },
       { property: "og:title", content: "Hamroh — Verified local guides & tours across Uzbekistan" },
-      { property: "og:description", content: "Book verified local guides and curated tours in Samarkand, Bukhara, Khiva and Tashkent." },
+      { property: "og:description", content: "Book verified local guides and curated tours in Samarkand, Bukhara and Tashkent." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://hamrohim.com/" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Hamroh — Verified local guides & tours across Uzbekistan" },
-      { name: "twitter:description", content: "AI-matched local guides and tours in Uzbekistan." },
+      { name: "twitter:description", content: "Local guides and tours in Uzbekistan." },
       { property: "og:image", content: "https://hamrohim.com/__l5e/assets-v1/631a49f9-a9c3-4c97-92a1-d5de188ec08a/og-home-screen.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:image", content: "https://hamrohim.com/__l5e/assets-v1/631a49f9-a9c3-4c97-92a1-d5de188ec08a/og-home-screen.jpg" },
     ],
-    links: [{ rel: "canonical", href: "https://hamrohim.com/" }],
+    links: [
+      { rel: "canonical", href: "https://hamrohim.com/" },
+    ],
     scripts: [
       {
         type: "application/ld+json",
@@ -44,76 +41,20 @@ export const Route = createFileRoute("/")({
           url: "https://hamrohim.com/",
           potentialAction: {
             "@type": "SearchAction",
-            target: "https://hamrohim.com/guides?q={query}",
+            target: "https://hamrohim.com/?q={query}",
             "query-input": "required name=query",
           },
         }).replace(/</g, "\\u003c"),
       },
     ],
   }),
-  loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(spotlightsQueryOptions);
-  },
-  component: Home,
+  component: HomeRoute,
   errorComponent: ({ error }) => <div className="p-8 text-sm text-destructive">{error instanceof Error ? error.message : String(error)}</div>,
-  notFoundComponent: () => <div className="p-8 text-sm">Not found.</div>,
+  notFoundComponent: NotFound,
 });
 
-function Home() {
-  const { t } = useI18n();
-  const [isGuide, setIsGuide] = useState(false);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      const uid = data.session?.user.id;
-      if (!uid) return;
-      supabase.from("guides").select("id").eq("user_id", uid).maybeSingle().then(({ data: g }) => setIsGuide(!!g));
-    });
-  }, []);
-
-  return (
-    <div className="min-h-screen flex flex-col" style={{ background: "var(--background)", color: "var(--foreground)" }}>
-      <SiteHeader transparent />
-
-      <main className="flex-1">
-        <EditorialHero />
-        <TrustBar />
-        <section className="px-6 pt-8 md:pt-12">
-          <div className="max-w-6xl mx-auto flex justify-center">
-            <SpotlightBanner />
-          </div>
-        </section>
-        <ExploreTabs />
-        <WhyHamroh />
-        <BookTourBanner />
-
-        <FeaturedReviews />
-        <DownloadAppBanner />
-
-        {/* Become a guide banner */}
-        <section className="px-6 md:px-12 py-14 md:py-[72px]">
-          <Link
-            to={isGuide ? "/guide" : "/become-a-guide"}
-            className="relative max-w-[1280px] mx-auto rounded-3xl overflow-hidden flex items-center justify-between gap-6 px-6 py-6 md:px-10 md:py-8 transition-transform hover:-translate-y-0.5"
-            style={{
-              background: "linear-gradient(135deg, #C9A84C 0%, #B39038 100%)",
-              color: "#0F1F5C",
-            }}
-          >
-            <div className="flex-1 min-w-0">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] mb-2 opacity-80">
-                {t("nav.becomeGuide")}
-              </p>
-              <h2 className="text-[1.4rem] md:text-[2rem] leading-[1.15] tracking-tight" style={{ fontFamily: "'DM Serif Display', serif" }}>
-                {t("banner.guide.title")}
-              </h2>
-            </div>
-            <span className="text-3xl md:text-4xl shrink-0">→</span>
-          </Link>
-        </section>
-      </main>
-
-      <SiteFooter />
-    </div>
-  );
+function HomeRoute() {
+  const { tour, guide, list, q, cab, b, w, f } = Route.useSearch();
+  const view = tour ? { kind: "tour" as const, slug: tour } : guide ? { kind: "guide" as const, slug: guide } : list ? { kind: list === "tours" ? ("tour" as const) : ("guide" as const), list: true } : null;
+  return <Stage view={view} q={q} cab={cab && { page: cab, b, w, f }} />;
 }

@@ -88,7 +88,7 @@ function OfferPage() {
           <>
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Version {offer.version} · {new Date(offer.published_at).toLocaleDateString()}</p>
             <article
-              className="prose prose-neutral mt-4 max-w-none prose-headings:font-display prose-h1:text-3xl prose-h1:font-semibold prose-h2:text-xl prose-h2:font-semibold prose-h2:mt-8 prose-p:text-foreground/90 prose-li:text-foreground/90"
+              className="hm-prose mt-4"
               dangerouslySetInnerHTML={{ __html: mdToHtml(pickContent(offer, lang)) }}
             />
           </>

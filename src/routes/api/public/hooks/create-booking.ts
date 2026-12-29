@@ -5,7 +5,7 @@
  *
  * SECURITY: authenticated with the service role key — never expose to clients.
  * The mobile edge function verifies the end-user JWT and forwards a resolved
- * `user_id` (or null for guests).
+ * `user_id`.
  */
 import { createFileRoute } from '@tanstack/react-router'
 import { bookingSchema, createBookingCore } from '@/lib/booking-core.server'
@@ -20,16 +20,13 @@ export const Route = createFileRoute('/api/public/hooks/create-booking')({
         const internal = process.env.INTERNAL_HOOK_SECRET
         const svc = process.env.SUPABASE_SERVICE_ROLE_KEY
         let authorized = !!token && ((!!internal && token === internal) || (!!svc && token === svc))
-        if (!authorized && token) {
-          try {
-            const parts = token.split('.')
-            if (parts.length === 3) {
-              const payload = JSON.parse(
-                Buffer.from(parts[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf-8'),
-              )
-              if (payload?.role === 'service_role') authorized = true
-            }
-          } catch {}
+        // A service key in the other format (legacy JWT or new secret) is accepted only
+        // after Supabase itself confirms it: the token's own claims prove nothing.
+        if (!authorized && token && process.env.SUPABASE_URL) {
+          const check = await fetch(`${process.env.SUPABASE_URL}/auth/v1/admin/users?per_page=1`, {
+            headers: { apikey: token, Authorization: `Bearer ${token}` },
+          }).catch(() => null)
+          authorized = !!check?.ok
         }
         let body: any
         try {
@@ -38,10 +35,8 @@ export const Route = createFileRoute('/api/public/hooks/create-booking')({
           return Response.json({ error: 'Invalid JSON' }, { status: 400 })
         }
 
-        // Guest bookings are allowed. The hook may be reached either through
-        // the mobile edge proxy (trusted token) or directly as a public guest
-        // endpoint. Never trust a forwarded user_id unless the proxy token was
-        // accepted; otherwise create the booking as a guest.
+        // Only the mobile edge proxy (trusted token) may name the user.
+        // Everyone else has no user here, and the core refuses guests.
         const userId: string | null =
           authorized && typeof body?.user_id === 'string' && body.user_id.length > 0
             ? body.user_id
@@ -72,7 +67,7 @@ export const Route = createFileRoute('/api/public/hooks/create-booking')({
             )
           }
           // Known validation errors (thrown as Error from core) → 400
-          const isValidation = /(offer|Tour|group|price|Slot|own tour)/i.test(message)
+          const isValidation = /(PRICE_CHANGED|offer|sign in|Tour|date|group|price|Slot|own tour)/i.test(message)
           return Response.json(
             { error: isValidation ? 'ValidationError' : 'ServerError', message },
             { status: isValidation ? 400 : 500 },

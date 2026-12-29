@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 Максимум 4 релевантных рекомендации из базы.
 
 НАШИ ТУРЫ:
-${tours.map((t: any) => `ID:${t.id} | ${t.title_ru || t.title_en}: ${t.short_description_ru || t.short_description_en || ""} | $${t.price_from} | ${t.duration_hours}ч | Языки: ${(t.languages || []).join(", ")} | ★${t.rating}`).join("\n")}
+${tours.map((t: any) => `ID:${t.id} | ${t.title_ru || t.title_en}: ${t.short_description_ru || t.short_description_en || ""} | ${t.price_from} сум | ${t.duration_hours}ч | Языки: ${(t.languages || []).join(", ")} | ★${t.rating}`).join("\n")}
 
 НАШИ ГИДЫ:
 ${guides.map((g: any) => `ID:${g.id} | ${g.name}: ${g.tagline || ""} | Языки: ${(g.languages || []).join(", ")} | Специализация: ${(g.specialties || []).join(", ")} | ★${g.rating}`).join("\n")}

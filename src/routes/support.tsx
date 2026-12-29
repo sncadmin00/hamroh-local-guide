@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { useI18n } from "@/lib/i18n";
 
 const URL = "https://hamrohim.com/support";
-const EMAIL = "admin@supernovacarriers.com";
+const EMAIL = "hello@hamrohim.com";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -79,14 +79,12 @@ function SupportPage() {
             className="block rounded-2xl border border-input bg-background p-5 hover:bg-muted transition"
           >
             <div className="text-sm font-semibold">{t.faq}</div>
-            <div className="mt-1 text-sm text-muted-foreground">/faq</div>
           </a>
           <a
             href="/contact"
             className="block rounded-2xl border border-input bg-background p-5 hover:bg-muted transition"
           >
             <div className="text-sm font-semibold">{t.contact}</div>
-            <div className="mt-1 text-sm text-muted-foreground">/contact</div>
           </a>
         </div>
 

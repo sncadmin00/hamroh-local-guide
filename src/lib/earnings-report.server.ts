@@ -116,16 +116,16 @@ export async function loadReportData(args: {
 
   const { data: bookings } = await supabaseAdmin
     .from("bookings")
-    .select("id, date, experience, customer_name, guests, total, status")
+    .select("id, date, experience, customer_name, guests, tour_price, total, commission_amount, status")
     .eq("guide_id", args.guideId)
     .gte("date", range.from)
     .lte("date", range.to)
     .order("date", { ascending: true });
 
   const list = ((bookings ?? []) as any[]).map((b) => {
-    const gross = Number(b.total ?? 0);
+    const gross = Number(b.tour_price ?? b.total ?? 0);
     const isCompleted = b.status === "completed";
-    const commission = isCompleted ? gross * rate : 0;
+    const commission = isCompleted ? Number(b.commission_amount ?? gross * rate) : 0;
     const net = isCompleted ? gross - commission : 0;
     return {
       id: b.id as string,
@@ -204,7 +204,7 @@ export function buildReportCsv(d: ReportData): string {
   lines.push(`Tax status,${csvCell(d.guide.tax_status)}`);
   lines.push(`Tax ID (INN),${csvCell(d.guide.tax_id ?? "")}`);
   lines.push(`Period,${csvCell(d.period.label)} (${d.period.from} — ${d.period.to})`);
-  lines.push(`Commission rate,${(d.commissionRate * 100).toFixed(1)}%`);
+  lines.push("Currency,UZS");
   lines.push("");
   lines.push(`Summary`);
   lines.push(`Total bookings,${d.summary.totalBookings}`);
@@ -340,25 +340,24 @@ export async function buildReportPdf(d: ReportData, opts: { origin: string }): P
   row(c, "Tax status", d.guide.tax_status);
   row(c, "Tax ID (INN)", d.guide.tax_id ?? "—");
   row(c, "Period", `${d.period.from} — ${d.period.to}`);
-  row(c, "Commission rate", `${(d.commissionRate * 100).toFixed(1)}%`);
   divider(c);
 
   // Summary
   text(c, "Summary", { size: 12, bold: true });
   row(c, "Completed bookings", String(d.summary.completedBookings));
   row(c, "Total guests", String(d.summary.totalGuests));
-  row(c, "Gross revenue", `$${fmtMoney(d.summary.gross)}`);
-  row(c, "Hamroh commission", `$${fmtMoney(d.summary.commission)}`);
-  row(c, "Net (guide income)", `$${fmtMoney(d.summary.net)}`);
+  row(c, "Gross revenue", `${fmtMoney(d.summary.gross)} UZS`);
+  row(c, "Hamroh commission", `${fmtMoney(d.summary.commission)} UZS`);
+  row(c, "Net (guide income)", `${fmtMoney(d.summary.net)} UZS`);
   divider(c);
 
   // Tax summary specific
   if (d.kind === "tax") {
     text(c, "Tax Summary (Uzbekistan)", { size: 12, bold: true });
-    row(c, "Income received via Hamroh", `$${fmtMoney(d.summary.net)}`);
+    row(c, "Income received via Hamroh", `${fmtMoney(d.summary.net)} UZS`);
     row(c, "Number of payouts", String(d.payouts.filter((p) => p.status === "paid").length));
     const paid = d.payouts.filter((p) => p.status === "paid").reduce((s, p) => s + Number(p.amount), 0);
-    row(c, "Total paid out", `$${fmtMoney(paid)}`);
+    row(c, "Total paid out", `${fmtMoney(paid)} UZS`);
     text(c, "Note: Hamroh does not calculate or withhold taxes. This document shows income received through the platform only.", {
       size: 9,
       color: COL_MUTED,
@@ -381,9 +380,9 @@ export async function buildReportPdf(d: ReportData, opts: { origin: string }): P
       ensure(c, 14);
       c.page.drawText(m.month, { x: cols[0], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
       c.page.drawText(String(m.count), { x: cols[1], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
-      c.page.drawText(`$${fmtMoney(m.gross)}`, { x: cols[2], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
-      c.page.drawText(`$${fmtMoney(m.commission)}`, { x: cols[3], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
-      c.page.drawText(`$${fmtMoney(m.net)}`, { x: cols[4], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
+      c.page.drawText(`${fmtMoney(m.gross)} UZS`, { x: cols[2], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
+      c.page.drawText(`${fmtMoney(m.commission)} UZS`, { x: cols[3], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
+      c.page.drawText(`${fmtMoney(m.net)} UZS`, { x: cols[4], y: c.y - 10, size: 9, font: reg, color: COL_TXT });
       c.y -= 12;
     }
     divider(c);
@@ -418,9 +417,9 @@ export async function buildReportPdf(d: ReportData, opts: { origin: string }): P
       cell(r.experience, cols[1], 110);
       cell(r.customer_name, cols[2], 110);
       cell(String(r.guests), cols[3]);
-      cell(`$${fmtMoney(r.gross)}`, cols[4]);
-      cell(`$${fmtMoney(r.commission)}`, cols[5]);
-      cell(`$${fmtMoney(r.net)}`, cols[6]);
+      cell(`${fmtMoney(r.gross)} UZS`, cols[4]);
+      cell(`${fmtMoney(r.commission)} UZS`, cols[5]);
+      cell(`${fmtMoney(r.net)} UZS`, cols[6]);
       c.y -= 10;
     }
   }
@@ -430,7 +429,7 @@ export async function buildReportPdf(d: ReportData, opts: { origin: string }): P
     text(c, "Payouts", { size: 12, bold: true });
     for (const p of d.payouts) {
       ensure(c, 14);
-      const line = `${p.payout_number} · $${fmtMoney(Number(p.amount))} ${p.currency} · ${p.method} · ${p.status}${p.paid_at ? " · " + p.paid_at.slice(0, 10) : ""}`;
+      const line = `${p.payout_number} · ${fmtMoney(Number(p.amount))} ${p.currency} · ${p.method} · ${p.status}${p.paid_at ? " · " + p.paid_at.slice(0, 10) : ""}`;
       c.page.drawText(line, { x: MX, y: c.y - 10, size: 9, font: reg, color: COL_TXT });
       c.y -= 12;
     }

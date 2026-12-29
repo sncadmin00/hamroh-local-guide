@@ -49,9 +49,9 @@ const T = {
     </>,
   }),
   benefits: {
-    ru: <>Что вы получите:<br />— Поток клиентов со всего мира<br />— Профиль с отзывами и портфолио<br />— Удобный календарь и оплату онлайн<br />— Поддержку 24/7</>,
-    uz: <>Sizga nima beradi:<br />— Butun dunyodan mijozlar oqimi<br />— Sharhlar va portfolioli profil<br />— Qulay kalendar va onlayn to‘lov<br />— 24/7 qo‘llab-quvvatlash</>,
-    en: <>What you get:<br />— A stream of clients from around the world<br />— Profile with reviews and portfolio<br />— Convenient calendar and online payments<br />— 24/7 support</>,
+    ru: <>Что вы получите:<br />— Профиль с отзывами и портфолио<br />— Удобный календарь</>,
+    uz: <>Sizga nima beradi:<br />— Sharhlar va portfolioli profil<br />— Qulay kalendar</>,
+    en: <>What you get:<br />— Profile with reviews and portfolio<br />— Convenient calendar</>,
   },
   cta: {
     ru: 'Принять приглашение',

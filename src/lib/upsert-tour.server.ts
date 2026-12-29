@@ -15,14 +15,16 @@
 
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { MIN_PRICE } from "@/lib/money";
 import { translateTourFields, mapBaseLanguage } from "@/lib/translate-tour.server";
+import { loadRevision, openEdit, saveEdit, type Edit } from "@/lib/tour-revision.server";
 
 // ---------- Input schema (fully partial; id optional) ----------
 
 const groupTierSchema = z.object({
   min: z.number().int().min(1).max(500),
   max: z.number().int().min(1).max(500),
-  price: z.number().min(0).max(100000),
+  price: z.number().min(0).max(1_000_000_000),
 });
 
 const localeStr = z.string().trim().max(2000).optional();
@@ -36,9 +38,9 @@ export const upsertTourInputSchema = z.object({
   city_id: z.string().uuid().optional(),
   duration_hours: z.number().min(0.5).max(72).optional(),
   pricing_modes: z.array(z.enum(["fixed", "per_person", "by_group"])).min(1).max(3).optional(),
-  fixed_price: z.number().min(0).max(100000).nullable().optional(),
+  fixed_price: z.number().min(0).max(1_000_000_000).nullable().optional(),
   fixed_max_guests: z.number().int().min(1).max(500).nullable().optional(),
-  per_person_price: z.number().min(0).max(100000).nullable().optional(),
+  per_person_price: z.number().min(0).max(1_000_000_000).nullable().optional(),
   group_tiers: z.array(groupTierSchema).max(20).optional(),
   max_guests: z.number().int().min(1).max(500).nullable().optional(),
   base_language: z.string().trim().min(1).max(40).optional(),
@@ -52,6 +54,7 @@ export const upsertTourInputSchema = z.object({
   highlights: z.array(z.string().trim().min(1).max(1000)).max(30).optional(),
   included: z.array(z.string().trim().min(1).max(1000)).max(30).optional(),
   not_included: z.array(z.string().trim().min(1).max(1000)).max(30).optional(),
+  wear: z.string().trim().max(300).optional(),
   meeting_point: z.string().trim().max(500).optional(),
   end_point: z.string().trim().max(500).optional(),
   meeting_lat: z.number().min(-90).max(90).nullable().optional(),
@@ -60,6 +63,7 @@ export const upsertTourInputSchema = z.object({
   end_lng: z.number().min(-180).max(180).nullable().optional(),
   end_same_as_meeting: z.boolean().optional(),
   published: z.boolean().optional(),
+  // Accepted from older clients and ignored: only an admin sets the order, in the admin panel.
   sort_order: z.number().int().min(0).max(1000).optional(),
   category_ids: z.array(z.string().uuid()).max(20).optional(),
 
@@ -88,6 +92,11 @@ export const upsertTourInputSchema = z.object({
   // When true, do NOT run auto-translation on this save. Manual overrides
   // (title_<lng> etc.) are still written; other locales are left untouched.
   skip_translate: z.boolean().optional(),
+
+  // For an approved tour. `revision`: the client has shown the waiting edit, so a live value puts the live text back.
+  // `cover_path`: a new photo in the closed bucket tour-photos-review, instead of cover_url.
+  revision: z.boolean().optional(),
+  cover_path: z.string().trim().max(300).optional(),
 });
 
 
@@ -112,6 +121,7 @@ const TOUR_SELECT = `
   highlights, highlights_ru, highlights_en, highlights_uz,
   included, included_ru, included_en, included_uz,
   not_included, not_included_ru, not_included_en, not_included_uz,
+  wear, wear_ru, wear_en, wear_uz,
   meeting_point, end_point,
   meeting_lat, meeting_lng, end_lat, end_lng, end_same_as_meeting,
   published, sort_order,
@@ -135,9 +145,10 @@ function pick<T>(a: T | undefined, b: T): T {
 
 /**
  * Upsert a tour on behalf of `userId` (must be linked to a guide profile).
- * Returns the full saved tour row.
+ * Returns the full saved tour row, as tourists see it, with the waiting edit of an approved tour in `revision`.
+ * `retranslate`: the texts are the live ones and only their translations are made again.
  */
-export async function upsertTourCore(input: UpsertTourInput, userId: string) {
+export async function upsertTourCore(input: UpsertTourInput, userId: string, { retranslate = false } = {}) {
   // 1. Resolve guide by user
   const { data: guide, error: guideErr } = await supabaseAdmin
     .from("guides")
@@ -160,6 +171,13 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     if (!data) throw new Error("Tour not found or not owned by this guide.");
     current = data;
   }
+  let edit: Edit | null = null;
+  if (current?.moderation_status === "approved" && !retranslate) {
+    const opened = await openEdit(input, current, userId);
+    input = opened.input as UpsertTourInput;
+    current = opened.current;
+    edit = opened.edit;
+  }
 
   const isCreate = !current;
 
@@ -168,7 +186,7 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     title: pick(input.title, current?.title ?? ""),
     short_description: pick(input.short_description, current?.short_description ?? ""),
     cover_url: pick(input.cover_url, current?.cover_url ?? null),
-    city_id: pick(input.city_id, current?.city_id ?? ""),
+    city_id: pick(input.city_id, (current?.city_id ?? null) as string | null),
     duration_hours: pick(input.duration_hours, Number(current?.duration_hours ?? 0)),
     pricing_modes: pick(input.pricing_modes, (current?.pricing_modes ?? []) as Array<"fixed" | "per_person" | "by_group">),
     fixed_price: pick(input.fixed_price, current?.fixed_price ?? null) as number | null,
@@ -191,6 +209,7 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     highlights: pick(input.highlights, (current?.highlights ?? []) as string[]),
     included: pick(input.included, (current?.included ?? []) as string[]),
     not_included: pick(input.not_included, (current?.not_included ?? []) as string[]),
+    wear: pick(input.wear, (current?.wear ?? "") as string),
     meeting_point: pick(input.meeting_point, current?.meeting_point ?? ""),
     end_point: pick(input.end_point, current?.end_point ?? ""),
     meeting_lat: pick(input.meeting_lat, current?.meeting_lat ?? null) as number | null,
@@ -201,15 +220,14 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     // published is gated by moderation_status='approved' (see step 8b). On create we always
     // start hidden, regardless of what the caller sent.
     published: isCreate ? false : pick(input.published, current?.published ?? false),
-    sort_order: pick(input.sort_order, Number(current?.sort_order ?? 0)),
   };
 
   // 4. Required-on-create checks
   if (isCreate) {
     if (!eff.title) throw new Error("title is required");
-    if (!eff.city_id) throw new Error("city_id is required");
+    // The city may wait too: tours_city_unless_draft keeps a tour without one unpublished and out of review.
     if (!eff.duration_hours || eff.duration_hours <= 0) throw new Error("duration_hours is required");
-    if (!eff.pricing_modes || eff.pricing_modes.length === 0) {
+    if (input.pricing_modes && !input.pricing_modes.length) {
       throw new Error("pricing_modes must include at least one mode");
     }
   }
@@ -221,6 +239,7 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     input.highlights !== undefined ||
     input.included !== undefined ||
     input.not_included !== undefined ||
+    input.wear !== undefined ||
     input.base_language !== undefined;
   const shouldTranslate = isCreate || textChanged;
 
@@ -235,7 +254,10 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     input.language_multipliers !== undefined ||
     input.base_language !== undefined ||
     input.pricing_base_language !== undefined;
-  const shouldRecomputePrice = isCreate || priceChanged;
+  // A draft may wait for its price: until pricing modes are sent, only guests and language extras are kept.
+  // submit-tour-for-review refuses a tour that has no pricing mode.
+  const unpriced = !eff.pricing_modes.length && input.pricing_modes === undefined && String(current?.moderation_status ?? "draft") !== "approved";
+  const shouldRecomputePrice = !unpriced && (isCreate || priceChanged);
 
   // 6. Build partial DB payload; only set fields we intend to change
   const payload: Record<string, unknown> = {};
@@ -262,10 +284,10 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
   maybeSet("end_lng");
   maybeSet("end_same_as_meeting");
   maybeSet("published");
-  maybeSet("sort_order");
   if (isCreate || input.highlights !== undefined) payload.highlights = eff.highlights;
   if (isCreate || input.included !== undefined) payload.included = eff.included;
   if (isCreate || input.not_included !== undefined) payload.not_included = eff.not_included;
+  if (input.wear !== undefined) payload.wear = eff.wear;
   if (isCreate || input.languages !== undefined) payload.languages = eff.languages;
   if (isCreate || input.base_language !== undefined) payload.base_language = eff.base_language;
   if (isCreate || input.pricing_base_language !== undefined) payload.pricing_base_language = eff.pricing_base_language;
@@ -327,6 +349,9 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
       if (Number.isFinite(v)) cleanedMults[k] = v as number;
     }
 
+    // Prices are in soum. A smaller number means someone typed dollars (for example, an old version of the app).
+    if (candidatePrices.some((n) => n < MIN_PRICE)) throw new Error("Prices are in Uzbek soum, from 10 000.");
+
     priceFrom = candidatePrices.length > 0 ? Math.min(...candidatePrices) : 0;
 
     const priceByLanguage: Record<string, number> = {};
@@ -364,6 +389,9 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     payload.language_multipliers = cleanedMults;
     payload.price_from = priceFrom;
     payload.price_by_language = priceByLanguage;
+  } else if (unpriced) {
+    maybeSet("max_guests");
+    maybeSet("language_multipliers");
   }
 
   // 8. Translation of texts + localized columns
@@ -413,6 +441,7 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
       highlights: eff.highlights,
       included: eff.included,
       not_included: eff.not_included,
+      wear: eff.wear,
     });
     if (!result.ok || result.error) {
       console.error(
@@ -422,6 +451,8 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
       );
     }
     for (const lng of ["ru", "en", "uz"] as const) {
+      // Without a translation the guide's own words are shown, never an old text.
+      payload[`wear_${lng}`] = lng === sourceLang ? eff.wear : eff.wear ? result.translations[lng]?.wear || null : "";
       if (lng === sourceLang) {
         writeLocaleFromSource(lng);
         continue;
@@ -464,9 +495,8 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
   // 8b. Moderation gate.
   //
   // On create: brand-new tours land as `draft`, never published.
-  // On update: sensitive edits to an already-approved tour force it back to
-  // `pending_review` (and hidden). Sensitive = city change, base language
-  // change, category set change, or price_from jump > 20%.
+  // On update: an approved tour stays approved and shown. Its texts, photo, theme and city
+  // wait in tour_revisions (step 8c); price, days, times and guests apply at once.
   if (isCreate) {
     payload.moderation_status = "draft";
     payload.rejection_reason = null;
@@ -475,51 +505,27 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
     payload.moderated_by = null;
   } else if (current) {
     const currentStatus = String(current.moderation_status ?? "draft");
-    let sensitive = false;
-
-    if (input.city_id !== undefined && input.city_id !== current.city_id) sensitive = true;
-    if (input.base_language !== undefined && input.base_language !== current.base_language) sensitive = true;
-
-    if (shouldRecomputePrice) {
-      const oldFrom = Number(current.price_from ?? 0);
-      if (oldFrom > 0 && priceFrom > oldFrom * 1.2) sensitive = true;
-      if (oldFrom === 0 && priceFrom > 0) sensitive = true;
-    }
-
-    if (input.category_ids !== undefined) {
-      const { data: currentCats } = await supabaseAdmin
-        .from("tour_categories")
-        .select("category_id")
-        .eq("tour_id", current.id);
-      const currentSet = new Set((currentCats ?? []).map((r: any) => r.category_id));
-      const nextSet = new Set(input.category_ids);
-      const same =
-        currentSet.size === nextSet.size &&
-        [...currentSet].every((x) => nextSet.has(x));
-      if (!same) sensitive = true;
-    }
-
-    if (currentStatus === "approved" && sensitive) {
-      payload.moderation_status = "pending_review";
-      payload.rejection_reason = null;
-      payload.submitted_at = new Date().toISOString();
-      payload.published = false;
-    } else if (currentStatus !== "approved" && payload.published === true) {
+    if (currentStatus !== "approved" && payload.published === true) {
       // Guard: caller can't flip published=true unless approved.
       payload.published = false;
     }
   }
 
+  // 8c. The guarded part of an approved tour goes to its waiting edit, the rest is saved below.
+  if (edit) await saveEdit(edit, payload);
+
   // 9. Persist
 
   let tourId: string;
   if (current) {
-    const { error } = await (supabaseAdmin as any)
-      .from("tours")
-      .update(payload)
-      .eq("id", current.id)
-      .eq("guide_id", guide.id);
-    if (error) throw new Error(error.message);
+    if (Object.keys(payload).length) {
+      const { error } = await (supabaseAdmin as any)
+        .from("tours")
+        .update(payload)
+        .eq("id", current.id)
+        .eq("guide_id", guide.id);
+      if (error) throw new Error(error.message);
+    }
     tourId = current.id as string;
   } else {
     const base = `${guide.slug}-${slugify(eff.title)}`;
@@ -588,5 +594,5 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string) {
   const row: any = saved;
   const category_ids = ((row.tour_categories ?? []) as Array<{ category_id: string }>)
     .map((tc) => tc.category_id);
-  return { ...row, category_ids };
+  return { ...row, category_ids, revision: row.moderation_status === "approved" ? await loadRevision(tourId) : null };
 }

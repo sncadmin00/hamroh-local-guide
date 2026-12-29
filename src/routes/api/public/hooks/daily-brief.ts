@@ -1,3 +1,4 @@
+import { isCron } from '@/lib/cron-auth.server'
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { sendTelegramMessage } from "@/lib/telegram-notifications.server";
@@ -43,7 +44,8 @@ function escapeHtml(s: string) {
 export const Route = createFileRoute("/api/public/hooks/daily-brief")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
         const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL!;
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
         if (!url || !serviceKey) {
@@ -89,20 +91,22 @@ export const Route = createFileRoute("/api/public/hooks/daily-brief")({
           }
 
           // Today's events
-          const { data: events } = await admin
+          const { data: rows } = await admin
             .from("calendar_events")
-            .select("starts_at, title, type, location")
+            .select("starts_at, title, type, location, color")
             .eq("guide_id", guide.id)
             .gte("starts_at", startIso)
             .lt("starts_at", endIso)
             .order("starts_at", { ascending: true });
+          // Private notes from the new calendar are not events.
+          const events = (rows ?? []).filter((e) => !/^(note|bring|words)(:|$)/.test(e.color ?? ""));
 
           const lines: string[] = [];
           lines.push(`☀️ <b>Доброе утро, ${escapeHtml(guide.name)}!</b>`);
           lines.push(`<i>Твой день — ${date}</i>`);
           lines.push("");
 
-          if (!events || events.length === 0) {
+          if (events.length === 0) {
             lines.push("На сегодня в календаре пусто. Свободный день 🌿");
           } else {
             const bookings = events.filter((e) => e.type === "booking").length;

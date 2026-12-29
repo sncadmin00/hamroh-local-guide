@@ -1,0 +1,59 @@
+import { createContext, useContext, useEffect, type MouseEvent, type ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import type { User } from "@supabase/supabase-js";
+
+export type CabPage = "trip" | "fav" | "diary" | "wallet" | "bell" | "me" | "help" | "sup" | "book";
+/** One page of the cabinet: `b` is the booking opened in "My bookings" or what is open in the guidebook (`city.samarkand`), `w` a smaller window inside the page, `f` an open folder of favourites (`none`: cards without a folder). */
+export type Cab = { page: CabPage; b?: string; w?: "cancel" | "map" | "share" | "delete"; f?: string };
+
+const PATH: Record<CabPage, string> = { trip: "/my-bookings", fav: "/wishlist", diary: "/diary", wallet: "/wallet", bell: "/notifications", me: "/settings", help: "/help", sup: "/help", book: "/explore" };
+export const PAGES = Object.keys(PATH) as CabPage[];
+export const WINDOWS = ["cancel", "map", "share", "delete"] as const;
+/** Pages a guest can see without signing in. */
+export const OPEN_PAGES: CabPage[] = ["fav", "help", "book"];
+/** What can be opened inside the guidebook. */
+export const BOOK_KINDS = ["city", "story", "fact", "place"] as const;
+
+/** The page's own link, shown in the address bar and working when opened directly. */
+export const cabPath = (c: Cab) => {
+  const q = new URLSearchParams();
+  if (c.b && c.page === "book") { const i = c.b.indexOf("."); q.set(c.b.slice(0, i), c.b.slice(i + 1)); }
+  else if (c.b) q.set("b", c.b);
+  if (c.w) q.set("w", c.w);
+  if (c.f) q.set("f", c.f);
+  if (c.page === "sup") q.set("chat", "1");
+  const s = q.toString();
+  return PATH[c.page] + (s ? `?${s}` : "");
+};
+export type CabSearch = { b?: string; w?: Cab["w"]; f?: string; chat?: number };
+export const cabSearch = (s: Record<string, unknown>): CabSearch => ({ b: typeof s.b === "string" && s.b ? s.b.slice(0, 64) : undefined, w: WINDOWS.find((x) => x === s.w), f: typeof s.f === "string" && s.f ? s.f.slice(0, 64) : undefined, chat: s.chat ? 1 : undefined });
+/** Reads the same link back. */
+export const cabFrom = (page: CabPage, s: CabSearch): Cab => ({ page: page === "help" && s.chat ? "sup" : page, b: s.b, w: s.w, f: s.f });
+
+export type OpenCab = (c: Cab, replace?: boolean) => void;
+/** Set by the home page: there the cabinet opens over it. On other pages the link simply leads to the cabinet. */
+export const CabContext = createContext<{ user: User | null | undefined; open: OpenCab } | null>(null);
+
+export function CabLink({ to, className, children, onClick, label, current, replace }: { to: Cab; className?: string; children: ReactNode; onClick?: () => void; label?: string; current?: boolean; replace?: boolean }) {
+  const home = useContext(CabContext);
+  const guest = home?.user === null && !OPEN_PAGES.includes(to.page);
+  const go = (e: MouseEvent) => {
+    onClick?.();
+    if (!home || guest || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    home.open(to, replace);
+  };
+  // Without the home page around, the cabinet page itself asks a guest to sign in.
+  return <a className={className} href={guest ? loginFor(cabPath(to)) : cabPath(to)} aria-label={label} aria-current={current ? "page" : undefined} onClick={go}>{children}</a>;
+}
+export const loginFor = (path: string) => `/login?redirect=${encodeURIComponent(path)}`;
+
+/** A guest on a page of their own goes to sign in and comes back. The session may still be restoring, so not at once. */
+export function useSignIn(path: string | null, user: User | null | undefined) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!path || user !== null) return;
+    const t = setTimeout(() => void navigate({ to: "/login", search: { redirect: path } as never, replace: true }), 1500);
+    return () => clearTimeout(t);
+  }, [path, user, navigate]);
+}

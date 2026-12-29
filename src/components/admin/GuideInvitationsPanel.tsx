@@ -13,6 +13,11 @@ import {
 
 type InviteLocale = "ru" | "uz" | "en";
 
+const INVITE: Record<string, Record<Lang, string>> = {
+  sent: { ru: "отправлено", uz: "yuborilgan", en: "sent" }, opened: { ru: "открыто", uz: "oçilgan", en: "opened" }, registered: { ru: "зарегистрирован", uz: "röyxatdan ötgan", en: "registered" },
+  bounced: { ru: "не дошло", uz: "yetib bormadi", en: "bounced" }, pending: { ru: "ждёт", uz: "kutmoqda", en: "pending" },
+};
+
 type Invitation = {
   id: string;
   email: string;
@@ -50,6 +55,7 @@ const makeEmptyDraft = (locale: InviteLocale): Draft => ({
 
 export function GuideInvitationsPanel() {
   const { lang } = useI18n();
+  const x = (ru: string, uz: string, en: string) => ({ ru, uz, en })[lang];
   const defaultLocale = toInviteLocale(lang);
   const search = useServerFn(searchExistingGuides);
   const create = useServerFn(createGuideInvitations);
@@ -74,7 +80,7 @@ export function GuideInvitationsPanel() {
       const res = await list();
       setInvitations(res.invitations as Invitation[]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to load");
+      toast.error(e instanceof Error ? e.message : x("Не удалось загрузить", "Yuklab bo'lmadi", "Could not load"));
     } finally {
       setLoading(false);
     }
@@ -89,9 +95,9 @@ export function GuideInvitationsPanel() {
     try {
       const res = await search({ data: { query: query.trim() } });
       setResults(res.results);
-      if (res.results.length === 0) toast.info("Ничего не найдено");
+      if (res.results.length === 0) toast.info(x("Ничего не найдено", "Hech narsa topilmadi", "Nothing found"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Поиск не удался");
+      toast.error(e instanceof Error ? e.message : x("Поиск не удался", "Qidirib bo'lmadi", "Search failed"));
     } finally {
       setSearching(false);
     }
@@ -102,7 +108,7 @@ export function GuideInvitationsPanel() {
       ...d.filter((x) => x.email.trim()),
       { email, name: title.slice(0, 100), city: "", source: "web", source_url: url, locale: defaultLocale },
     ]);
-    toast.success(`Добавлено: ${email}`);
+    toast.success(`${x("Добавлено", "Qo'shildi", "Added")}: ${email}`);
   };
 
   const updateDraft = (i: number, patch: Partial<Draft>) => {
@@ -114,18 +120,18 @@ export function GuideInvitationsPanel() {
   const sendAll = async () => {
     const items = drafts.filter((d) => d.email.trim() && /.+@.+\..+/.test(d.email));
     if (items.length === 0) {
-      toast.error("Добавьте хотя бы один email");
+      toast.error(x("Добавьте хотя бы один email", "Kamida bitta email kiriting", "Add at least one email"));
       return;
     }
     setSending(true);
     try {
       const res = await create({ data: { items } });
-      toast.success(`Отправлено: ${res.sent}, пропущено (уже приглашены): ${res.skipped}`);
+      toast.success(`${x("Отправлено", "Yuborildi", "Sent")}: ${res.sent}, ${x("уже приглашены", "allaqachon taklif qilingan", "already invited")}: ${res.skipped}`);
       if (res.errors.length) console.warn("Invite errors:", res.errors);
       setDrafts([makeEmptyDraft(defaultLocale)]);
       await reload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Не удалось отправить");
+      toast.error(e instanceof Error ? e.message : x("Не удалось отправить", "Yuborib bo'lmadi", "Could not send"));
     } finally {
       setSending(false);
     }
@@ -134,11 +140,11 @@ export function GuideInvitationsPanel() {
   const doResend = async (id: string, locale: InviteLocale = defaultLocale) => {
     try {
       const res = await resend({ data: { id, locale } });
-      if (res.ok) toast.success("Письмо отправлено повторно");
-      else toast.error("Не удалось отправить (возможно, email в списке отписавшихся)");
+      if (res.ok) toast.success(x("Письмо отправлено повторно", "Xat qayta yuborildi", "Email sent again"));
+      else toast.error(x("Не удалось отправить (возможно, email в списке отписавшихся)", "Yuborib bo'lmadi, ehtimol obunadan chiqqan", "Could not send, the address may have unsubscribed"));
       await reload();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Ошибка");
+      toast.error(e instanceof Error ? e.message : x("Ошибка", "Xatolik", "Error"));
     }
   };
 
@@ -155,18 +161,18 @@ export function GuideInvitationsPanel() {
       {/* Tavily search */}
       <section className="rounded-2xl bg-card p-5 ring-1 ring-border/60">
         <h2 className="font-medium mb-3 flex items-center gap-2">
-          <Search className="h-4 w-4" /> Поиск гидов в интернете
+          <Search className="h-4 w-4" /> {x("Поиск гидов в интернете", "Internetdan hamroh qidirish", "Find guides online")}
         </h2>
         <div className="flex gap-2">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") runSearch(); }}
-            placeholder="например: tour guides Samarkand"
+            placeholder={x("например: tour guides Samarkand", "masalan: tour guides Samarkand", "for example: tour guides Samarkand")}
             className="flex-1 h-10 rounded-md border border-border px-3 text-sm"
           />
           <Button onClick={runSearch} disabled={searching} className="rounded-md">
-            {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Искать"}
+            {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : x("Искать", "Qidirish", "Search")}
           </Button>
         </div>
         {results.length > 0 && (
@@ -190,7 +196,7 @@ export function GuideInvitationsPanel() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-muted-foreground mt-2 italic">email не найден на странице</p>
+                  <p className="text-xs text-muted-foreground mt-2 italic">{x("email не найден на странице", "sahifada email topilmadi", "no email on the page")}</p>
                 )}
               </div>
             ))}
@@ -201,7 +207,7 @@ export function GuideInvitationsPanel() {
       {/* Drafts to send */}
       <section className="rounded-2xl bg-card p-5 ring-1 ring-border/60">
         <h2 className="font-medium mb-3 flex items-center gap-2">
-          <Mail className="h-4 w-4" /> Кому отправить приглашение
+          <Mail className="h-4 w-4" /> {x("Кому отправить приглашение", "Kimga taklif yuborish", "Who to invite")}
         </h2>
         <div className="space-y-2">
           {drafts.map((d, i) => (
@@ -214,13 +220,13 @@ export function GuideInvitationsPanel() {
                 className="h-9 rounded-md border border-border px-2 text-sm"
               />
               <input
-                placeholder="Имя (необязательно)"
+                placeholder={x("Имя (необязательно)", "Ism (ixtiyoriy)", "Name (optional)")}
                 value={d.name}
                 onChange={(e) => updateDraft(i, { name: e.target.value })}
                 className="h-9 rounded-md border border-border px-2 text-sm"
               />
               <input
-                placeholder="Город (необязательно)"
+                placeholder={x("Город (необязательно)", "Shahar (ixtiyoriy)", "City (optional)")}
                 value={d.city}
                 onChange={(e) => updateDraft(i, { city: e.target.value })}
                 className="h-9 rounded-md border border-border px-2 text-sm"
@@ -229,7 +235,7 @@ export function GuideInvitationsPanel() {
                 value={d.locale}
                 onChange={(e) => updateDraft(i, { locale: e.target.value as InviteLocale })}
                 className="h-9 rounded-md border border-border px-2 text-sm bg-background"
-                title="Язык письма"
+                title={x("Язык письма", "Xat tili", "Email language")}
               >
                 <option value="ru">RU</option>
                 <option value="uz">UZ</option>
@@ -238,20 +244,20 @@ export function GuideInvitationsPanel() {
               <button
                 onClick={() => removeDraft(i)}
                 className="h-9 w-9 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive"
-                title="Удалить"
+                title={x("Удалить", "O'chirish", "Remove")}
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
           ))}
         </div>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={addDraft} className="rounded-md">
-            <Plus className="h-4 w-4 mr-1" /> Ещё одного
+            <Plus className="h-4 w-4 mr-1" /> {x("Ещё одного", "Yana bitta", "Add another")}
           </Button>
           <Button onClick={sendAll} disabled={sending} className="rounded-md">
             {sending ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Send className="h-4 w-4 mr-1" />}
-            Отправить приглашения
+            {x("Отправить приглашения", "Taklif yuborish", "Send invitations")}
           </Button>
         </div>
       </section>
@@ -259,24 +265,24 @@ export function GuideInvitationsPanel() {
       {/* Sent invitations */}
       <section className="rounded-2xl bg-card p-5 ring-1 ring-border/60">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-medium">Отправленные приглашения ({invitations.length})</h2>
+          <h2 className="font-medium">{x("Отправленные приглашения", "Yuborilgan takliflar", "Sent invitations")} ({invitations.length})</h2>
           <Button variant="ghost" size="sm" onClick={reload} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
         </div>
         {invitations.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Пока никого не приглашали.</p>
+          <p className="text-sm text-muted-foreground">{x("Пока никого не приглашали.", "Hali hech kim taklif qilinmagan.", "No invitations yet.")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-muted-foreground border-b border-border">
                   <th className="py-2 pr-2">Email</th>
-                  <th className="py-2 pr-2">Имя</th>
-                  <th className="py-2 pr-2">Город</th>
-                  <th className="py-2 pr-2">Источник</th>
-                  <th className="py-2 pr-2">Статус</th>
-                  <th className="py-2 pr-2">Отправлено</th>
+                  <th className="py-2 pr-2">{x("Имя", "Ism", "Name")}</th>
+                  <th className="py-2 pr-2">{x("Город", "Shahar", "City")}</th>
+                  <th className="py-2 pr-2">{x("Источник", "Manba", "Source")}</th>
+                  <th className="py-2 pr-2">{x("Статус", "Holat", "Status")}</th>
+                  <th className="py-2 pr-2">{x("Отправлено", "Yuborilgan", "Sent")}</th>
                   <th className="py-2 pr-2"></th>
                 </tr>
               </thead>
@@ -284,19 +290,19 @@ export function GuideInvitationsPanel() {
                 {invitations.map((inv) => (
                   <tr key={inv.id} className="border-b border-border/60">
                     <td className="py-2 pr-2 font-medium">{inv.email}</td>
-                    <td className="py-2 pr-2">{inv.name ?? "—"}</td>
-                    <td className="py-2 pr-2">{inv.city ?? "—"}</td>
+                    <td className="py-2 pr-2">{inv.name ?? ""}</td>
+                    <td className="py-2 pr-2">{inv.city ?? ""}</td>
                     <td className="py-2 pr-2 text-xs text-muted-foreground">{inv.source}</td>
-                    <td className="py-2 pr-2"><span className={statusBadge(inv.status)}>{inv.status}</span></td>
+                    <td className="py-2 pr-2"><span className={statusBadge(inv.status)}>{INVITE[inv.status]?.[lang] ?? inv.status}</span></td>
                     <td className="py-2 pr-2 text-xs text-muted-foreground">
-                      {inv.sent_at ? new Date(inv.sent_at).toLocaleDateString() : "—"}
+                      {inv.sent_at ? new Date(inv.sent_at).toLocaleDateString("ru-RU") : ""}
                     </td>
                     <td className="py-2 pr-2">
                       <button
                         onClick={() => doResend(inv.id)}
                         className="text-xs text-primary hover:underline"
                       >
-                        Повторно
+                        {x("Повторно", "Qayta", "Resend")}
                       </button>
                     </td>
                   </tr>

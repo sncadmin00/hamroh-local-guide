@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/public/hooks/my-statements")({
         const { data, error } = await sb
           .from("monthly_statements")
           .select(
-            "id, statement_number, period_year, period_month, online_revenue, online_payout_to_guide, online_bookings_count, cash_revenue, cash_commission_to_us, cash_bookings_count, net_amount, direction, status, due_date, settled_at, payment_method, payment_reference, pdf_url, notes, created_at",
+            "id, statement_number, period_year, period_month, online_revenue, online_payout_to_guide, online_bookings_count, cash_revenue, cash_commission_to_us, cash_service_fee, cash_bookings_count, net_amount, direction, status, due_date, settled_at, payment_method, payment_reference, pdf_url, notes, created_at",
           )
           .eq("guide_id", guideId)
           .order("period_year", { ascending: false })

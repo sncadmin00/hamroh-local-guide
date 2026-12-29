@@ -108,6 +108,7 @@ async function fetchGuides(): Promise<Guide[]> {
     .from("guides")
     .select(GUIDE_SELECT)
     .eq("published", true)
+    .eq("verified", true)
     .order("sort_order", { ascending: true });
   if (error) throw error;
   return ((data ?? []) as unknown as GuideRow[]).map(mapGuide);
@@ -419,6 +420,9 @@ export const GROUP_CATEGORY_LABEL: Record<GroupCategory, string> = {
 };
 
 export type TourRow = {
+  meeting_point: string | null;
+  meeting_lat: number | null;
+  meeting_lng: number | null;
   id: string;
   slug: string;
   title: string;
@@ -475,7 +479,7 @@ export type TourRow = {
 };
 
 const TOUR_SELECT =
-  "id, slug, title, short_description, description_md, title_ru, title_uz, title_en, short_description_ru, short_description_uz, short_description_en, description_md_ru, description_md_uz, description_md_en, cover_url, city_id, duration_hours, price_from, highlights, highlights_ru, highlights_uz, highlights_en, included, included_ru, included_uz, included_en, not_included, not_included_ru, not_included_uz, not_included_en, published, sort_order, guide_id, price_by_language, pricing_mode, base_language, language_multipliers, group_prices, pricing_modes, fixed_price, fixed_max_guests, per_person_price, group_tiers, max_guests, children_free_under, transport_included, languages, rating, reviews_count, cities(name, slug), guides(id, slug, name, photo_url, rating, reviews, languages, user_id), tour_categories(category_id, categories(slug, name, icon))";
+  "id, slug, title, short_description, description_md, title_ru, title_uz, title_en, short_description_ru, short_description_uz, short_description_en, description_md_ru, description_md_uz, description_md_en, cover_url, meeting_point, meeting_lat, meeting_lng, city_id, duration_hours, price_from, highlights, highlights_ru, highlights_uz, highlights_en, included, included_ru, included_uz, included_en, not_included, not_included_ru, not_included_uz, not_included_en, published, sort_order, guide_id, price_by_language, pricing_mode, base_language, language_multipliers, group_prices, pricing_modes, fixed_price, fixed_max_guests, per_person_price, group_tiers, max_guests, children_free_under, transport_included, languages, rating, reviews_count, cities(name, slug), guides(id, slug, name, photo_url, rating, reviews, languages, user_id, verified, published), tour_categories(category_id, categories(slug, name, icon))";
 
 
 
@@ -682,7 +686,7 @@ export function useTours(opts?: { citySlug?: string; categorySlug?: string }) {
         .eq("published", true)
         .order("sort_order", { ascending: true });
       if (error) throw error;
-      let rows = ((data ?? []) as any[]).map(normalizeTour);
+      let rows = ((data ?? []) as any[]).filter((r) => r.guides?.verified && r.guides?.published).map(normalizeTour);
       if (opts?.citySlug) rows = rows.filter((r) => r.cities?.slug === opts.citySlug);
       if (opts?.categorySlug) rows = rows.filter((r) => r.tour_categories?.some((tc) => tc.categories?.slug === opts.categorySlug));
       return rows;

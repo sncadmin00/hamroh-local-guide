@@ -2,25 +2,81 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
-import { normalizeLocale } from "@/lib/email-templates/_i18n";
-import { bookingDetailsText, sendTelegramMessage } from "@/lib/telegram-notifications.server";
-import { createNotification } from "@/lib/notifications.server";
+import { cancelAsClient } from "@/lib/cancel-booking.server";
+import { answerProposal } from "@/lib/proposal.server";
+import { TRIP_BUCKET, tashkent, tripCode, tripPhotoPath } from "@/lib/guide-trip.server";
 
-const APP_BASE_URL = "https://hamrohim.com";
+const TOUR = "slug, title, title_ru, title_uz, title_en, cover_url, meeting_point, meeting_lat, meeting_lng, cities(slug)";
 
+// Loaded with the admin client and filtered by the signed-in user, so a trip keeps its tour and guide even if they are hidden later.
 export const listMyBookings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase, userId } = context;
-    const { data, error } = await supabase
+    const { userId } = context;
+    const { data, error } = await supabaseAdmin
       .from("bookings")
-      .select("id, experience, date, start_time, duration_minutes, guests, status, total, created_at, cancellation_reason, proposed_date, proposed_time, proposed_note, proposed_at, slot_id, expires_at, guides(name, slug, photo_url)")
+      .select(`id, experience, language, date, start_time, duration_minutes, status, proposed_date, proposed_time, proposed_note, expires_at, guests, total, cancellation_reason, cancelled_by, cancelled_free, tour_id, guides(name, slug, photo_url, cities(slug)), tours(${TOUR})`)
       .eq("user_id", userId)
-      .order("date", { ascending: false });
+      .in("status", ["pending", "confirmed", "completed", "declined", "cancelled", "expired"])
+      .order("date", { ascending: false })
+      .limit(200);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    const rows = (data ?? []) as any[];
+    const over = (r: any) => r.status === "completed"
+      || (r.status === "confirmed" && (r.start_time ? tashkent(r.date, r.start_time) + (r.duration_minutes ?? 120) * 60000 : tashkent(r.date) + 86400000) < Date.now());
+    const past = rows.filter(over).map((r) => r.id as string);
+
+    const photos = new Map<string, string>();
+    const reviewed = new Set<string>();
+    if (past.length) {
+      const [signed, reviews] = await Promise.all([
+        supabaseAdmin.storage.from(TRIP_BUCKET).createSignedUrls(past.map(tripPhotoPath), 60 * 60 * 24),
+        supabaseAdmin.from("reviews").select("booking_id").eq("user_id", userId).in("booking_id", past),
+      ]);
+      past.forEach((id) => {
+        const hit = signed.data?.find((s) => s.path === tripPhotoPath(id) && !s.error);
+        if (hit?.signedUrl) photos.set(id, hit.signedUrl);
+      });
+      reviews.data?.forEach((r) => reviewed.add(r.booking_id as string));
+    }
+
+    return rows.map((r) => {
+      const { cities: tourCity, ...tour } = r.tours ?? {};
+      return {
+        id: r.id as string,
+        experience: r.experience as string,
+        date: r.date as string,
+        start_time: r.start_time as string | null,
+        minutes: r.duration_minutes as number | null,
+        guests: r.guests as number,
+        total: r.total as number | null,
+        language: r.language as string | null,
+        status: r.status as "pending" | "confirmed" | "completed" | "declined" | "cancelled" | "expired",
+        // The expiry job writes a technical note here, so only words from a person are passed on.
+        reason: (["declined", "cancelled"].includes(r.status) ? r.cancellation_reason : null) as string | null,
+        cancelled_free: (r.status === "cancelled" && r.cancelled_by === "client" ? r.cancelled_free : null) as boolean | null,
+        cancelled_by: (r.status === "cancelled" ? r.cancelled_by : null) as string | null,
+        over: over(r) as boolean,
+        proposed_date: r.proposed_date as string | null,
+        proposed_time: r.proposed_time as string | null,
+        proposed_note: r.proposed_note as string | null,
+        expires_at: r.expires_at as string | null,
+        canReview: !!r.tour_id,
+        reviewed: reviewed.has(r.id),
+        photo: photos.get(r.id) ?? null,
+        code: ["confirmed", "completed"].includes(r.status) ? tripCode(r.id) : null,
+        city: (tourCity?.slug ?? r.guides?.cities?.slug ?? null) as string | null,
+        guide: { slug: (r.guides?.slug ?? null) as string | null, name: (r.guides?.name ?? "") as string, photo_url: (r.guides?.photo_url ?? null) as string | null },
+        tour: (r.tours ? tour : null) as MyTripTour | null,
+      };
+    });
   });
+
+type MyTripTour = {
+  slug: string; title: string; title_ru: string | null; title_uz: string | null; title_en: string | null;
+  cover_url: string | null; meeting_point: string | null; meeting_lat: number | null; meeting_lng: number | null;
+};
+export type MyTrip = Awaited<ReturnType<typeof listMyBookings>>[number];
 
 // Client cancels their own booking
 export const cancelBookingAsClient = createServerFn({ method: "POST" })
@@ -31,213 +87,10 @@ export const cancelBookingAsClient = createServerFn({ method: "POST" })
       reason: z.string().trim().max(500).optional(),
     }).parse(input),
   )
-  .handler(async ({ context, data }) => {
-    const { supabase, userId } = context;
-
-    // Load + verify ownership (RLS also guards, this is extra safety)
-    const { data: booking, error: loadErr } = await supabase
-      .from("bookings")
-      .select("id, user_id, guide_id, status, experience, date, start_time, customer_name, customer_email, locale")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (loadErr) throw new Error(loadErr.message);
-    if (!booking) throw new Error("Booking not found");
-    if (booking.user_id !== userId) throw new Error("Forbidden");
-    if (["cancelled", "declined"].includes(booking.status as string)) {
-      return { ok: true, already: true };
-    }
-
-    const { error: updErr } = await supabase
-      .from("bookings")
-      .update({ status: "cancelled", cancellation_reason: data.reason ?? null })
-      .eq("id", data.id);
-    if (updErr) throw new Error(updErr.message);
-
-    // Notify guide
-    try {
-      const { data: guide } = await supabaseAdmin
-        .from("guides")
-        .select("name, user_id, locale, notification_email")
-        .eq("id", booking.guide_id)
-        .maybeSingle();
-      if (guide?.user_id) {
-        let guideEmail: string | null | undefined = (guide as any).notification_email;
-        if (!guideEmail) {
-          const { data: guideUser } = await supabaseAdmin.auth.admin.getUserById(guide.user_id);
-          guideEmail = guideUser?.user?.email ?? null;
-        }
-          if (guideEmail) {
-          await enqueueTransactionalEmail({
-            supabase: supabaseAdmin,
-            templateName: "booking-cancelled-by-client",
-            recipientEmail: guideEmail,
-            templateData: {
-              guideName: guide.name ?? undefined,
-              customerName: booking.customer_name,
-              experience: booking.experience,
-              date: booking.date,
-              startTime: booking.start_time,
-              reason: data.reason,
-              bookingUrl: `${APP_BASE_URL}/guide`,
-              locale: normalizeLocale(guide.locale),
-            },
-            idempotencyKey: `booking-cancel-by-client-${booking.id}`,
-          });
-        }
-        const { data: guideTelegram } = await supabaseAdmin
-          .from("telegram_accounts")
-          .select("telegram_chat_id")
-          .eq("user_id", guide.user_id)
-          .maybeSingle();
-        await sendTelegramMessage(guideTelegram?.telegram_chat_id, bookingDetailsText({
-          title: "Booking cancelled by client",
-          customerName: booking.customer_name,
-          guideName: guide.name ?? undefined,
-          experience: booking.experience,
-          date: booking.date,
-          startTime: booking.start_time,
-          reason: data.reason,
-          url: `${APP_BASE_URL}/guide`,
-        }));
-
-        await createNotification(supabaseAdmin, {
-          userId: guide.user_id,
-          type: "booking_cancelled_by_client",
-          entityId: booking.id,
-          entityType: "booking",
-          title: "Booking cancelled by client",
-          body: `${booking.customer_name} — ${booking.experience}`,
-          icon: "⚠️",
-          link: `/guide`,
-        });
-      }
-
-    } catch (e) {
-      console.error("Failed to notify guide of client cancellation", e);
-    }
-
-    return { ok: true };
-  });
+  .handler(({ context, data }) => cancelAsClient(data.id, context.userId, data.reason));
 
 // Client accepts or declines a guide's proposed alternative time
 export const respondToProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
-    z.object({
-      id: z.string().uuid(),
-      accept: z.boolean(),
-    }).parse(input),
-  )
-  .handler(async ({ context, data }) => {
-    const { supabase, userId } = context;
-
-    const { data: booking, error: loadErr } = await supabase
-      .from("bookings")
-      .select("id, user_id, guide_id, status, slot_id, proposed_date, proposed_time, experience, date, start_time, customer_name, locale")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (loadErr) throw new Error(loadErr.message);
-    if (!booking) throw new Error("Booking not found");
-    if (booking.user_id !== userId) throw new Error("Forbidden");
-    if (!booking.proposed_date || !booking.proposed_time) {
-      throw new Error("No proposal to respond to");
-    }
-
-    if (data.accept) {
-      // Free the old slot if any (proposed time is custom; no auto-slot binding)
-      if (booking.slot_id) {
-        await supabaseAdmin
-          .from("guide_availability_slots")
-          .update({ is_booked: false, booking_id: null })
-          .eq("id", booking.slot_id);
-      }
-      const { error: updErr } = await supabase
-        .from("bookings")
-        .update({
-          date: booking.proposed_date,
-          start_time: booking.proposed_time,
-          slot_id: null,
-          status: "confirmed",
-          proposed_date: null,
-          proposed_time: null,
-          proposed_note: null,
-          proposed_at: null,
-        })
-        .eq("id", data.id);
-      if (updErr) throw new Error(updErr.message);
-    } else {
-      const { error: updErr } = await supabase
-        .from("bookings")
-        .update({
-          proposed_date: null,
-          proposed_time: null,
-          proposed_note: null,
-          proposed_at: null,
-        })
-        .eq("id", data.id);
-      if (updErr) throw new Error(updErr.message);
-    }
-
-    // Notify guide
-    try {
-      const { data: guide } = await supabaseAdmin
-        .from("guides").select("name, user_id, locale, notification_email").eq("id", booking.guide_id).maybeSingle();
-      if (guide?.user_id) {
-        let guideEmail: string | null | undefined = (guide as any).notification_email;
-        if (!guideEmail) {
-          const { data: guideUser } = await supabaseAdmin.auth.admin.getUserById(guide.user_id);
-          guideEmail = guideUser?.user?.email ?? null;
-        }
-        if (guideEmail) {
-          await enqueueTransactionalEmail({
-            supabase: supabaseAdmin,
-            templateName: "booking-status-update-client",
-            recipientEmail: guideEmail,
-            templateData: {
-              customerName: booking.customer_name,
-              guideName: guide.name ?? undefined,
-              experience: booking.experience,
-              date: data.accept ? booking.proposed_date! : booking.date,
-              startTime: data.accept ? booking.proposed_time! : booking.start_time,
-              reason: data.accept ? "Client accepted the proposed time" : "Client declined the proposed time",
-              bookingUrl: `${APP_BASE_URL}/guide`,
-              status: data.accept ? "confirmed" : "pending",
-              locale: normalizeLocale(guide.locale),
-            },
-            idempotencyKey: `proposal-${data.id}-${data.accept ? "accept" : "decline"}`,
-          });
-        }
-        const { data: guideTelegram } = await supabaseAdmin
-          .from("telegram_accounts")
-          .select("telegram_chat_id")
-          .eq("user_id", guide.user_id)
-          .maybeSingle();
-        await sendTelegramMessage(guideTelegram?.telegram_chat_id, bookingDetailsText({
-          title: data.accept ? "Client accepted proposed time" : "Client declined proposed time",
-          customerName: booking.customer_name,
-          guideName: guide.name ?? undefined,
-          experience: booking.experience,
-          date: data.accept ? booking.proposed_date! : booking.date,
-          startTime: data.accept ? booking.proposed_time! : booking.start_time,
-          status: data.accept ? "confirmed" : "pending",
-          url: `${APP_BASE_URL}/guide`,
-        }));
-
-        await createNotification(supabaseAdmin, {
-          userId: guide.user_id,
-          type: "booking_proposal_response",
-          entityId: booking.id,
-          entityType: "booking",
-          title: data.accept ? "Client accepted proposed time" : "Client declined proposed time",
-          body: `${booking.customer_name} — ${booking.experience}`,
-          icon: data.accept ? "✅" : "❌",
-          link: `/guide`,
-        });
-      }
-
-    } catch (e) {
-      console.error("Failed to notify guide of proposal response", e);
-    }
-
-    return { ok: true, accepted: data.accept };
-  });
+  .inputValidator((input) => z.object({ id: z.string().uuid(), accept: z.boolean() }).parse(input))
+  .handler(({ context, data }) => answerProposal(data.id, context.userId, data.accept));

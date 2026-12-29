@@ -1,3 +1,4 @@
+import { isCron } from '@/lib/cron-auth.server'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { enqueueTransactionalEmail } from '@/lib/email/enqueue.server'
@@ -8,11 +9,7 @@ export const Route = createFileRoute('/api/public/hooks/booking-reviews')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const auth = request.headers.get('authorization') ?? request.headers.get('apikey') ?? ''
-        const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : auth.trim()
-        if (!token || token !== process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          return Response.json({ error: 'Forbidden' }, { status: 403 })
-        }
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -32,7 +29,7 @@ export const Route = createFileRoute('/api/public/hooks/booking-reviews')({
           .from('bookings')
           .select('id, guide_id, customer_name, customer_email, experience, date, status, locale')
           .eq('date', yesterday)
-          .eq('status', 'confirmed')
+          .in('status', ['confirmed', 'completed'])
           .limit(200)
 
         if (error) {
@@ -45,11 +42,11 @@ export const Route = createFileRoute('/api/public/hooks/booking-reviews')({
         for (const b of bookings) {
           try {
             if (!b.customer_email) continue
+            // Asked once per tour (idempotency key below), and not when a review is already there.
             const { data: already } = await supabase
-              .from('email_send_log')
+              .from('reviews')
               .select('id')
-              .eq('template_name', 'booking-review-request')
-              .eq('recipient_email', b.customer_email)
+              .eq('booking_id', b.id)
               .limit(1)
               .maybeSingle()
             if (already) continue

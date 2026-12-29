@@ -27,11 +27,11 @@ const faqData: Record<string, { question: { en: string; uz: string; ru: string }
     },
     {
       question: { en: "How do I book a guide?", uz: "Hamrohni qanday bron qilaman?", ru: "Как забронировать гида?" },
-      answer: { en: "Find a guide you like, open their profile, pick your dates, and send a booking request. The guide will confirm or suggest alternatives within a short time.", uz: "Sizga yoqqan hamrohni toping, uning profilini oching, sanalarni tanlang va bron so'rovini yuboring. Hamroh qisqa vaqt ichida tasdiqlaydi yoki alternativani taklif qiladi.", ru: "Найдите понравившегося гида, откройте его профиль, выберите даты и отправьте запрос на бронирование. Гид подтвердит или предложит альтернативу в короткие сроки." },
+      answer: { en: "Find a guide you like, open their profile, pick your dates, and send a booking request. The guide will confirm or suggest alternatives.", uz: "Sizga yoqqan hamrohni toping, uning profilini oching, sanalarni tanlang va bron so'rovini yuboring. Hamroh tasdiqlaydi yoki alternativani taklif qiladi.", ru: "Найдите понравившегося гида, откройте его профиль, выберите даты и отправьте запрос на бронирование. Гид подтвердит или предложит альтернативу." },
     },
     {
       question: { en: "Are the guides verified?", uz: "Hamrohlar tasdiqlanganmi?", ru: "Гиды проверены?" },
-      answer: { en: "Yes. Every guide on Hamroh goes through a verification process including license checks, interviews, and traveler reviews.", uz: "Ha. Hamrohdagi har bir hamroh litsenziya tekshiruvi, suhbat va sayyohlarning sharhlarini o'z ichiga olgan tasdiqlash jarayonidan o'tadi.", ru: "Да. Каждый гид на Hamroh проходит процесс проверки, включающий проверку лицензии, собеседование и отзывы путешественников." },
+      answer: { en: "Yes. Every guide on Hamroh goes through a verification process including license checks and traveler reviews.", uz: "Ha. Hamrohdagi har bir hamroh litsenziya tekshiruvi va sayyohlarning sharhlarini o'z ichiga olgan tasdiqlash jarayonidan o'tadi.", ru: "Да. Каждый гид на Hamroh проходит процесс проверки, включающий проверку лицензии и отзывы путешественников." },
     },
     {
       question: { en: "How much does it cost?", uz: "Narxi qancha?", ru: "Сколько это стоит?" },
@@ -43,7 +43,7 @@ const faqData: Record<string, { question: { en: string; uz: string; ru: string }
     },
     {
       question: { en: "What languages do guides speak?", uz: "Hamrohlar qaysi tillarni biladi?", ru: "На каких языках говорят гиды?" },
-      answer: { en: "Our guides speak multiple languages including English, Russian, Uzbek, French, German, Korean, and more. Language skills are listed on each profile.", uz: "Bizning hamrohlarimiz ingliz, rus, o'zbek, fransuz, nemis, koreys va boshqa tillarni biladi. Til bilish darajasi har bir profilda ko'rsatilgan.", ru: "Наши гиды говорят на многих языках, включая английский, русский, узбекский, французский, немецкий, корейский и другие. Языковые навыки указаны в каждом профиле." },
+      answer: { en: "Language skills are listed on each profile.", uz: "Til bilish darajasi har bir profilda ko'rsatilgan.", ru: "Языковые навыки указаны в каждом профиле." },
     },
     {
       question: { en: "How do I become a guide?", uz: "Hamroh qanday bo'lish mumkin?", ru: "Как стать гидом?" },
@@ -58,8 +58,8 @@ const faqData: Record<string, { question: { en: string; uz: string; ru: string }
       answer: { en: "You can message our support team through the app or contact us via email. We are available to help resolve any issues quickly.", uz: "Siz ilova orqali qo'llab-quvvatlash jamoamizga xabar yuborishingiz yoki elektron pochta orqali bog'lanishingiz mumkin. Biz har qanday muammolarni tez hal qilish uchun siz bilan birgamiz.", ru: "Вы можете написать в нашу службу поддержки через приложение или связаться с нами по электронной почте. Мы готовы быстро помочь решить любые проблемы." },
     },
     {
-      question: { en: "Is payment secure?", uz: "To'lov xavfsizmi?", ru: "Оплата безопасна?" },
-      answer: { en: "Yes. All payments are processed securely. Your financial information is encrypted and never shared with guides directly.", uz: "Ha. Barcha to'lovlar xavfsiz tarzda amalga oshiriladi. Sizning moliyaviy ma'lumotlaringiz shifrlanadi va to'g'ridan-to'g'ri hamrohlarga uzatilmaydi.", ru: "Да. Все платежи обрабатываются безопасно. Ваша финансовая информация шифруется и никогда не передаётся гидам напрямую." },
+      question: { en: "How do I pay?", uz: "Qanday to'lashim mumkin?", ru: "Как оплатить?" },
+      answer: { en: "In cash to the guide on the day of the tour.", uz: "Tur kuni hamrohga naqd to'laysiz.", ru: "Наличными гиду в день тура." },
     },
   ],
 };
@@ -89,7 +89,7 @@ function FaqPage() {
             <Accordion type="single" collapsible className="w-full">
               {items.map((item, i) => (
                 <AccordionItem key={i} value={`item-${i}`} className="border-b border-border/60">
-                  <AccordionTrigger className="text-left text-base font-semibold py-5 hover:no-underline">
+                  <AccordionTrigger className="text-left font-sans text-base font-semibold py-5 hover:no-underline">
                     {item.question[lang]}
                   </AccordionTrigger>
                   <AccordionContent className="text-muted-foreground leading-relaxed pb-5">
@@ -102,16 +102,16 @@ function FaqPage() {
         </section>
 
         <section className="container mx-auto px-4 pb-24">
-          <div className="mx-auto max-w-3xl rounded-3xl p-10 md:p-14 text-center" style={{ background: "var(--gradient-hero)" }}>
-            <h2 className="font-display text-3xl font-semibold text-primary-foreground md:text-4xl">
+          <div className="mx-auto max-w-3xl rounded-3xl bg-accent p-10 md:p-14 text-center">
+            <h2 className="font-display text-3xl font-semibold md:text-4xl">
               {lang === "ru" ? "Не нашли ответ?" : lang === "uz" ? "Javob topa olmadingizmi?" : "Still have questions?"}
             </h2>
-            <p className="mt-3 text-lg text-primary-foreground/80">
+            <p className="mt-3 text-lg text-muted-foreground">
               {lang === "ru" ? "Напишите нам, и мы с радостью поможем." : lang === "uz" ? "Bizga yozing, biz sizga yordam berishdan xursand bo'lamiz." : "Reach out and we will be happy to help."}
             </p>
             <Link
               to="/"
-              className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-background px-7 text-sm font-semibold text-foreground transition-transform hover:scale-[1.02]"
+              className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02]"
             >
               {lang === "ru" ? "На главную" : lang === "uz" ? "Bosh sahifaga" : "Back to home"} <ArrowRight className="h-4 w-4" />
             </Link>

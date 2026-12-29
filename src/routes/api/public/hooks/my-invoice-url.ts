@@ -15,8 +15,8 @@
  * The returned URL points at the existing public streaming endpoint
  *   GET /api/public/bookings/:id/pdf?token=<HMAC>
  * which renders the invoice on demand (amount, commission, date, tourist, tour).
- * Nothing is stored — treat `expires_in` (~1 hour) as a UX hint and re-request
- * if the user opens the link later.
+ * Nothing is stored. The link stops working after `expires_in` seconds (1 hour):
+ * ask for a new one each time.
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";

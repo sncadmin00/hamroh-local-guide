@@ -1,6 +1,6 @@
 /**
  * Server functions for managing a tour's recurring availability schedule
- * (public.tour_schedules) and the owning guide's buffer setting.
+ * (public.tour_schedules).
  *
  * All writes are scoped by RLS to the guide who owns the tour + admins.
  * These functions mirror that: they only pass the user's bearer through,
@@ -79,34 +79,4 @@ export const upsertTourSchedule = createServerFn({ method: 'POST' })
     if (insErr) throw new Error(insErr.message)
 
     return { inserted: rows.length }
-  })
-
-/** Guide's buffer between tours in minutes (30 / 60 / 90). */
-export const setGuideBuffer = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { minutes: 30 | 60 | 90 }) =>
-    z.object({ minutes: z.union([z.literal(30), z.literal(60), z.literal(90)]) }).parse(input),
-  )
-  .handler(async ({ data, context }): Promise<{ ok: true }> => {
-    const { supabase, userId } = context
-    const { error } = await supabase
-      .from('guides')
-      .update({ buffer_minutes: data.minutes })
-      .eq('user_id', userId)
-    if (error) throw new Error(error.message)
-    return { ok: true }
-  })
-
-/** Read own buffer_minutes (nullable if user is not a guide). */
-export const getGuideBuffer = createServerFn({ method: 'GET' })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<{ minutes: number | null }> => {
-    const { supabase, userId } = context
-    const { data, error } = await supabase
-      .from('guides')
-      .select('buffer_minutes')
-      .eq('user_id', userId)
-      .maybeSingle()
-    if (error) throw new Error(error.message)
-    return { minutes: (data?.buffer_minutes as number | undefined) ?? null }
   })

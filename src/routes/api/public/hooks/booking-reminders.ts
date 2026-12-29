@@ -1,5 +1,7 @@
+import { isCron } from '@/lib/cron-auth.server'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
+import { createNotification } from '@/lib/notifications.server'
 import { enqueueTransactionalEmail } from '@/lib/email/enqueue.server'
 
 const APP_BASE_URL = 'https://hamrohim.com'
@@ -8,11 +10,7 @@ export const Route = createFileRoute('/api/public/hooks/booking-reminders')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const auth = request.headers.get('authorization') ?? request.headers.get('apikey') ?? ''
-        const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : auth.trim()
-        if (!token || token !== process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          return Response.json({ error: 'Forbidden' }, { status: 403 })
-        }
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -51,40 +49,16 @@ export const Route = createFileRoute('/api/public/hooks/booking-reminders')({
               .maybeSingle()
 
             // In-app notifications — client and guide (independent of email)
-            const recipients: string[] = []
-            if (b.user_id) recipients.push(b.user_id as string)
-            if (guide?.user_id) recipients.push(guide.user_id as string)
-            for (const uid of recipients) {
-              try {
-                await supabase.from('notifications').insert({
-                  user_id: uid,
-                  type: 'booking_reminder',
-                  entity_id: b.id,
-                  entity_type: 'booking',
-                  title: 'Tour tomorrow',
-                  body: guide?.name
-                    ? `${b.experience} with ${guide.name} — ${b.start_time ?? ''}`.trim()
-                    : `${b.experience} — ${b.start_time ?? ''}`.trim(),
-                  icon: '⏰',
-                  link: '/my-bookings',
-                  category: 'bookings',
-                })
-              } catch (e) {
-                console.error('reminder notification insert failed', b.id, e)
-              }
-            }
+            const time = b.start_time ? `, ${String(b.start_time).slice(0, 5)}` : ''
+            const tell = (userId: string, link: string) => createNotification(supabase, {
+              userId, type: 'booking_reminder', entityId: b.id as string, entityType: 'booking',
+              title: 'Tour tomorrow', body: `${b.experience}${time}`, link,
+            })
+            if (b.user_id) await tell(b.user_id as string, '/my-bookings')
+            if (guide?.user_id) await tell(guide.user_id as string, '/guide?view=requests')
 
             if (!b.customer_email) continue
             const idem = `booking-reminder-${b.id}`
-            const { data: already } = await supabase
-              .from('email_send_log')
-              .select('id')
-              .eq('template_name', 'booking-reminder-client')
-              .eq('recipient_email', b.customer_email)
-              .limit(1)
-              .maybeSingle()
-            if (already) continue
-
             const ok = await enqueueTransactionalEmail({
               supabase,
               templateName: 'booking-reminder-client',

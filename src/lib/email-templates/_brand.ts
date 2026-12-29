@@ -1,14 +1,14 @@
 // Hamroh brand styles for emails (white body required)
 export const BRAND = {
-  primary: '#082A78', // deep navy
-  primaryDark: '#061F5A',
-  accent: '#1F9BB4', // turquoise
+  primary: '#0a7c80', // teal of the site
+  primaryDark: '#086468',
+  accent: '#0a7c80',
   gold: '#C99A3D', // premium marker
   text: '#0F172A',
   muted: '#64748B',
   border: '#E5E9F0',
-  cream: '#F7F9FC',
-  logoUrl: 'https://hamrohim.com/__l5e/assets-v1/febe74e2-791c-4653-aae8-460b9035810a/hamroh-logo.png',
+  cream: '#ffffff',
+  logoUrl: 'https://hamrohim.com/hm/logo-mail.png',
 }
 
 export const styles = {
@@ -28,8 +28,8 @@ export const styles = {
   } as const,
   logo: {
     display: 'block',
-    height: '40px',
-    width: 'auto',
+    height: '38px',
+    width: '160px',
     margin: '0 0 28px',
   } as const,
   h1: {
@@ -53,7 +53,7 @@ export const styles = {
     color: '#ffffff',
     fontSize: '15px',
     fontWeight: 600 as const,
-    borderRadius: '10px',
+    borderRadius: '999px',
     padding: '14px 26px',
     textDecoration: 'none',
     margin: '8px 0 24px',

@@ -4,15 +4,19 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Calendar } from "lucide-react";
+import { longDate, useWords } from "@/components/hm/base";
+import { bookWord } from "@/components/hm/book-words";
 
 export const Route = createFileRoute("/explore/$slug")({
   loader: async ({ params }) => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("articles")
       .select("title, excerpt, cover_url, published_at")
       .eq("slug", params.slug)
       .eq("published", true)
       .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw notFound();
     return { meta: data as { title: string; excerpt: string; cover_url: string | null; published_at: string | null } | null };
   },
   head: ({ params, loaderData }) => {
@@ -61,24 +65,21 @@ export const Route = createFileRoute("/explore/$slug")({
     };
   },
   component: ArticlePage,
-  notFoundComponent: () => (
-    <div className="min-h-screen flex items-center justify-center px-4 text-center">
-      <div>
-        <h1 className="font-display text-3xl font-semibold">Article not found</h1>
-        <Link to="/explore" className="mt-4 inline-block text-primary hover:underline">Back to Explore</Link>
-      </div>
-    </div>
-  ),
-  errorComponent: ({ error }) => (
-    <div className="min-h-screen flex items-center justify-center px-4 text-center">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">Couldn't load article</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
-        <Link to="/explore" className="mt-4 inline-block text-primary hover:underline">Back to Explore</Link>
-      </div>
-    </div>
-  ),
+  notFoundComponent: () => <Lost />,
+  errorComponent: () => <Lost error />,
 });
+
+function Lost({ error }: { error?: boolean }) {
+  const { lang, w } = useWords();
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4 text-center">
+      <div>
+        <h1 className="font-display text-2xl font-semibold">{error ? w("loadError") : bookWord(lang, "lost")}</h1>
+        <Link to="/explore" className="mt-4 inline-flex min-h-11 items-center text-primary hover:underline">{bookWord(lang, "title")}</Link>
+      </div>
+    </div>
+  );
+}
 
 type Article = {
   id: string;
@@ -101,6 +102,7 @@ function renderMarkdown(md: string): string {
 
 function ArticlePage() {
   const { slug } = Route.useParams();
+  const { lang } = useWords();
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -118,7 +120,7 @@ function ArticlePage() {
   }, [slug]);
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>;
+    return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground" aria-busy="true" />;
   }
   if (!article) throw notFound();
 
@@ -133,18 +135,18 @@ function ArticlePage() {
         )}
         <article className="container mx-auto max-w-3xl px-4 py-12">
           <Link to="/explore" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> Back to Explore
+            <ArrowLeft className="h-4 w-4" /> {bookWord(lang, "title")}
           </Link>
           <h1 className="mt-6 font-display text-4xl md:text-5xl font-semibold leading-tight">{article.title}</h1>
           {article.published_at && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <Calendar className="h-3 w-3" />
-              {new Date(article.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
+              {longDate(article.published_at.slice(0, 10), lang)} {article.published_at.slice(0, 4)}
             </p>
           )}
           {article.excerpt && <p className="mt-6 text-lg text-muted-foreground">{article.excerpt}</p>}
           <div
-            className="prose prose-neutral dark:prose-invert mt-8 max-w-none [&_p]:leading-relaxed [&_p]:my-4 text-foreground"
+            className="hm-prose mt-8"
             dangerouslySetInnerHTML={{ __html: renderMarkdown(article.body_md) }}
           />
         </article>

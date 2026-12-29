@@ -20,6 +20,7 @@
  *   400 { error: "NothingToPayout" }              — pendingPayout is 0
  *   400 { error: "AmountExceedsPending", pending: number }
  */
+import { MONEY_COLUMNS, heldForGuide } from "@/lib/guide-money";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -32,7 +33,6 @@ const cors = {
   "Access-Control-Max-Age": "86400",
 };
 
-const DEFAULT_COMMISSION = 0.15;
 const DEFAULT_MIN = 50000;
 
 const bodySchema = z.object({
@@ -131,17 +131,7 @@ export const Route = createFileRoute("/api/public/hooks/request-payout")({
           );
         }
 
-        // Compute pendingPayout = lifetime net − paid out.
-        const { data: rateRow } = await supabaseAdmin
-          .from("app_settings")
-          .select("value")
-          .eq("key", "hamroh_commission_rate")
-          .maybeSingle();
-        const rateRaw = (rateRow as any)?.value;
-        const rateNum = typeof rateRaw === "number" ? rateRaw : Number(rateRaw);
-        const rate =
-          Number.isFinite(rateNum) && rateNum >= 0 && rateNum < 1 ? rateNum : DEFAULT_COMMISSION;
-
+        // Compute pendingPayout = tours paid online − paid out.
         const { data: minRow } = await supabaseAdmin
           .from("app_settings")
           .select("value")
@@ -153,14 +143,10 @@ export const Route = createFileRoute("/api/public/hooks/request-payout")({
 
         const { data: completed } = await supabaseAdmin
           .from("bookings")
-          .select("total")
+          .select(MONEY_COLUMNS)
           .eq("guide_id", g.id)
           .eq("status", "completed");
-        const lifetimeGross = ((completed ?? []) as any[]).reduce(
-          (s, b) => s + Number(b.total ?? 0),
-          0,
-        );
-        const lifetimeNet = lifetimeGross * (1 - rate);
+        const held = heldForGuide((completed ?? []) as any[]);
 
         const { data: allPayouts } = await supabaseAdmin
           .from("payouts")
@@ -169,7 +155,7 @@ export const Route = createFileRoute("/api/public/hooks/request-payout")({
         const paidOut = ((allPayouts ?? []) as any[])
           .filter((p) => p.status === "paid")
           .reduce((s, p) => s + Number(p.amount ?? 0), 0);
-        const pendingPayout = Math.max(0, Math.round(lifetimeNet - paidOut));
+        const pendingPayout = Math.max(0, Math.round(held - paidOut));
 
         if (pendingPayout <= 0) {
           return Response.json(

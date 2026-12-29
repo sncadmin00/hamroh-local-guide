@@ -20,6 +20,7 @@
  * }
  * Money fields are UZS integers. Limit 500 rows, ordered by date DESC.
  */
+import { guideMoney } from "@/lib/guide-money";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -128,7 +129,7 @@ export const Route = createFileRoute("/api/public/hooks/my-transactions")({
         let q = sb
           .from("bookings")
           .select(
-            "id, date, start_time, experience, customer_name, guests, total, status, tour_id",
+            "id, date, start_time, experience, customer_name, guests, tour_price, total, commission_amount, status, tour_id",
           )
           .eq("guide_id", guideId)
           .order("date", { ascending: false })
@@ -147,8 +148,7 @@ export const Route = createFileRoute("/api/public/hooks/my-transactions")({
         }
 
         const mapped = ((rows ?? []) as any[]).map((b) => {
-          const gross = Number(b.total ?? 0);
-          const fee = gross * rate;
+          const { gross, commission: fee } = guideMoney(b, rate);
           return {
             id: b.id,
             date: b.date,

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getOptionalUserId } from "@/lib/optional-auth.server";
 import { bookingSchema, createBookingCore } from "@/lib/booking-core.server";
+import { addDays, openGuideSlots, todayTashkent } from "@/lib/slot-rules.server";
 
 // Public: list available slots for a guide on a specific date (or upcoming)
 export const getGuideSlots = createServerFn({ method: "GET" })
@@ -13,18 +14,8 @@ export const getGuideSlots = createServerFn({ method: "GET" })
     }).parse(input),
   )
   .handler(async ({ data }) => {
-    const from = data.from_date ?? new Date().toISOString().slice(0, 10);
-    const { data: rows, error } = await supabaseAdmin
-      .from("guide_availability_slots")
-      .select("id, date, start_time, duration_minutes")
-      .eq("guide_id", data.guide_id)
-      .eq("is_booked", false)
-      .gte("date", from)
-      .order("date", { ascending: true })
-      .order("start_time", { ascending: true })
-      .limit(50);
-    if (error) throw new Error(error.message);
-    return rows ?? [];
+    const from = data.from_date ?? todayTashkent();
+    return openGuideSlots(data.guide_id, from, addDays(from, 365), 50);
   });
 
 // Public: busy time ranges for a guide on a given date. Mobile / web pickers

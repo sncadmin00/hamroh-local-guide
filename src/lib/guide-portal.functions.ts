@@ -7,11 +7,30 @@ import { normalizeLocale } from "@/lib/email-templates/_i18n";
 import { bookingDetailsText, sendTelegramMessage } from "@/lib/telegram-notifications.server";
 import { createNotification } from "@/lib/notifications.server";
 import { mirrorBookingToGoogle } from "@/lib/google-calendar.server";
-import { signBookingPdfToken } from "@/lib/booking-pdf.server";
+import { tashkent } from "@/lib/guide-trip.server";
+import { maskContacts } from "@/lib/mask-contacts";
+import { loadGuideTime } from "@/lib/slot-rules.server";
+import { signBookingPdfMailToken } from "@/lib/booking-pdf.server";
 import { translateTourFields, mapBaseLanguage } from "@/lib/translate-tour.server";
 import { upsertTourCore, upsertTourInputSchema } from "@/lib/upsert-tour.server";
 
 const APP_BASE_URL = "https://hamrohim.com";
+
+/**
+ * The guide (or the admin) and how to reach the traveller, for sending the notice only: never return this row to a guide.
+ */
+async function loadForAnswer(id: string, userId: string) {
+  const [{ data, error }, { data: admin }] = await Promise.all([
+    supabaseAdmin.from("bookings")
+      .select("id, status, customer_email, customer_telegram_chat_id, customer_name, experience, date, start_time, duration_minutes, locale, guide_id, user_id, guides(name, user_id)")
+      .eq("id", id).maybeSingle(),
+    supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
+  ]);
+  if (error) throw new Error(error.message);
+  const guide = data?.guides as unknown as { name: string; user_id: string | null } | null;
+  if (!data || (guide?.user_id !== userId && !admin)) throw new Error("Booking not found");
+  return { ...data, guide, isAdmin: !!admin && guide?.user_id !== userId };
+}
 
 
 // Returns the guide record linked to the current user (or null), with referral stats
@@ -165,7 +184,7 @@ export const listMyBookings = createServerFn({ method: "GET" })
     if (!guide) return [];
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, customer_name, customer_email, customer_telegram_username, experience, language, date, start_time, duration_minutes, guests, total, status, notes, created_at, slot_id, proposed_date, proposed_time, proposed_note, proposed_at, expires_at")
+      .select("id, user_id, customer_name, experience, language, date, start_time, duration_minutes, guests, total, payment_method, status, notes, created_at, slot_id, proposed_date, proposed_time, proposed_note, proposed_at, expires_at, tour_id, tour_price, tours(slug, title, title_ru, title_uz, title_en, cover_url, meeting_point, meeting_lat, meeting_lng)")
       .eq("guide_id", guide.id)
       .order("date", { ascending: false });
     if (error) throw new Error(error.message);
@@ -182,36 +201,34 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ context, data }) => {
-    const { supabase } = context;
+    const prior = await loadForAnswer(data.id, context.userId);
+    // A guide accepts a request or cancels a confirmed booking only before its start. The admin still may later.
+    if ((data.status === "confirmed" ? prior.status === "pending" : prior.status === "confirmed") && !prior.isAdmin && tashkent(prior.date, prior.start_time ?? "23:59") <= Date.now()) {
+      throw new Error("NOT_CHANGED");
+    }
+    const reason = data.reason ? maskContacts(data.reason) : undefined;
 
-    const { data: prior } = await supabase
-      .from("bookings")
-      .select("id, status, customer_email, customer_telegram_chat_id, customer_name, experience, date, start_time, locale, guide_id, user_id")
-      .eq("id", data.id)
-      .maybeSingle();
-
-    const update: { status: typeof data.status; cancellation_reason?: string | null } = {
+    const update: { status: typeof data.status; cancellation_reason?: string | null; cancelled_by?: string } = {
       status: data.status,
     };
-    if (data.status !== "confirmed" && data.reason) {
-      update.cancellation_reason = data.reason;
-    }
-    const { error } = await supabase
+    if (data.status !== "confirmed" && reason) update.cancellation_reason = reason;
+    if (data.status === "cancelled") update.cancelled_by = prior.isAdmin ? "admin" : "guide";
+    // A stale page must not bring back a booking the traveller has already cancelled.
+    const { data: changed, error } = await supabaseAdmin
       .from("bookings")
       .update(update)
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .in("status", ["pending", "confirmed"])
+      .select("id");
     if (error) throw new Error(error.message);
+    if (!changed?.length) throw new Error("NOT_CHANGED");
 
-    if (prior && prior.status !== data.status) {
+    if (prior.status !== data.status) {
       try {
-        const { data: guide } = await supabaseAdmin
-          .from("guides")
-          .select("name")
-          .eq("id", prior.guide_id)
-          .maybeSingle();
+        const guide = prior.guide;
         if (prior.customer_email) {
           const pdfUrl = data.status === "confirmed"
-            ? `${APP_BASE_URL}/api/public/bookings/${data.id}/pdf?token=${signBookingPdfToken(data.id)}`
+            ? `${APP_BASE_URL}/api/public/bookings/${data.id}/pdf?token=${signBookingPdfMailToken(data.id)}`
             : undefined;
           await enqueueTransactionalEmail({
             supabase: supabaseAdmin,
@@ -223,7 +240,7 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
               experience: prior.experience,
               date: prior.date,
               startTime: prior.start_time,
-              reason: data.reason,
+              reason,
               bookingUrl: `${APP_BASE_URL}/my-bookings`,
               pdfUrl,
               status: data.status,
@@ -240,7 +257,7 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
           date: prior.date,
           startTime: prior.start_time,
           status: data.status,
-          reason: data.reason,
+          reason,
           url: `${APP_BASE_URL}/my-bookings`,
         }));
 
@@ -258,7 +275,7 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
             entityId: prior.id,
             entityType: "booking",
             title: titleMap[data.status],
-            body: guide?.name ? `${prior.experience} with ${guide.name}` : prior.experience,
+            body: guide?.name ? `${prior.experience}, ${guide.name}` : prior.experience,
             icon: iconMap[data.status],
             link: `/my-bookings`,
           });
@@ -291,34 +308,36 @@ export const proposeBookingTime = createServerFn({ method: "POST" })
     }).parse(input),
   )
   .handler(async ({ context, data }) => {
-    const { supabase } = context;
-
-    const { data: prior, error: loadErr } = await supabase
-      .from("bookings")
-      .select("id, status, customer_email, customer_telegram_chat_id, customer_name, experience, locale, guide_id, user_id")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (loadErr) throw new Error(loadErr.message);
-    if (!prior) throw new Error("Booking not found");
+    const prior = await loadForAnswer(data.id, context.userId);
+    const note = data.note ? maskContacts(data.note) : undefined;
     if (!["pending", "confirmed"].includes(prior.status as string)) {
       throw new Error("Cannot propose new time for this booking");
     }
 
-    const { error } = await supabase
+    if (tashkent(data.date, data.time) <= Date.now()) throw new Error("PAST_TIME");
+    const own = await loadGuideTime(prior.guide_id, data.date, data.date, data.id);
+    if (!own.isFree(data.date, data.time, prior.duration_minutes ?? 120)) throw new Error("TIME_CONFLICT");
+    const deadline = Math.min(Date.now() + 24 * 3600000, tashkent(data.date, data.time));
+
+    const { data: changed, error } = await supabaseAdmin
       .from("bookings")
       .update({
         proposed_date: data.date,
         proposed_time: data.time,
-        proposed_note: data.note ?? null,
+        proposed_note: note ?? null,
         proposed_at: new Date().toISOString(),
-        status: "pending",
+        // A confirmed booking stays confirmed at its old time until the traveller agrees.
+        // For a request the old deadline was the guide's: without a new one the expiry job closes the offer before the traveller sees it.
+        ...(prior.status === "pending" ? { expires_at: new Date(deadline).toISOString() } : {}),
       })
-      .eq("id", data.id);
+      .eq("id", data.id)
+      .eq("status", prior.status)
+      .select("id");
     if (error) throw new Error(error.message);
+    if (!changed?.length) throw new Error("NOT_CHANGED");
 
     try {
-      const { data: guide } = await supabaseAdmin
-        .from("guides").select("name").eq("id", prior.guide_id).maybeSingle();
+      const guide = prior.guide;
       if (prior.customer_email) {
         await enqueueTransactionalEmail({
           supabase: supabaseAdmin,
@@ -328,11 +347,13 @@ export const proposeBookingTime = createServerFn({ method: "POST" })
             customerName: prior.customer_name,
             guideName: guide?.name ?? undefined,
             experience: prior.experience,
-            date: data.date,
-            startTime: data.time,
-            reason: data.note ? `Proposed new time. ${data.note}` : "Proposed new time",
+            date: prior.date,
+            startTime: String(prior.start_time ?? "").slice(0, 5) || undefined,
+            newDate: data.date,
+            newStartTime: data.time,
+            reason: note || undefined,
             bookingUrl: `${APP_BASE_URL}/my-bookings`,
-            status: "pending",
+            status: "rescheduled",
             locale: normalizeLocale(prior.locale),
           },
           idempotencyKey: `booking-propose-${data.id}-${data.date}-${data.time}`,
@@ -346,7 +367,7 @@ export const proposeBookingTime = createServerFn({ method: "POST" })
         date: data.date,
         startTime: data.time,
         status: "pending",
-        reason: data.note,
+        reason: note,
         url: `${APP_BASE_URL}/my-bookings`,
       }));
 
@@ -357,7 +378,7 @@ export const proposeBookingTime = createServerFn({ method: "POST" })
           entityId: prior.id,
           entityType: "booking",
           title: "Guide proposed a new time",
-          body: `${prior.experience} — ${data.date} ${data.time}`,
+          body: `${prior.experience} — ${data.date.split("-").reverse().join(".")}, ${data.time.slice(0, 5)}`,
           icon: "🕒",
           link: `/my-bookings`,
         });
@@ -393,13 +414,13 @@ export const listMyTours = createServerFn({ method: "GET" })
     if (!guide) {
       return {
         guide: null,
-        cities: [] as Array<{ id: string; name: string; lat: number; lng: number }>,
+        cities: [] as Array<{ id: string; slug: string; name: string; lat: number; lng: number }>,
         tours: [] as any[],
       };
     }
     const cityIds = [guide.city_id, ...((guide.extra_city_ids ?? []) as string[])];
     const [{ data: cityRows }, { data: tourRows, error }] = await Promise.all([
-      supabase.from("cities").select("id, name, lat, lng").in("id", cityIds),
+      supabase.from("cities").select("id, slug, name, lat, lng").in("id", cityIds),
       supabase
         .from("tours")
         .select("id, slug, title, title_ru, title_en, title_uz, short_description, short_description_ru, short_description_en, short_description_uz, cover_url, city_id, duration_hours, price_from, price_by_language, pricing_mode, base_language, language_multipliers, group_prices, pricing_modes, fixed_price, fixed_max_guests, per_person_price, group_tiers, max_guests, children_free_under, transport_included, languages, highlights, highlights_ru, highlights_en, highlights_uz, included, included_ru, included_en, included_uz, not_included, not_included_ru, not_included_en, not_included_uz, meeting_point, end_point, meeting_lat, meeting_lng, end_lat, end_lng, end_same_as_meeting, published, sort_order, moderation_status, rejection_reason, submitted_at, moderated_at, tour_categories(category_id)")
@@ -413,7 +434,7 @@ export const listMyTours = createServerFn({ method: "GET" })
     }));
     return {
       guide: { id: guide.id, languages: (guide.languages ?? []) as string[], city_id: guide.city_id },
-      cities: (cityRows ?? []) as Array<{ id: string; name: string; lat: number; lng: number }>,
+      cities: (cityRows ?? []) as Array<{ id: string; slug: string; name: string; lat: number; lng: number }>,
       tours,
     };
   });
@@ -455,7 +476,7 @@ export const submitTourForReview = createServerFn({ method: "POST" })
 
     const { data: tour, error: tErr } = await supabase
       .from("tours")
-      .select("id, moderation_status, title, city_id, duration_hours, pricing_modes")
+      .select("id, moderation_status, title, city_id, duration_hours, pricing_modes, meeting_point, meeting_lat, meeting_lng")
       .eq("id", data.id)
       .eq("guide_id", guide.id)
       .maybeSingle();
@@ -470,6 +491,9 @@ export const submitTourForReview = createServerFn({ method: "POST" })
     }
     if (!tour.title || !tour.city_id || !tour.duration_hours || !(tour.pricing_modes ?? []).length) {
       throw new Error("Fill in title, city, duration and at least one pricing mode before submitting.");
+    }
+    if (!tour.meeting_point?.trim() || tour.meeting_lat == null || tour.meeting_lng == null) {
+      throw new Error("MEETING_POINT_REQUIRED");
     }
 
     const { error } = await (supabaseAdmin as any)

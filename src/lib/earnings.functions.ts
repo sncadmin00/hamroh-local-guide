@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { MONEY_COLUMNS, guideMoney, heldForGuide, sumMoney } from "@/lib/guide-money";
+import { readFeeRate } from "@/lib/price";
 import { signReportToken } from "@/lib/earnings-report.server";
 
 /** Default commission rate when app_settings has no value. */
 const DEFAULT_COMMISSION = 0.15;
-/** Default service-fee rate when app_settings has no value. */
-const DEFAULT_SERVICE_FEE = 0.05;
 
 async function getCommissionRate(supabase: any): Promise<number> {
   const { data } = await supabase
@@ -26,10 +26,7 @@ async function getServiceFeeRate(supabase: any): Promise<number> {
     .select("value")
     .eq("key", "hamroh_service_fee_rate")
     .maybeSingle();
-  const raw = (data as any)?.value;
-  const num = typeof raw === "number" ? raw : Number(raw);
-  if (!Number.isFinite(num) || num < 0 || num >= 1) return DEFAULT_SERVICE_FEE;
-  return num;
+  return readFeeRate((data as any)?.value);
 }
 
 async function requireMyGuideId(supabase: any, userId: string): Promise<string> {
@@ -98,30 +95,27 @@ export const getMyEarningsSummary = createServerFn({ method: "POST" })
     // Period bookings
     const { data: rows, error } = await supabase
       .from("bookings")
-      .select("id, date, total, status")
+      .select(`id, date, status, ${MONEY_COLUMNS}`)
       .eq("guide_id", guideId)
       .gte("date", bounds.from)
       .lte("date", bounds.to);
     if (error) throw new Error(error.message);
 
-    const list = (rows ?? []) as Array<{ total: number; status: string }>;
+    const list = (rows ?? []) as any[];
     const completed = list.filter((b) => b.status === "completed");
-    const gross = completed.reduce((s, b) => s + Number(b.total ?? 0), 0);
-    const commission = gross * rate;
-    const net = gross - commission;
+    const { gross, commission, net } = sumMoney(completed, rate);
     const avg = completed.length ? gross / completed.length : 0;
 
     // KPI: this month always
     const month = periodBounds("month");
     const { data: monthRows } = await supabase
       .from("bookings")
-      .select("total, status")
+      .select(`status, ${MONEY_COLUMNS}`)
       .eq("guide_id", guideId)
       .gte("date", month.from)
       .lte("date", month.to);
     const monthCompleted = ((monthRows ?? []) as any[]).filter((b) => b.status === "completed");
-    const monthGross = monthCompleted.reduce((s, b) => s + Number(b.total ?? 0), 0);
-    const monthNet = monthGross * (1 - rate);
+    const monthNet = sumMoney(monthCompleted, rate).net;
     const completedExperiences = monthCompleted.length;
 
     // Pending / paid payouts totals (all time)
@@ -131,7 +125,7 @@ export const getMyEarningsSummary = createServerFn({ method: "POST" })
       .eq("guide_id", guideId);
     const payList = (payouts ?? []) as Array<{ amount: number; status: string }>;
     const paidOut = payList.filter((p) => p.status === "paid").reduce((s, p) => s + Number(p.amount ?? 0), 0);
-    const pendingPayout = Math.max(0, /* lifetime net */ await lifetimeNet(supabase, guideId, rate) - paidOut);
+    const pendingPayout = Math.max(0, (await lifetimeHeld(supabase, guideId)) - paidOut);
 
     return {
       commissionRate: rate,
@@ -152,14 +146,13 @@ export const getMyEarningsSummary = createServerFn({ method: "POST" })
     };
   });
 
-async function lifetimeNet(supabase: any, guideId: string, rate: number): Promise<number> {
+async function lifetimeHeld(supabase: any, guideId: string): Promise<number> {
   const { data } = await supabase
     .from("bookings")
-    .select("total")
+    .select(MONEY_COLUMNS)
     .eq("guide_id", guideId)
     .eq("status", "completed");
-  const gross = ((data ?? []) as any[]).reduce((s, b) => s + Number(b.total ?? 0), 0);
-  return gross * (1 - rate);
+  return heldForGuide((data ?? []) as any[]);
 }
 
 export const listMyTransactions = createServerFn({ method: "POST" })
@@ -181,7 +174,7 @@ export const listMyTransactions = createServerFn({ method: "POST" })
 
     let q = supabase
       .from("bookings")
-      .select("id, date, start_time, experience, customer_name, guests, total, status, tour_id")
+      .select("id, date, start_time, experience, customer_name, guests, tour_price, total, commission_amount, status, tour_id")
       .eq("guide_id", guideId)
       .order("date", { ascending: false })
       .limit(500);
@@ -195,8 +188,7 @@ export const listMyTransactions = createServerFn({ method: "POST" })
     return {
       commissionRate: rate,
       rows: ((rows ?? []) as any[]).map((b) => {
-        const gross = Number(b.total ?? 0);
-        const fee = gross * rate;
+        const { gross, commission: fee } = guideMoney(b, rate);
         return {
           id: b.id,
           date: b.date,
@@ -235,7 +227,7 @@ export const listMyStatements = createServerFn({ method: "GET" })
     const guideId = await requireMyGuideId(supabase, userId);
     const { data, error } = await supabase
       .from("monthly_statements")
-      .select("id, statement_number, period_year, period_month, online_revenue, online_payout_to_guide, online_bookings_count, cash_revenue, cash_commission_to_us, cash_bookings_count, net_amount, direction, status, due_date, settled_at, payment_method, payment_reference, pdf_url, notes, created_at")
+      .select("id, statement_number, period_year, period_month, online_revenue, online_payout_to_guide, online_bookings_count, cash_revenue, cash_commission_to_us, cash_service_fee, cash_bookings_count, net_amount, direction, status, due_date, settled_at, payment_method, payment_reference, pdf_url, notes, created_at")
       .eq("guide_id", guideId)
       .order("period_year", { ascending: false })
       .order("period_month", { ascending: false });
@@ -281,29 +273,30 @@ export const adminListGuideEarnings = createServerFn({ method: "GET" })
     // Aggregate per guide
     const { data: bookings } = await supabase
       .from("bookings")
-      .select("guide_id, total, status");
+      .select(`guide_id, status, ${MONEY_COLUMNS}`);
     const { data: payouts } = await supabase
       .from("payouts")
       .select("guide_id, amount, status");
 
-    const byGuide: Record<string, { gross: number; net: number; paid: number }> = {};
+    const byGuide: Record<string, { gross: number; net: number; held: number; paid: number }> = {};
     for (const b of (bookings ?? []) as any[]) {
       if (b.status !== "completed") continue;
-      const g = byGuide[b.guide_id] ?? (byGuide[b.guide_id] = { gross: 0, net: 0, paid: 0 });
-      const gross = Number(b.total ?? 0);
-      g.gross += gross;
-      g.net += gross * (1 - rate);
+      const g = byGuide[b.guide_id] ?? (byGuide[b.guide_id] = { gross: 0, net: 0, held: 0, paid: 0 });
+      const m = guideMoney(b, rate);
+      g.gross += m.gross;
+      g.net += m.net;
+      g.held += heldForGuide([b]);
     }
     for (const p of (payouts ?? []) as any[]) {
       if (p.status !== "paid") continue;
-      const g = byGuide[p.guide_id] ?? (byGuide[p.guide_id] = { gross: 0, net: 0, paid: 0 });
+      const g = byGuide[p.guide_id] ?? (byGuide[p.guide_id] = { gross: 0, net: 0, held: 0, paid: 0 });
       g.paid += Number(p.amount ?? 0);
     }
 
     return {
       commissionRate: rate,
       guides: ((guides ?? []) as any[]).map((g) => {
-        const a = byGuide[g.id] ?? { gross: 0, net: 0, paid: 0 };
+        const a = byGuide[g.id] ?? { gross: 0, net: 0, held: 0, paid: 0 };
         return {
           id: g.id,
           name: g.name,
@@ -314,7 +307,7 @@ export const adminListGuideEarnings = createServerFn({ method: "GET" })
           gross: a.gross,
           net: a.net,
           paid: a.paid,
-          pending: Math.max(0, a.net - a.paid),
+          pending: Math.max(0, a.held - a.paid),
         };
       }),
     };
@@ -566,7 +559,7 @@ export const adminListStatements = createServerFn({ method: "POST" })
     const { data: rows, error } = await supabase
       .from("monthly_statements")
       .select(
-        "id, statement_number, guide_id, period_year, period_month, online_revenue, online_payout_to_guide, online_bookings_count, cash_revenue, cash_commission_to_us, cash_bookings_count, net_amount, direction, status, due_date, settled_at, payment_method, payment_reference, notes, created_at, guides(name)",
+        "id, statement_number, guide_id, period_year, period_month, online_revenue, online_payout_to_guide, online_bookings_count, cash_revenue, cash_commission_to_us, cash_service_fee, cash_bookings_count, net_amount, direction, status, due_date, settled_at, payment_method, payment_reference, notes, created_at, guides(name)",
       )
       .eq("period_year", data.year)
       .eq("period_month", data.month)
@@ -627,7 +620,7 @@ export const adminGetHamrohRevenue = createServerFn({ method: "POST" })
     // Month bookings
     const { data: bks, error } = await supabase
       .from("bookings")
-      .select("payment_method, tour_price, total, commission_amount, guide_payout_amount, status, date")
+      .select("payment_method, tour_price, total, commission_amount, service_fee_amount, guide_payout_amount, status, date")
       .eq("status", "completed")
       .gte("date", from)
       .lte("date", to);
@@ -640,8 +633,10 @@ export const adminGetHamrohRevenue = createServerFn({ method: "POST" })
     let cashRevenue = 0;
     let cashCommission = 0;
     let cashCount = 0;
+    let serviceFee = 0;
     for (const b of (bks ?? []) as any[]) {
       const price = Number(b.tour_price ?? b.total ?? 0);
+      serviceFee += Number(b.service_fee_amount ?? 0);
       if (b.payment_method === "online") {
         onlineRevenue += price;
         const payout = Number(b.guide_payout_amount ?? 0);
@@ -656,7 +651,7 @@ export const adminGetHamrohRevenue = createServerFn({ method: "POST" })
     }
     const totalRevenue = onlineRevenue + cashRevenue;
     const totalCount = onlineCount + cashCount;
-    const netProfit = onlineCommission + cashCommission;
+    const netProfit = onlineCommission + cashCommission + serviceFee;
     const avgCheck = totalCount ? totalRevenue / totalCount : 0;
 
     // Settled vs pending from monthly_statements
@@ -677,7 +672,7 @@ export const adminGetHamrohRevenue = createServerFn({ method: "POST" })
     const seriesFrom = seriesFromDate.toISOString().slice(0, 10);
     const { data: yearBks } = await supabase
       .from("bookings")
-      .select("payment_method, tour_price, total, commission_amount, guide_payout_amount, date")
+      .select("payment_method, tour_price, total, commission_amount, service_fee_amount, guide_payout_amount, date")
       .eq("status", "completed")
       .gte("date", seriesFrom)
       .lte("date", to);
@@ -696,6 +691,7 @@ export const adminGetHamrohRevenue = createServerFn({ method: "POST" })
       const price = Number(b.tour_price ?? b.total ?? 0);
       bucket.revenue += price;
       bucket.count += 1;
+      bucket.profit += Number(b.service_fee_amount ?? 0);
       if (b.payment_method === "online") {
         const payout = Number(b.guide_payout_amount ?? 0);
         bucket.payouts += payout;
@@ -728,6 +724,7 @@ export const adminGetHamrohRevenue = createServerFn({ method: "POST" })
       totals: {
         revenue: +totalRevenue.toFixed(2),
         payoutToGuide: +onlinePayoutToGuide.toFixed(2),
+        serviceFee: +serviceFee.toFixed(2),
         netProfit: +netProfit.toFixed(2),
         bookings: totalCount,
         avgCheck: +avgCheck.toFixed(2),

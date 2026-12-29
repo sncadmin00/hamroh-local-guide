@@ -11,6 +11,7 @@
  * Auth: Supabase publishable/anon key in `Authorization: Bearer …` or `apikey` header.
  */
 
+import { isCron } from '@/lib/cron-auth.server'
 import { createClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -22,16 +23,7 @@ export const Route = createFileRoute("/api/public/hooks/generate-statements")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const auth =
-          request.headers.get("authorization") ??
-          request.headers.get("apikey") ??
-          "";
-        const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : auth.trim();
-        const expected =
-          process.env.SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-        if (!token || !expected || token !== expected) {
-          return Response.json({ error: "Forbidden" }, { status: 403 });
-        }
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

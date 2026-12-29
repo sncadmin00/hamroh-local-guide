@@ -17,10 +17,10 @@ import { Route as AiRouteImport } from './routes/ai'
 import { Route as BecomeAGuideRouteImport } from './routes/become-a-guide'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
-import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as GuidesRouteImport } from './routes/guides'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MessagesRouteImport } from './routes/messages'
@@ -37,13 +37,17 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToursRouteImport } from './routes/tours'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as AiThreadIdRouteImport } from './routes/ai.$threadId'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiGuideAiRouteImport } from './routes/api/guide-ai'
 import { Route as BookIndexRouteImport } from './routes/book.index'
 import { Route as BookSlugRouteImport } from './routes/book.$slug'
+import { Route as CardSlugRouteImport } from './routes/card.$slug'
+import { Route as DiaryIndexRouteImport } from './routes/diary.index'
 import { Route as DiaryIdRouteImport } from './routes/diary.$id'
+import { Route as ExploreIndexRouteImport } from './routes/explore.index'
 import { Route as ExploreSlugRouteImport } from './routes/explore.$slug'
 import { Route as GuidesGuideIdRouteImport } from './routes/guides_.$guideId'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
@@ -51,14 +55,17 @@ import { Route as MessagesIndexRouteImport } from './routes/messages.index'
 import { Route as MessagesBookingIdRouteImport } from './routes/messages.$bookingId'
 import { Route as SpotlightIdRouteImport } from './routes/spotlight.$id'
 import { Route as ToursSlugRouteImport } from './routes/tours_.$slug'
+import { Route as TripCodeRouteImport } from './routes/trip.$code'
 import { Route as ApiEarningsReportRouteImport } from './routes/api/earnings/report'
 import { Route as ApiPublicSiteLanguagesRouteImport } from './routes/api/public/site-languages'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
+import { Route as ApiPublicHooksAboutMeRouteImport } from './routes/api/public/hooks/about-me'
 import { Route as ApiPublicHooksAllReelsRouteImport } from './routes/api/public/hooks/all-reels'
 import { Route as ApiPublicHooksApplyReferralRouteImport } from './routes/api/public/hooks/apply-referral'
 import { Route as ApiPublicHooksBookingRemindersRouteImport } from './routes/api/public/hooks/booking-reminders'
 import { Route as ApiPublicHooksBookingReviewsRouteImport } from './routes/api/public/hooks/booking-reviews'
 import { Route as ApiPublicHooksCalendarRemindersRouteImport } from './routes/api/public/hooks/calendar-reminders'
+import { Route as ApiPublicHooksCancelBookingRouteImport } from './routes/api/public/hooks/cancel-booking'
 import { Route as ApiPublicHooksChatNotificationsRouteImport } from './routes/api/public/hooks/chat-notifications'
 import { Route as ApiPublicHooksClientAiRouteImport } from './routes/api/public/hooks/client-ai'
 import { Route as ApiPublicHooksCreateBookingRouteImport } from './routes/api/public/hooks/create-booking'
@@ -67,11 +74,17 @@ import { Route as ApiPublicHooksDeleteAccountRouteImport } from './routes/api/pu
 import { Route as ApiPublicHooksEmergencyContactsRouteImport } from './routes/api/public/hooks/emergency-contacts'
 import { Route as ApiPublicHooksExpireBookingsRouteImport } from './routes/api/public/hooks/expire-bookings'
 import { Route as ApiPublicHooksFeaturedReelsRouteImport } from './routes/api/public/hooks/featured-reels'
+import { Route as ApiPublicHooksFillTourRouteImport } from './routes/api/public/hooks/fill-tour'
 import { Route as ApiPublicHooksGenerateStatementsRouteImport } from './routes/api/public/hooks/generate-statements'
 import { Route as ApiPublicHooksGenerateTourDescriptionRouteImport } from './routes/api/public/hooks/generate-tour-description'
 import { Route as ApiPublicHooksGoogleOauthCallbackRouteImport } from './routes/api/public/hooks/google-oauth-callback'
 import { Route as ApiPublicHooksGuideAiRouteImport } from './routes/api/public/hooks/guide-ai'
+import { Route as ApiPublicHooksGuideBookingRouteImport } from './routes/api/public/hooks/guide-booking'
 import { Route as ApiPublicHooksGuideReelsRouteImport } from './routes/api/public/hooks/guide-reels'
+import { Route as ApiPublicHooksGuideTipCheckRouteImport } from './routes/api/public/hooks/guide-tip-check'
+import { Route as ApiPublicHooksGuideTripLinkRouteImport } from './routes/api/public/hooks/guide-trip-link'
+import { Route as ApiPublicHooksGuideTripPhotoRouteImport } from './routes/api/public/hooks/guide-trip-photo'
+import { Route as ApiPublicHooksGuideVoiceRouteImport } from './routes/api/public/hooks/guide-voice'
 import { Route as ApiPublicHooksLocalEventsRouteImport } from './routes/api/public/hooks/local-events'
 import { Route as ApiPublicHooksMyEarningsSummaryRouteImport } from './routes/api/public/hooks/my-earnings-summary'
 import { Route as ApiPublicHooksMyGuidePostSignedUrlsRouteImport } from './routes/api/public/hooks/my-guide-post-signed-urls'
@@ -88,6 +101,7 @@ import { Route as ApiPublicHooksMyTransactionsRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksMyVerificationRouteImport } from './routes/api/public/hooks/my-verification'
 import { Route as ApiPublicHooksPriceQuoteRouteImport } from './routes/api/public/hooks/price-quote'
 import { Route as ApiPublicHooksRequestPayoutRouteImport } from './routes/api/public/hooks/request-payout'
+import { Route as ApiPublicHooksRespondProposalRouteImport } from './routes/api/public/hooks/respond-proposal'
 import { Route as ApiPublicHooksRetranslateTourRouteImport } from './routes/api/public/hooks/retranslate-tour'
 import { Route as ApiPublicHooksSubmitIdentityRouteImport } from './routes/api/public/hooks/submit-identity'
 import { Route as ApiPublicHooksSubmitIntroVideoRouteImport } from './routes/api/public/hooks/submit-intro-video'
@@ -102,6 +116,7 @@ import { Route as ApiPublicHooksUpdateMyLanguagesRouteImport } from './routes/ap
 import { Route as ApiPublicHooksUpdatePayoutDetailsRouteImport } from './routes/api/public/hooks/update-payout-details'
 import { Route as ApiPublicHooksUpsertTourRouteImport } from './routes/api/public/hooks/upsert-tour'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
+import { Route as ApiPublicToursAvailabilityRouteImport } from './routes/api/public/tours/availability'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -154,11 +169,6 @@ const DeleteAccountRoute = DeleteAccountRouteImport.update({
   path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ExploreRoute = ExploreRouteImport.update({
-  id: '/explore',
-  path: '/explore',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
@@ -172,6 +182,11 @@ const GuideRoute = GuideRouteImport.update({
 const GuidesRoute = GuidesRouteImport.update({
   id: '/guides',
   path: '/guides',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -254,6 +269,11 @@ const UnsubscribeRoute = UnsubscribeRouteImport.update({
   path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
@@ -284,15 +304,30 @@ const BookSlugRoute = BookSlugRouteImport.update({
   path: '/book/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CardSlugRoute = CardSlugRouteImport.update({
+  id: '/card/$slug',
+  path: '/card/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiaryIndexRoute = DiaryIndexRouteImport.update({
+  id: '/diary/',
+  path: '/diary/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiaryIdRoute = DiaryIdRouteImport.update({
   id: '/diary/$id',
   path: '/diary/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExploreIndexRoute = ExploreIndexRouteImport.update({
+  id: '/explore/',
+  path: '/explore/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExploreSlugRoute = ExploreSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ExploreRoute,
+  id: '/explore/$slug',
+  path: '/explore/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const GuidesGuideIdRoute = GuidesGuideIdRouteImport.update({
   id: '/guides_/$guideId',
@@ -324,6 +359,11 @@ const ToursSlugRoute = ToursSlugRouteImport.update({
   path: '/tours/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TripCodeRoute = TripCodeRouteImport.update({
+  id: '/trip/$code',
+  path: '/trip/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEarningsReportRoute = ApiEarningsReportRouteImport.update({
   id: '/api/earnings/report',
   path: '/api/earnings/report',
@@ -337,6 +377,11 @@ const ApiPublicSiteLanguagesRoute = ApiPublicSiteLanguagesRouteImport.update({
 const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
   id: '/lovable/email/events',
   path: '/lovable/email/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksAboutMeRoute = ApiPublicHooksAboutMeRouteImport.update({
+  id: '/api/public/hooks/about-me',
+  path: '/api/public/hooks/about-me',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicHooksAllReelsRoute = ApiPublicHooksAllReelsRouteImport.update({
@@ -366,6 +411,12 @@ const ApiPublicHooksCalendarRemindersRoute =
   ApiPublicHooksCalendarRemindersRouteImport.update({
     id: '/api/public/hooks/calendar-reminders',
     path: '/api/public/hooks/calendar-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksCancelBookingRoute =
+  ApiPublicHooksCancelBookingRouteImport.update({
+    id: '/api/public/hooks/cancel-booking',
+    path: '/api/public/hooks/cancel-booking',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksChatNotificationsRoute =
@@ -415,6 +466,11 @@ const ApiPublicHooksFeaturedReelsRoute =
     path: '/api/public/hooks/featured-reels',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksFillTourRoute = ApiPublicHooksFillTourRouteImport.update({
+  id: '/api/public/hooks/fill-tour',
+  path: '/api/public/hooks/fill-tour',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksGenerateStatementsRoute =
   ApiPublicHooksGenerateStatementsRouteImport.update({
     id: '/api/public/hooks/generate-statements',
@@ -438,10 +494,40 @@ const ApiPublicHooksGuideAiRoute = ApiPublicHooksGuideAiRouteImport.update({
   path: '/api/public/hooks/guide-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksGuideBookingRoute =
+  ApiPublicHooksGuideBookingRouteImport.update({
+    id: '/api/public/hooks/guide-booking',
+    path: '/api/public/hooks/guide-booking',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksGuideReelsRoute =
   ApiPublicHooksGuideReelsRouteImport.update({
     id: '/api/public/hooks/guide-reels',
     path: '/api/public/hooks/guide-reels',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksGuideTipCheckRoute =
+  ApiPublicHooksGuideTipCheckRouteImport.update({
+    id: '/api/public/hooks/guide-tip-check',
+    path: '/api/public/hooks/guide-tip-check',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksGuideTripLinkRoute =
+  ApiPublicHooksGuideTripLinkRouteImport.update({
+    id: '/api/public/hooks/guide-trip-link',
+    path: '/api/public/hooks/guide-trip-link',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksGuideTripPhotoRoute =
+  ApiPublicHooksGuideTripPhotoRouteImport.update({
+    id: '/api/public/hooks/guide-trip-photo',
+    path: '/api/public/hooks/guide-trip-photo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksGuideVoiceRoute =
+  ApiPublicHooksGuideVoiceRouteImport.update({
+    id: '/api/public/hooks/guide-voice',
+    path: '/api/public/hooks/guide-voice',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksLocalEventsRoute =
@@ -539,6 +625,12 @@ const ApiPublicHooksRequestPayoutRoute =
     path: '/api/public/hooks/request-payout',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksRespondProposalRoute =
+  ApiPublicHooksRespondProposalRouteImport.update({
+    id: '/api/public/hooks/respond-proposal',
+    path: '/api/public/hooks/respond-proposal',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksRetranslateTourRoute =
   ApiPublicHooksRetranslateTourRouteImport.update({
     id: '/api/public/hooks/retranslate-tour',
@@ -623,6 +715,12 @@ const ApiPublicTelegramWebhookRoute =
     path: '/api/public/telegram/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicToursAvailabilityRoute =
+  ApiPublicToursAvailabilityRouteImport.update({
+    id: '/api/public/tours/availability',
+    path: '/api/public/tours/availability',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -696,10 +794,10 @@ export interface FileRoutesByFullPath {
   '/become-a-guide': typeof BecomeAGuideRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
-  '/explore': typeof ExploreRouteWithChildren
   '/faq': typeof FaqRoute
   '/guide': typeof GuideRoute
   '/guides': typeof GuidesRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRouteWithChildren
@@ -716,11 +814,13 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/tours': typeof ToursRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/wallet': typeof WalletRoute
   '/wishlist': typeof WishlistRoute
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/chat': typeof ApiChatRoute
   '/api/guide-ai': typeof ApiGuideAiRoute
   '/book/$slug': typeof BookSlugRoute
+  '/card/$slug': typeof CardSlugRoute
   '/diary/$id': typeof DiaryIdRoute
   '/explore/$slug': typeof ExploreSlugRoute
   '/guides/$guideId': typeof GuidesGuideIdRoute
@@ -728,16 +828,21 @@ export interface FileRoutesByFullPath {
   '/messages/$bookingId': typeof MessagesBookingIdRoute
   '/spotlight/$id': typeof SpotlightIdRoute
   '/tours/$slug': typeof ToursSlugRoute
+  '/trip/$code': typeof TripCodeRoute
   '/book/': typeof BookIndexRoute
+  '/diary/': typeof DiaryIndexRoute
+  '/explore/': typeof ExploreIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/api/earnings/report': typeof ApiEarningsReportRoute
   '/api/public/site-languages': typeof ApiPublicSiteLanguagesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
+  '/api/public/hooks/about-me': typeof ApiPublicHooksAboutMeRoute
   '/api/public/hooks/all-reels': typeof ApiPublicHooksAllReelsRoute
   '/api/public/hooks/apply-referral': typeof ApiPublicHooksApplyReferralRoute
   '/api/public/hooks/booking-reminders': typeof ApiPublicHooksBookingRemindersRoute
   '/api/public/hooks/booking-reviews': typeof ApiPublicHooksBookingReviewsRoute
   '/api/public/hooks/calendar-reminders': typeof ApiPublicHooksCalendarRemindersRoute
+  '/api/public/hooks/cancel-booking': typeof ApiPublicHooksCancelBookingRoute
   '/api/public/hooks/chat-notifications': typeof ApiPublicHooksChatNotificationsRoute
   '/api/public/hooks/client-ai': typeof ApiPublicHooksClientAiRoute
   '/api/public/hooks/create-booking': typeof ApiPublicHooksCreateBookingRoute
@@ -746,11 +851,17 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/emergency-contacts': typeof ApiPublicHooksEmergencyContactsRoute
   '/api/public/hooks/expire-bookings': typeof ApiPublicHooksExpireBookingsRoute
   '/api/public/hooks/featured-reels': typeof ApiPublicHooksFeaturedReelsRoute
+  '/api/public/hooks/fill-tour': typeof ApiPublicHooksFillTourRoute
   '/api/public/hooks/generate-statements': typeof ApiPublicHooksGenerateStatementsRoute
   '/api/public/hooks/generate-tour-description': typeof ApiPublicHooksGenerateTourDescriptionRoute
   '/api/public/hooks/google-oauth-callback': typeof ApiPublicHooksGoogleOauthCallbackRoute
   '/api/public/hooks/guide-ai': typeof ApiPublicHooksGuideAiRoute
+  '/api/public/hooks/guide-booking': typeof ApiPublicHooksGuideBookingRoute
   '/api/public/hooks/guide-reels': typeof ApiPublicHooksGuideReelsRoute
+  '/api/public/hooks/guide-tip-check': typeof ApiPublicHooksGuideTipCheckRoute
+  '/api/public/hooks/guide-trip-link': typeof ApiPublicHooksGuideTripLinkRoute
+  '/api/public/hooks/guide-trip-photo': typeof ApiPublicHooksGuideTripPhotoRoute
+  '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -767,6 +878,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/my-verification': typeof ApiPublicHooksMyVerificationRoute
   '/api/public/hooks/price-quote': typeof ApiPublicHooksPriceQuoteRoute
   '/api/public/hooks/request-payout': typeof ApiPublicHooksRequestPayoutRoute
+  '/api/public/hooks/respond-proposal': typeof ApiPublicHooksRespondProposalRoute
   '/api/public/hooks/retranslate-tour': typeof ApiPublicHooksRetranslateTourRoute
   '/api/public/hooks/submit-identity': typeof ApiPublicHooksSubmitIdentityRoute
   '/api/public/hooks/submit-intro-video': typeof ApiPublicHooksSubmitIntroVideoRoute
@@ -781,6 +893,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/update-payout-details': typeof ApiPublicHooksUpdatePayoutDetailsRoute
   '/api/public/hooks/upsert-tour': typeof ApiPublicHooksUpsertTourRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/public/tours/availability': typeof ApiPublicToursAvailabilityRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -802,10 +915,10 @@ export interface FileRoutesByTo {
   '/become-a-guide': typeof BecomeAGuideRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
-  '/explore': typeof ExploreRouteWithChildren
   '/faq': typeof FaqRoute
   '/guide': typeof GuideRoute
   '/guides': typeof GuidesRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/my-bookings': typeof MyBookingsRoute
@@ -821,11 +934,13 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/tours': typeof ToursRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/wallet': typeof WalletRoute
   '/wishlist': typeof WishlistRoute
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/chat': typeof ApiChatRoute
   '/api/guide-ai': typeof ApiGuideAiRoute
   '/book/$slug': typeof BookSlugRoute
+  '/card/$slug': typeof CardSlugRoute
   '/diary/$id': typeof DiaryIdRoute
   '/explore/$slug': typeof ExploreSlugRoute
   '/guides/$guideId': typeof GuidesGuideIdRoute
@@ -833,16 +948,21 @@ export interface FileRoutesByTo {
   '/messages/$bookingId': typeof MessagesBookingIdRoute
   '/spotlight/$id': typeof SpotlightIdRoute
   '/tours/$slug': typeof ToursSlugRoute
+  '/trip/$code': typeof TripCodeRoute
   '/book': typeof BookIndexRoute
+  '/diary': typeof DiaryIndexRoute
+  '/explore': typeof ExploreIndexRoute
   '/messages': typeof MessagesIndexRoute
   '/api/earnings/report': typeof ApiEarningsReportRoute
   '/api/public/site-languages': typeof ApiPublicSiteLanguagesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
+  '/api/public/hooks/about-me': typeof ApiPublicHooksAboutMeRoute
   '/api/public/hooks/all-reels': typeof ApiPublicHooksAllReelsRoute
   '/api/public/hooks/apply-referral': typeof ApiPublicHooksApplyReferralRoute
   '/api/public/hooks/booking-reminders': typeof ApiPublicHooksBookingRemindersRoute
   '/api/public/hooks/booking-reviews': typeof ApiPublicHooksBookingReviewsRoute
   '/api/public/hooks/calendar-reminders': typeof ApiPublicHooksCalendarRemindersRoute
+  '/api/public/hooks/cancel-booking': typeof ApiPublicHooksCancelBookingRoute
   '/api/public/hooks/chat-notifications': typeof ApiPublicHooksChatNotificationsRoute
   '/api/public/hooks/client-ai': typeof ApiPublicHooksClientAiRoute
   '/api/public/hooks/create-booking': typeof ApiPublicHooksCreateBookingRoute
@@ -851,11 +971,17 @@ export interface FileRoutesByTo {
   '/api/public/hooks/emergency-contacts': typeof ApiPublicHooksEmergencyContactsRoute
   '/api/public/hooks/expire-bookings': typeof ApiPublicHooksExpireBookingsRoute
   '/api/public/hooks/featured-reels': typeof ApiPublicHooksFeaturedReelsRoute
+  '/api/public/hooks/fill-tour': typeof ApiPublicHooksFillTourRoute
   '/api/public/hooks/generate-statements': typeof ApiPublicHooksGenerateStatementsRoute
   '/api/public/hooks/generate-tour-description': typeof ApiPublicHooksGenerateTourDescriptionRoute
   '/api/public/hooks/google-oauth-callback': typeof ApiPublicHooksGoogleOauthCallbackRoute
   '/api/public/hooks/guide-ai': typeof ApiPublicHooksGuideAiRoute
+  '/api/public/hooks/guide-booking': typeof ApiPublicHooksGuideBookingRoute
   '/api/public/hooks/guide-reels': typeof ApiPublicHooksGuideReelsRoute
+  '/api/public/hooks/guide-tip-check': typeof ApiPublicHooksGuideTipCheckRoute
+  '/api/public/hooks/guide-trip-link': typeof ApiPublicHooksGuideTripLinkRoute
+  '/api/public/hooks/guide-trip-photo': typeof ApiPublicHooksGuideTripPhotoRoute
+  '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -872,6 +998,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/my-verification': typeof ApiPublicHooksMyVerificationRoute
   '/api/public/hooks/price-quote': typeof ApiPublicHooksPriceQuoteRoute
   '/api/public/hooks/request-payout': typeof ApiPublicHooksRequestPayoutRoute
+  '/api/public/hooks/respond-proposal': typeof ApiPublicHooksRespondProposalRoute
   '/api/public/hooks/retranslate-tour': typeof ApiPublicHooksRetranslateTourRoute
   '/api/public/hooks/submit-identity': typeof ApiPublicHooksSubmitIdentityRoute
   '/api/public/hooks/submit-intro-video': typeof ApiPublicHooksSubmitIntroVideoRoute
@@ -886,6 +1013,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/update-payout-details': typeof ApiPublicHooksUpdatePayoutDetailsRoute
   '/api/public/hooks/upsert-tour': typeof ApiPublicHooksUpsertTourRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/public/tours/availability': typeof ApiPublicToursAvailabilityRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -908,10 +1036,10 @@ export interface FileRoutesById {
   '/become-a-guide': typeof BecomeAGuideRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
-  '/explore': typeof ExploreRouteWithChildren
   '/faq': typeof FaqRoute
   '/guide': typeof GuideRoute
   '/guides': typeof GuidesRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRouteWithChildren
@@ -928,11 +1056,13 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/tours': typeof ToursRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/wallet': typeof WalletRoute
   '/wishlist': typeof WishlistRoute
   '/ai/$threadId': typeof AiThreadIdRoute
   '/api/chat': typeof ApiChatRoute
   '/api/guide-ai': typeof ApiGuideAiRoute
   '/book/$slug': typeof BookSlugRoute
+  '/card/$slug': typeof CardSlugRoute
   '/diary/$id': typeof DiaryIdRoute
   '/explore/$slug': typeof ExploreSlugRoute
   '/guides_/$guideId': typeof GuidesGuideIdRoute
@@ -940,16 +1070,21 @@ export interface FileRoutesById {
   '/messages/$bookingId': typeof MessagesBookingIdRoute
   '/spotlight/$id': typeof SpotlightIdRoute
   '/tours_/$slug': typeof ToursSlugRoute
+  '/trip/$code': typeof TripCodeRoute
   '/book/': typeof BookIndexRoute
+  '/diary/': typeof DiaryIndexRoute
+  '/explore/': typeof ExploreIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/api/earnings/report': typeof ApiEarningsReportRoute
   '/api/public/site-languages': typeof ApiPublicSiteLanguagesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
+  '/api/public/hooks/about-me': typeof ApiPublicHooksAboutMeRoute
   '/api/public/hooks/all-reels': typeof ApiPublicHooksAllReelsRoute
   '/api/public/hooks/apply-referral': typeof ApiPublicHooksApplyReferralRoute
   '/api/public/hooks/booking-reminders': typeof ApiPublicHooksBookingRemindersRoute
   '/api/public/hooks/booking-reviews': typeof ApiPublicHooksBookingReviewsRoute
   '/api/public/hooks/calendar-reminders': typeof ApiPublicHooksCalendarRemindersRoute
+  '/api/public/hooks/cancel-booking': typeof ApiPublicHooksCancelBookingRoute
   '/api/public/hooks/chat-notifications': typeof ApiPublicHooksChatNotificationsRoute
   '/api/public/hooks/client-ai': typeof ApiPublicHooksClientAiRoute
   '/api/public/hooks/create-booking': typeof ApiPublicHooksCreateBookingRoute
@@ -958,11 +1093,17 @@ export interface FileRoutesById {
   '/api/public/hooks/emergency-contacts': typeof ApiPublicHooksEmergencyContactsRoute
   '/api/public/hooks/expire-bookings': typeof ApiPublicHooksExpireBookingsRoute
   '/api/public/hooks/featured-reels': typeof ApiPublicHooksFeaturedReelsRoute
+  '/api/public/hooks/fill-tour': typeof ApiPublicHooksFillTourRoute
   '/api/public/hooks/generate-statements': typeof ApiPublicHooksGenerateStatementsRoute
   '/api/public/hooks/generate-tour-description': typeof ApiPublicHooksGenerateTourDescriptionRoute
   '/api/public/hooks/google-oauth-callback': typeof ApiPublicHooksGoogleOauthCallbackRoute
   '/api/public/hooks/guide-ai': typeof ApiPublicHooksGuideAiRoute
+  '/api/public/hooks/guide-booking': typeof ApiPublicHooksGuideBookingRoute
   '/api/public/hooks/guide-reels': typeof ApiPublicHooksGuideReelsRoute
+  '/api/public/hooks/guide-tip-check': typeof ApiPublicHooksGuideTipCheckRoute
+  '/api/public/hooks/guide-trip-link': typeof ApiPublicHooksGuideTripLinkRoute
+  '/api/public/hooks/guide-trip-photo': typeof ApiPublicHooksGuideTripPhotoRoute
+  '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -979,6 +1120,7 @@ export interface FileRoutesById {
   '/api/public/hooks/my-verification': typeof ApiPublicHooksMyVerificationRoute
   '/api/public/hooks/price-quote': typeof ApiPublicHooksPriceQuoteRoute
   '/api/public/hooks/request-payout': typeof ApiPublicHooksRequestPayoutRoute
+  '/api/public/hooks/respond-proposal': typeof ApiPublicHooksRespondProposalRoute
   '/api/public/hooks/retranslate-tour': typeof ApiPublicHooksRetranslateTourRoute
   '/api/public/hooks/submit-identity': typeof ApiPublicHooksSubmitIdentityRoute
   '/api/public/hooks/submit-intro-video': typeof ApiPublicHooksSubmitIntroVideoRoute
@@ -993,6 +1135,7 @@ export interface FileRoutesById {
   '/api/public/hooks/update-payout-details': typeof ApiPublicHooksUpdatePayoutDetailsRoute
   '/api/public/hooks/upsert-tour': typeof ApiPublicHooksUpsertTourRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
+  '/api/public/tours/availability': typeof ApiPublicToursAvailabilityRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1016,10 +1159,10 @@ export interface FileRouteTypes {
     | '/become-a-guide'
     | '/contact'
     | '/delete-account'
-    | '/explore'
     | '/faq'
     | '/guide'
     | '/guides'
+    | '/help'
     | '/how-it-works'
     | '/login'
     | '/messages'
@@ -1036,11 +1179,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tours'
     | '/unsubscribe'
+    | '/wallet'
     | '/wishlist'
     | '/ai/$threadId'
     | '/api/chat'
     | '/api/guide-ai'
     | '/book/$slug'
+    | '/card/$slug'
     | '/diary/$id'
     | '/explore/$slug'
     | '/guides/$guideId'
@@ -1048,16 +1193,21 @@ export interface FileRouteTypes {
     | '/messages/$bookingId'
     | '/spotlight/$id'
     | '/tours/$slug'
+    | '/trip/$code'
     | '/book/'
+    | '/diary/'
+    | '/explore/'
     | '/messages/'
     | '/api/earnings/report'
     | '/api/public/site-languages'
     | '/lovable/email/events'
+    | '/api/public/hooks/about-me'
     | '/api/public/hooks/all-reels'
     | '/api/public/hooks/apply-referral'
     | '/api/public/hooks/booking-reminders'
     | '/api/public/hooks/booking-reviews'
     | '/api/public/hooks/calendar-reminders'
+    | '/api/public/hooks/cancel-booking'
     | '/api/public/hooks/chat-notifications'
     | '/api/public/hooks/client-ai'
     | '/api/public/hooks/create-booking'
@@ -1066,11 +1216,17 @@ export interface FileRouteTypes {
     | '/api/public/hooks/emergency-contacts'
     | '/api/public/hooks/expire-bookings'
     | '/api/public/hooks/featured-reels'
+    | '/api/public/hooks/fill-tour'
     | '/api/public/hooks/generate-statements'
     | '/api/public/hooks/generate-tour-description'
     | '/api/public/hooks/google-oauth-callback'
     | '/api/public/hooks/guide-ai'
+    | '/api/public/hooks/guide-booking'
     | '/api/public/hooks/guide-reels'
+    | '/api/public/hooks/guide-tip-check'
+    | '/api/public/hooks/guide-trip-link'
+    | '/api/public/hooks/guide-trip-photo'
+    | '/api/public/hooks/guide-voice'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
@@ -1087,6 +1243,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/my-verification'
     | '/api/public/hooks/price-quote'
     | '/api/public/hooks/request-payout'
+    | '/api/public/hooks/respond-proposal'
     | '/api/public/hooks/retranslate-tour'
     | '/api/public/hooks/submit-identity'
     | '/api/public/hooks/submit-intro-video'
@@ -1101,6 +1258,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/update-payout-details'
     | '/api/public/hooks/upsert-tour'
     | '/api/public/telegram/webhook'
+    | '/api/public/tours/availability'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -1122,10 +1280,10 @@ export interface FileRouteTypes {
     | '/become-a-guide'
     | '/contact'
     | '/delete-account'
-    | '/explore'
     | '/faq'
     | '/guide'
     | '/guides'
+    | '/help'
     | '/how-it-works'
     | '/login'
     | '/my-bookings'
@@ -1141,11 +1299,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tours'
     | '/unsubscribe'
+    | '/wallet'
     | '/wishlist'
     | '/ai/$threadId'
     | '/api/chat'
     | '/api/guide-ai'
     | '/book/$slug'
+    | '/card/$slug'
     | '/diary/$id'
     | '/explore/$slug'
     | '/guides/$guideId'
@@ -1153,16 +1313,21 @@ export interface FileRouteTypes {
     | '/messages/$bookingId'
     | '/spotlight/$id'
     | '/tours/$slug'
+    | '/trip/$code'
     | '/book'
+    | '/diary'
+    | '/explore'
     | '/messages'
     | '/api/earnings/report'
     | '/api/public/site-languages'
     | '/lovable/email/events'
+    | '/api/public/hooks/about-me'
     | '/api/public/hooks/all-reels'
     | '/api/public/hooks/apply-referral'
     | '/api/public/hooks/booking-reminders'
     | '/api/public/hooks/booking-reviews'
     | '/api/public/hooks/calendar-reminders'
+    | '/api/public/hooks/cancel-booking'
     | '/api/public/hooks/chat-notifications'
     | '/api/public/hooks/client-ai'
     | '/api/public/hooks/create-booking'
@@ -1171,11 +1336,17 @@ export interface FileRouteTypes {
     | '/api/public/hooks/emergency-contacts'
     | '/api/public/hooks/expire-bookings'
     | '/api/public/hooks/featured-reels'
+    | '/api/public/hooks/fill-tour'
     | '/api/public/hooks/generate-statements'
     | '/api/public/hooks/generate-tour-description'
     | '/api/public/hooks/google-oauth-callback'
     | '/api/public/hooks/guide-ai'
+    | '/api/public/hooks/guide-booking'
     | '/api/public/hooks/guide-reels'
+    | '/api/public/hooks/guide-tip-check'
+    | '/api/public/hooks/guide-trip-link'
+    | '/api/public/hooks/guide-trip-photo'
+    | '/api/public/hooks/guide-voice'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
@@ -1192,6 +1363,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/my-verification'
     | '/api/public/hooks/price-quote'
     | '/api/public/hooks/request-payout'
+    | '/api/public/hooks/respond-proposal'
     | '/api/public/hooks/retranslate-tour'
     | '/api/public/hooks/submit-identity'
     | '/api/public/hooks/submit-intro-video'
@@ -1206,6 +1378,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/update-payout-details'
     | '/api/public/hooks/upsert-tour'
     | '/api/public/telegram/webhook'
+    | '/api/public/tours/availability'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -1227,10 +1400,10 @@ export interface FileRouteTypes {
     | '/become-a-guide'
     | '/contact'
     | '/delete-account'
-    | '/explore'
     | '/faq'
     | '/guide'
     | '/guides'
+    | '/help'
     | '/how-it-works'
     | '/login'
     | '/messages'
@@ -1247,11 +1420,13 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tours'
     | '/unsubscribe'
+    | '/wallet'
     | '/wishlist'
     | '/ai/$threadId'
     | '/api/chat'
     | '/api/guide-ai'
     | '/book/$slug'
+    | '/card/$slug'
     | '/diary/$id'
     | '/explore/$slug'
     | '/guides_/$guideId'
@@ -1259,16 +1434,21 @@ export interface FileRouteTypes {
     | '/messages/$bookingId'
     | '/spotlight/$id'
     | '/tours_/$slug'
+    | '/trip/$code'
     | '/book/'
+    | '/diary/'
+    | '/explore/'
     | '/messages/'
     | '/api/earnings/report'
     | '/api/public/site-languages'
     | '/lovable/email/events'
+    | '/api/public/hooks/about-me'
     | '/api/public/hooks/all-reels'
     | '/api/public/hooks/apply-referral'
     | '/api/public/hooks/booking-reminders'
     | '/api/public/hooks/booking-reviews'
     | '/api/public/hooks/calendar-reminders'
+    | '/api/public/hooks/cancel-booking'
     | '/api/public/hooks/chat-notifications'
     | '/api/public/hooks/client-ai'
     | '/api/public/hooks/create-booking'
@@ -1277,11 +1457,17 @@ export interface FileRouteTypes {
     | '/api/public/hooks/emergency-contacts'
     | '/api/public/hooks/expire-bookings'
     | '/api/public/hooks/featured-reels'
+    | '/api/public/hooks/fill-tour'
     | '/api/public/hooks/generate-statements'
     | '/api/public/hooks/generate-tour-description'
     | '/api/public/hooks/google-oauth-callback'
     | '/api/public/hooks/guide-ai'
+    | '/api/public/hooks/guide-booking'
     | '/api/public/hooks/guide-reels'
+    | '/api/public/hooks/guide-tip-check'
+    | '/api/public/hooks/guide-trip-link'
+    | '/api/public/hooks/guide-trip-photo'
+    | '/api/public/hooks/guide-voice'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
@@ -1298,6 +1484,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/my-verification'
     | '/api/public/hooks/price-quote'
     | '/api/public/hooks/request-payout'
+    | '/api/public/hooks/respond-proposal'
     | '/api/public/hooks/retranslate-tour'
     | '/api/public/hooks/submit-identity'
     | '/api/public/hooks/submit-intro-video'
@@ -1312,6 +1499,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/update-payout-details'
     | '/api/public/hooks/upsert-tour'
     | '/api/public/telegram/webhook'
+    | '/api/public/tours/availability'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -1334,10 +1522,10 @@ export interface RootRouteChildren {
   BecomeAGuideRoute: typeof BecomeAGuideRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
-  ExploreRoute: typeof ExploreRouteWithChildren
   FaqRoute: typeof FaqRoute
   GuideRoute: typeof GuideRoute
   GuidesRoute: typeof GuidesRoute
+  HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
   MessagesRoute: typeof MessagesRouteWithChildren
@@ -1354,24 +1542,32 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ToursRoute: typeof ToursRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  WalletRoute: typeof WalletRoute
   WishlistRoute: typeof WishlistRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiGuideAiRoute: typeof ApiGuideAiRoute
   BookSlugRoute: typeof BookSlugRoute
+  CardSlugRoute: typeof CardSlugRoute
   DiaryIdRoute: typeof DiaryIdRoute
+  ExploreSlugRoute: typeof ExploreSlugRoute
   GuidesGuideIdRoute: typeof GuidesGuideIdRoute
   InviteTokenRoute: typeof InviteTokenRoute
   SpotlightIdRoute: typeof SpotlightIdRoute
   ToursSlugRoute: typeof ToursSlugRoute
+  TripCodeRoute: typeof TripCodeRoute
   BookIndexRoute: typeof BookIndexRoute
+  DiaryIndexRoute: typeof DiaryIndexRoute
+  ExploreIndexRoute: typeof ExploreIndexRoute
   ApiEarningsReportRoute: typeof ApiEarningsReportRoute
   ApiPublicSiteLanguagesRoute: typeof ApiPublicSiteLanguagesRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
+  ApiPublicHooksAboutMeRoute: typeof ApiPublicHooksAboutMeRoute
   ApiPublicHooksAllReelsRoute: typeof ApiPublicHooksAllReelsRoute
   ApiPublicHooksApplyReferralRoute: typeof ApiPublicHooksApplyReferralRoute
   ApiPublicHooksBookingRemindersRoute: typeof ApiPublicHooksBookingRemindersRoute
   ApiPublicHooksBookingReviewsRoute: typeof ApiPublicHooksBookingReviewsRoute
   ApiPublicHooksCalendarRemindersRoute: typeof ApiPublicHooksCalendarRemindersRoute
+  ApiPublicHooksCancelBookingRoute: typeof ApiPublicHooksCancelBookingRoute
   ApiPublicHooksChatNotificationsRoute: typeof ApiPublicHooksChatNotificationsRoute
   ApiPublicHooksClientAiRoute: typeof ApiPublicHooksClientAiRoute
   ApiPublicHooksCreateBookingRoute: typeof ApiPublicHooksCreateBookingRoute
@@ -1380,11 +1576,17 @@ export interface RootRouteChildren {
   ApiPublicHooksEmergencyContactsRoute: typeof ApiPublicHooksEmergencyContactsRoute
   ApiPublicHooksExpireBookingsRoute: typeof ApiPublicHooksExpireBookingsRoute
   ApiPublicHooksFeaturedReelsRoute: typeof ApiPublicHooksFeaturedReelsRoute
+  ApiPublicHooksFillTourRoute: typeof ApiPublicHooksFillTourRoute
   ApiPublicHooksGenerateStatementsRoute: typeof ApiPublicHooksGenerateStatementsRoute
   ApiPublicHooksGenerateTourDescriptionRoute: typeof ApiPublicHooksGenerateTourDescriptionRoute
   ApiPublicHooksGoogleOauthCallbackRoute: typeof ApiPublicHooksGoogleOauthCallbackRoute
   ApiPublicHooksGuideAiRoute: typeof ApiPublicHooksGuideAiRoute
+  ApiPublicHooksGuideBookingRoute: typeof ApiPublicHooksGuideBookingRoute
   ApiPublicHooksGuideReelsRoute: typeof ApiPublicHooksGuideReelsRoute
+  ApiPublicHooksGuideTipCheckRoute: typeof ApiPublicHooksGuideTipCheckRoute
+  ApiPublicHooksGuideTripLinkRoute: typeof ApiPublicHooksGuideTripLinkRoute
+  ApiPublicHooksGuideTripPhotoRoute: typeof ApiPublicHooksGuideTripPhotoRoute
+  ApiPublicHooksGuideVoiceRoute: typeof ApiPublicHooksGuideVoiceRoute
   ApiPublicHooksLocalEventsRoute: typeof ApiPublicHooksLocalEventsRoute
   ApiPublicHooksMyEarningsSummaryRoute: typeof ApiPublicHooksMyEarningsSummaryRoute
   ApiPublicHooksMyGuidePostSignedUrlsRoute: typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -1401,6 +1603,7 @@ export interface RootRouteChildren {
   ApiPublicHooksMyVerificationRoute: typeof ApiPublicHooksMyVerificationRoute
   ApiPublicHooksPriceQuoteRoute: typeof ApiPublicHooksPriceQuoteRoute
   ApiPublicHooksRequestPayoutRoute: typeof ApiPublicHooksRequestPayoutRoute
+  ApiPublicHooksRespondProposalRoute: typeof ApiPublicHooksRespondProposalRoute
   ApiPublicHooksRetranslateTourRoute: typeof ApiPublicHooksRetranslateTourRoute
   ApiPublicHooksSubmitIdentityRoute: typeof ApiPublicHooksSubmitIdentityRoute
   ApiPublicHooksSubmitIntroVideoRoute: typeof ApiPublicHooksSubmitIntroVideoRoute
@@ -1415,6 +1618,7 @@ export interface RootRouteChildren {
   ApiPublicHooksUpdatePayoutDetailsRoute: typeof ApiPublicHooksUpdatePayoutDetailsRoute
   ApiPublicHooksUpsertTourRoute: typeof ApiPublicHooksUpsertTourRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
+  ApiPublicToursAvailabilityRoute: typeof ApiPublicToursAvailabilityRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -1486,13 +1690,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/explore': {
-      id: '/explore'
-      path: '/explore'
-      fullPath: '/explore'
-      preLoaderRoute: typeof ExploreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/faq': {
       id: '/faq'
       path: '/faq'
@@ -1512,6 +1709,13 @@ declare module '@tanstack/react-router' {
       path: '/guides'
       fullPath: '/guides'
       preLoaderRoute: typeof GuidesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -1626,6 +1830,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wishlist': {
       id: '/wishlist'
       path: '/wishlist'
@@ -1668,6 +1879,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/card/$slug': {
+      id: '/card/$slug'
+      path: '/card/$slug'
+      fullPath: '/card/$slug'
+      preLoaderRoute: typeof CardSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diary/': {
+      id: '/diary/'
+      path: '/diary'
+      fullPath: '/diary/'
+      preLoaderRoute: typeof DiaryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diary/$id': {
       id: '/diary/$id'
       path: '/diary/$id'
@@ -1675,12 +1900,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiaryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/explore/': {
+      id: '/explore/'
+      path: '/explore'
+      fullPath: '/explore/'
+      preLoaderRoute: typeof ExploreIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/explore/$slug': {
       id: '/explore/$slug'
-      path: '/$slug'
+      path: '/explore/$slug'
       fullPath: '/explore/$slug'
       preLoaderRoute: typeof ExploreSlugRouteImport
-      parentRoute: typeof ExploreRoute
+      parentRoute: typeof rootRouteImport
     }
     '/guides_/$guideId': {
       id: '/guides_/$guideId'
@@ -1724,6 +1956,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToursSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trip/$code': {
+      id: '/trip/$code'
+      path: '/trip/$code'
+      fullPath: '/trip/$code'
+      preLoaderRoute: typeof TripCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/earnings/report': {
       id: '/api/earnings/report'
       path: '/api/earnings/report'
@@ -1743,6 +1982,13 @@ declare module '@tanstack/react-router' {
       path: '/lovable/email/events'
       fullPath: '/lovable/email/events'
       preLoaderRoute: typeof LovableEmailEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/about-me': {
+      id: '/api/public/hooks/about-me'
+      path: '/api/public/hooks/about-me'
+      fullPath: '/api/public/hooks/about-me'
+      preLoaderRoute: typeof ApiPublicHooksAboutMeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/all-reels': {
@@ -1778,6 +2024,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/calendar-reminders'
       fullPath: '/api/public/hooks/calendar-reminders'
       preLoaderRoute: typeof ApiPublicHooksCalendarRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/cancel-booking': {
+      id: '/api/public/hooks/cancel-booking'
+      path: '/api/public/hooks/cancel-booking'
+      fullPath: '/api/public/hooks/cancel-booking'
+      preLoaderRoute: typeof ApiPublicHooksCancelBookingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/chat-notifications': {
@@ -1836,6 +2089,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksFeaturedReelsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/fill-tour': {
+      id: '/api/public/hooks/fill-tour'
+      path: '/api/public/hooks/fill-tour'
+      fullPath: '/api/public/hooks/fill-tour'
+      preLoaderRoute: typeof ApiPublicHooksFillTourRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/generate-statements': {
       id: '/api/public/hooks/generate-statements'
       path: '/api/public/hooks/generate-statements'
@@ -1864,11 +2124,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksGuideAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/guide-booking': {
+      id: '/api/public/hooks/guide-booking'
+      path: '/api/public/hooks/guide-booking'
+      fullPath: '/api/public/hooks/guide-booking'
+      preLoaderRoute: typeof ApiPublicHooksGuideBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/guide-reels': {
       id: '/api/public/hooks/guide-reels'
       path: '/api/public/hooks/guide-reels'
       fullPath: '/api/public/hooks/guide-reels'
       preLoaderRoute: typeof ApiPublicHooksGuideReelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/guide-tip-check': {
+      id: '/api/public/hooks/guide-tip-check'
+      path: '/api/public/hooks/guide-tip-check'
+      fullPath: '/api/public/hooks/guide-tip-check'
+      preLoaderRoute: typeof ApiPublicHooksGuideTipCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/guide-trip-link': {
+      id: '/api/public/hooks/guide-trip-link'
+      path: '/api/public/hooks/guide-trip-link'
+      fullPath: '/api/public/hooks/guide-trip-link'
+      preLoaderRoute: typeof ApiPublicHooksGuideTripLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/guide-trip-photo': {
+      id: '/api/public/hooks/guide-trip-photo'
+      path: '/api/public/hooks/guide-trip-photo'
+      fullPath: '/api/public/hooks/guide-trip-photo'
+      preLoaderRoute: typeof ApiPublicHooksGuideTripPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/guide-voice': {
+      id: '/api/public/hooks/guide-voice'
+      path: '/api/public/hooks/guide-voice'
+      fullPath: '/api/public/hooks/guide-voice'
+      preLoaderRoute: typeof ApiPublicHooksGuideVoiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/local-events': {
@@ -1983,6 +2278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRequestPayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/respond-proposal': {
+      id: '/api/public/hooks/respond-proposal'
+      path: '/api/public/hooks/respond-proposal'
+      fullPath: '/api/public/hooks/respond-proposal'
+      preLoaderRoute: typeof ApiPublicHooksRespondProposalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/retranslate-tour': {
       id: '/api/public/hooks/retranslate-tour'
       path: '/api/public/hooks/retranslate-tour'
@@ -2081,6 +2383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/tours/availability': {
+      id: '/api/public/tours/availability'
+      path: '/api/public/tours/availability'
+      fullPath: '/api/public/tours/availability'
+      preLoaderRoute: typeof ApiPublicToursAvailabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -2171,17 +2480,6 @@ const AiRouteChildren: AiRouteChildren = {
 
 const AiRouteWithChildren = AiRoute._addFileChildren(AiRouteChildren)
 
-interface ExploreRouteChildren {
-  ExploreSlugRoute: typeof ExploreSlugRoute
-}
-
-const ExploreRouteChildren: ExploreRouteChildren = {
-  ExploreSlugRoute: ExploreSlugRoute,
-}
-
-const ExploreRouteWithChildren =
-  ExploreRoute._addFileChildren(ExploreRouteChildren)
-
 interface MessagesRouteChildren {
   MessagesBookingIdRoute: typeof MessagesBookingIdRoute
   MessagesIndexRoute: typeof MessagesIndexRoute
@@ -2205,10 +2503,10 @@ const rootRouteChildren: RootRouteChildren = {
   BecomeAGuideRoute: BecomeAGuideRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,
-  ExploreRoute: ExploreRouteWithChildren,
   FaqRoute: FaqRoute,
   GuideRoute: GuideRoute,
   GuidesRoute: GuidesRoute,
+  HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
   MessagesRoute: MessagesRouteWithChildren,
@@ -2225,24 +2523,32 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ToursRoute: ToursRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  WalletRoute: WalletRoute,
   WishlistRoute: WishlistRoute,
   ApiChatRoute: ApiChatRoute,
   ApiGuideAiRoute: ApiGuideAiRoute,
   BookSlugRoute: BookSlugRoute,
+  CardSlugRoute: CardSlugRoute,
   DiaryIdRoute: DiaryIdRoute,
+  ExploreSlugRoute: ExploreSlugRoute,
   GuidesGuideIdRoute: GuidesGuideIdRoute,
   InviteTokenRoute: InviteTokenRoute,
   SpotlightIdRoute: SpotlightIdRoute,
   ToursSlugRoute: ToursSlugRoute,
+  TripCodeRoute: TripCodeRoute,
   BookIndexRoute: BookIndexRoute,
+  DiaryIndexRoute: DiaryIndexRoute,
+  ExploreIndexRoute: ExploreIndexRoute,
   ApiEarningsReportRoute: ApiEarningsReportRoute,
   ApiPublicSiteLanguagesRoute: ApiPublicSiteLanguagesRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
+  ApiPublicHooksAboutMeRoute: ApiPublicHooksAboutMeRoute,
   ApiPublicHooksAllReelsRoute: ApiPublicHooksAllReelsRoute,
   ApiPublicHooksApplyReferralRoute: ApiPublicHooksApplyReferralRoute,
   ApiPublicHooksBookingRemindersRoute: ApiPublicHooksBookingRemindersRoute,
   ApiPublicHooksBookingReviewsRoute: ApiPublicHooksBookingReviewsRoute,
   ApiPublicHooksCalendarRemindersRoute: ApiPublicHooksCalendarRemindersRoute,
+  ApiPublicHooksCancelBookingRoute: ApiPublicHooksCancelBookingRoute,
   ApiPublicHooksChatNotificationsRoute: ApiPublicHooksChatNotificationsRoute,
   ApiPublicHooksClientAiRoute: ApiPublicHooksClientAiRoute,
   ApiPublicHooksCreateBookingRoute: ApiPublicHooksCreateBookingRoute,
@@ -2251,13 +2557,19 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksEmergencyContactsRoute: ApiPublicHooksEmergencyContactsRoute,
   ApiPublicHooksExpireBookingsRoute: ApiPublicHooksExpireBookingsRoute,
   ApiPublicHooksFeaturedReelsRoute: ApiPublicHooksFeaturedReelsRoute,
+  ApiPublicHooksFillTourRoute: ApiPublicHooksFillTourRoute,
   ApiPublicHooksGenerateStatementsRoute: ApiPublicHooksGenerateStatementsRoute,
   ApiPublicHooksGenerateTourDescriptionRoute:
     ApiPublicHooksGenerateTourDescriptionRoute,
   ApiPublicHooksGoogleOauthCallbackRoute:
     ApiPublicHooksGoogleOauthCallbackRoute,
   ApiPublicHooksGuideAiRoute: ApiPublicHooksGuideAiRoute,
+  ApiPublicHooksGuideBookingRoute: ApiPublicHooksGuideBookingRoute,
   ApiPublicHooksGuideReelsRoute: ApiPublicHooksGuideReelsRoute,
+  ApiPublicHooksGuideTipCheckRoute: ApiPublicHooksGuideTipCheckRoute,
+  ApiPublicHooksGuideTripLinkRoute: ApiPublicHooksGuideTripLinkRoute,
+  ApiPublicHooksGuideTripPhotoRoute: ApiPublicHooksGuideTripPhotoRoute,
+  ApiPublicHooksGuideVoiceRoute: ApiPublicHooksGuideVoiceRoute,
   ApiPublicHooksLocalEventsRoute: ApiPublicHooksLocalEventsRoute,
   ApiPublicHooksMyEarningsSummaryRoute: ApiPublicHooksMyEarningsSummaryRoute,
   ApiPublicHooksMyGuidePostSignedUrlsRoute:
@@ -2276,6 +2588,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksMyVerificationRoute: ApiPublicHooksMyVerificationRoute,
   ApiPublicHooksPriceQuoteRoute: ApiPublicHooksPriceQuoteRoute,
   ApiPublicHooksRequestPayoutRoute: ApiPublicHooksRequestPayoutRoute,
+  ApiPublicHooksRespondProposalRoute: ApiPublicHooksRespondProposalRoute,
   ApiPublicHooksRetranslateTourRoute: ApiPublicHooksRetranslateTourRoute,
   ApiPublicHooksSubmitIdentityRoute: ApiPublicHooksSubmitIdentityRoute,
   ApiPublicHooksSubmitIntroVideoRoute: ApiPublicHooksSubmitIntroVideoRoute,
@@ -2293,6 +2606,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksUpdatePayoutDetailsRoute,
   ApiPublicHooksUpsertTourRoute: ApiPublicHooksUpsertTourRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
+  ApiPublicToursAvailabilityRoute: ApiPublicToursAvailabilityRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

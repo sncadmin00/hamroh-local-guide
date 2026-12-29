@@ -1,0 +1,9 @@
+/* Meeting place: a still map with a pin. A tap offers Google or Yandex. */
+.mm{position:relative;height:170px;border-radius:10px;overflow:hidden;background:#e9ebef;color:#0d1424;isolation:isolate}
+.mm-t{position:absolute;left:50%;top:50%;width:0;height:0;filter:grayscale(.85) contrast(1.05)}.mm:hover .mm-t{filter:none}
+.mm-t img{position:absolute;width:256px;height:256px;max-width:none}
+.mm-pin{position:absolute;left:50%;top:50%;width:36px;height:47px;margin:-46px 0 0 -18px;fill:#C9A84C;stroke:#0d1424;stroke-width:1.6;filter:drop-shadow(0 3px 4px rgba(13,20,36,.35));pointer-events:none}.mm-pin circle{fill:#0d1424;stroke:none}
+.mm-b{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.mm-b:focus-visible{outline:3px solid #0d1424;outline-offset:-4px}
+.mm small{position:absolute;right:0;bottom:0;padding:1px 7px;background:rgba(255,255,255,.88);font-size:11px;line-height:1.5}.mm small a{color:inherit}
+.mm-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(13,20,36,.62);pointer-events:none}
+.mm .mm-c a{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:210px;min-height:50px;margin:0;padding:0 18px;border-radius:999px;background:#fff;color:#0d1424;font-weight:700;text-decoration:none}.mm .mm-c a:hover{background:#C9A84C}

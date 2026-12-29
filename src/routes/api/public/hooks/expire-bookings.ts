@@ -1,3 +1,4 @@
+import { isCron } from '@/lib/cron-auth.server'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { enqueueTransactionalEmail } from '@/lib/email/enqueue.server'
@@ -5,15 +6,19 @@ import { sendTelegramMessage } from '@/lib/telegram-notifications.server'
 
 const APP_BASE_URL = 'https://hamrohim.com'
 
+const goneText = (locale: string | null, tour: string, date: string) => {
+  const d = date.split('-').reverse().join('.')
+  const url = `${APP_BASE_URL}/my-bookings`
+  if (locale === 'en') return `The guide did not answer your request in time: ${tour}, ${d}. You can choose another tour: ${url}`
+  if (locale === 'uz') return `Hamroh so'rovingizga o'z vaqtida javob bermadi: ${tour}, ${d}. Boshqa turni tanlashingiz mumkin: ${url}`
+  return `Гид не ответил на вашу заявку вовремя: ${tour}, ${d}. Можно выбрать другой тур: ${url}`
+}
+
 export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const auth = request.headers.get('authorization') ?? request.headers.get('apikey') ?? ''
-        const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : auth.trim()
-        if (!token || token !== process.env.SUPABASE_SERVICE_ROLE_KEY) {
-          return Response.json({ error: 'Forbidden' }, { status: 403 })
-        }
+        if (!(await isCron(request))) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -25,6 +30,29 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
         })
 
         const nowIso = new Date().toISOString()
+
+        // A confirmed tour whose end time has passed took place. Only completed tours reach
+        // the monthly statement, so this must not depend on the tourist leaving a review.
+        const todayUz = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10)
+        const { data: held, error: heldErr } = await supabase
+          .from('bookings')
+          .select('id, date, start_time, duration_minutes')
+          .eq('status', 'confirmed')
+          .lte('date', todayUz)
+          .order('date', { ascending: true })
+          .limit(500)
+        if (heldErr) console.error('completion query failed', heldErr)
+        let completed = 0
+        for (const b of held ?? []) {
+          const start = Date.parse(`${b.date}T${b.start_time ? String(b.start_time).slice(0, 5) : '23:59'}:00+05:00`)
+          const end = start + (b.start_time ? Number(b.duration_minutes ?? 120) : 0) * 60000
+          if (!(end < Date.now())) continue
+          const { error: doneErr } = await supabase
+            .from('bookings').update({ status: 'completed' }).eq('id', b.id).eq('status', 'confirmed')
+          if (doneErr) console.error('completion failed', b.id, doneErr)
+          else completed++
+        }
+
         const { data: bookings, error } = await supabase
           .from('bookings')
           .select('id, guide_id, customer_name, customer_email, customer_telegram_chat_id, experience, date, start_time, locale, slot_id, user_id')
@@ -37,7 +65,7 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
           console.error('expire query failed', error)
           return Response.json({ error: 'Query failed' }, { status: 500 })
         }
-        if (!bookings?.length) return Response.json({ expired: 0 })
+        if (!bookings?.length) return Response.json({ expired: 0, completed })
 
         let expired = 0
         for (const b of bookings) {
@@ -91,8 +119,7 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
               try {
                 await sendTelegramMessage(
                   Number(b.customer_telegram_chat_id),
-                  `⌛ Your booking request for "${b.experience}" on ${b.date} expired because the guide did not respond in time. ` +
-                    `You can choose another guide here: ${APP_BASE_URL}/my-bookings`,
+                  goneText(b.locale as string | null, b.experience as string, b.date as string),
                 )
               } catch (e) {
                 console.error('expire telegram failed', b.id, e)
@@ -103,7 +130,7 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
           }
         }
 
-        return Response.json({ expired })
+        return Response.json({ expired, completed })
       },
     },
   },

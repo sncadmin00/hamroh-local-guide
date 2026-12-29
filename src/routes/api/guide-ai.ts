@@ -171,14 +171,14 @@ export const Route = createFileRoute("/api/guide-ai")({
           execute: async ({ from, to }) => {
             const { data, error } = await userClient
               .from("bookings")
-              .select("total, status, date")
+              .select("tour_price, total, status, date")
               .eq("guide_id", guideId)
               .gte("date", from.slice(0, 10))
               .lte("date", to.slice(0, 10))
               .in("status", ["confirmed", "completed"]);
             if (error) return { error: error.message };
-            const total = (data ?? []).reduce((s, b) => s + Number(b.total ?? 0), 0);
-            return { count: data?.length ?? 0, total_usd: total };
+            const total = (data ?? []).reduce((s, b) => s + Number(b.tour_price ?? b.total ?? 0), 0);
+            return { count: data?.length ?? 0, total_uzs: total };
           },
         });
 

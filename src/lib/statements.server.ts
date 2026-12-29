@@ -8,7 +8,8 @@
  *   - online_payout_to_guide  = sum(guide_payout_amount) where payment_method = 'online'  (we owe guide)
  *   - cash_revenue            = sum(tour_price) where payment_method = 'cash'
  *   - cash_commission_to_us   = sum(commission_amount) where payment_method = 'cash'      (guide owes us)
- *   - net_amount              = online_payout_to_guide - cash_commission_to_us
+ *   - cash_service_fee        = sum(service_fee_amount) where payment_method = 'cash'     (the tourist paid it to the guide, guide owes us)
+ *   - net_amount              = online_payout_to_guide - cash_commission_to_us - cash_service_fee
  *
  * direction:
  *   - 'payout'  net > 0   (we pay guide)
@@ -20,6 +21,8 @@
  * and bookings get their `statement_id` linked.
  */
 
+import { sum } from "@/lib/money";
+import { createNotification } from "@/lib/notifications.server";
 import { sendTelegramMessage } from "@/lib/telegram-notifications.server";
 
 type AnySupabase = any;
@@ -51,7 +54,7 @@ export async function generateStatementsForPeriod(
   const { data: bookings, error } = await supabase
     .from("bookings")
     .select(
-      "id, guide_id, payment_method, tour_price, total, commission_amount, guide_payout_amount, status",
+      "id, guide_id, payment_method, tour_price, total, commission_amount, service_fee_amount, guide_payout_amount, status",
     )
     .eq("status", "completed")
     .gte("date", from)
@@ -67,6 +70,7 @@ export async function generateStatementsForPeriod(
       online_bookings_count: number;
       cash_revenue: number;
       cash_commission_to_us: number;
+      cash_service_fee: number;
       cash_bookings_count: number;
       bookingIds: string[];
     }
@@ -80,6 +84,7 @@ export async function generateStatementsForPeriod(
       online_bookings_count: 0,
       cash_revenue: 0,
       cash_commission_to_us: 0,
+      cash_service_fee: 0,
       cash_bookings_count: 0,
       bookingIds: [],
     };
@@ -91,6 +96,7 @@ export async function generateStatementsForPeriod(
     } else {
       cur.cash_revenue += price;
       cur.cash_commission_to_us += Number(b.commission_amount ?? 0);
+      cur.cash_service_fee += Number(b.service_fee_amount ?? 0);
       cur.cash_bookings_count += 1;
     }
     cur.bookingIds.push(b.id);
@@ -116,7 +122,7 @@ export async function generateStatementsForPeriod(
   const results: GeneratedStatement[] = [];
 
   for (const [guideId, a] of agg.entries()) {
-    const net = +(a.online_payout_to_guide - a.cash_commission_to_us).toFixed(2);
+    const net = +(a.online_payout_to_guide - a.cash_commission_to_us - a.cash_service_fee).toFixed(2);
     const direction: "payout" | "invoice" | "zero" =
       net > 0 ? "payout" : net < 0 ? "invoice" : "zero";
 
@@ -138,6 +144,7 @@ export async function generateStatementsForPeriod(
       online_bookings_count: a.online_bookings_count,
       cash_revenue: +a.cash_revenue.toFixed(2),
       cash_commission_to_us: +a.cash_commission_to_us.toFixed(2),
+      cash_service_fee: +a.cash_service_fee.toFixed(2),
       cash_bookings_count: a.cash_bookings_count,
       net_amount: net,
       direction,
@@ -190,17 +197,15 @@ export async function generateStatementsForPeriod(
   return results;
 }
 
-function fmtMoney(n: number): string {
-  return Math.round(n).toLocaleString("en-US") + " UZS";
-}
-
-function periodLabel(year: number, month: number): string {
-  return `${String(month).padStart(2, "0")}/${year}`;
-}
+const NOTE = {
+  ru: { head: "Расчёт с Hamroh за", pay: "К оплате", got: "Вы получите", till: "Срок до", none: "Оплачивать ничего не нужно." },
+  uz: { head: "Hamroh bilan hisob-kitob", pay: "To'lash kerak", got: "Siz olasiz", till: "Muddati", none: "Hech narsa to'lash kerak emas." },
+  en: { head: "Your Hamroh statement for", pay: "To pay", got: "You will receive", till: "Due by", none: "Nothing to pay." },
+} as const;
 
 /**
- * Notify a guide on Telegram about a new monthly statement.
- * Returns true if the message was sent.
+ * Tell a guide about a new monthly statement: bell, then Telegram.
+ * Returns true if the Telegram message was sent.
  */
 export async function notifyGuideStatement(
   supabase: AnySupabase,
@@ -208,15 +213,32 @@ export async function notifyGuideStatement(
   year: number,
   month: number,
 ): Promise<boolean> {
-  // Find guide.user_id → telegram_accounts.telegram_chat_id
   const { data: guide } = await supabase
     .from("guides")
-    .select("user_id, name")
+    .select("user_id, locale")
     .eq("id", stmt.guide_id)
     .maybeSingle();
   const userId = (guide as any)?.user_id;
   if (!userId) return false;
 
+  const raw = (guide as any)?.locale;
+  const lang: "ru" | "uz" | "en" = raw === "uz" || raw === "en" ? raw : "ru";
+  const t = NOTE[lang];
+  const period = `${String(month).padStart(2, "0")}.${year}`;
+  const due = new Date(Date.UTC(year, month, 10)).toISOString().slice(0, 10).split("-").reverse().join(".");
+  const head = `<b>${t.head} ${period}</b>\n`;
+  const text =
+    stmt.direction === "zero"
+      ? head + t.none
+      : `${head}${stmt.direction === "invoice" ? t.pay : t.got}: <b>${sum(Math.abs(stmt.net_amount), lang)}</b>\n${t.till} ${due}`;
+  // The bell first: a guide may not have Telegram connected.
+  await createNotification(supabase, {
+    userId,
+    type: "statement",
+    title: `${t.head} ${period}`,
+    body: stmt.direction === "zero" ? t.none : `${stmt.direction === "invoice" ? t.pay : t.got}: ${sum(Math.abs(stmt.net_amount), lang)}. ${t.till} ${due}`,
+    link: "/guide?view=earnings",
+  });
   const { data: tg } = await supabase
     .from("telegram_accounts")
     .select("telegram_chat_id")
@@ -224,28 +246,6 @@ export async function notifyGuideStatement(
     .maybeSingle();
   const chatId = (tg as any)?.telegram_chat_id;
   if (!chatId) return false;
-
-  const periodStr = periodLabel(year, month);
-  const abs = fmtMoney(Math.abs(stmt.net_amount));
-  let text: string;
-  if (stmt.direction === "payout") {
-    text =
-      `📄 <b>Statement ${stmt.statement_number}</b>\n` +
-      `Period: ${periodStr}\n\n` +
-      `✅ Hamroh owes you: <b>${abs}</b>\n` +
-      `Expected payout by the 10th.`;
-  } else if (stmt.direction === "invoice") {
-    text =
-      `📄 <b>Statement ${stmt.statement_number}</b>\n` +
-      `Period: ${periodStr}\n\n` +
-      `⚠️ You owe Hamroh: <b>${abs}</b>\n` +
-      `Please settle by the 10th.`;
-  } else {
-    text =
-      `📄 <b>Statement ${stmt.statement_number}</b>\n` +
-      `Period: ${periodStr}\n\n` +
-      `Net balance: 0. Nothing to pay either way.`;
-  }
   try {
     return await sendTelegramMessage(chatId, text);
   } catch {
