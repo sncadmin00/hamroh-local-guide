@@ -72,7 +72,7 @@ export const Route = createFileRoute("/tours_/$slug")({
           reviewCount: m.reviews_count,
         };
       }
-      scripts.push({ type: "application/ld+json", children: JSON.stringify(ld) });
+      scripts.push({ type: "application/ld+json", children: JSON.stringify(ld).replace(/</g, "\\u003c") });
     }
     return { meta, links: [{ rel: "canonical", href: url }], scripts };
   },

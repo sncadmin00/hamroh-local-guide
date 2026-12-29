@@ -51,7 +51,7 @@ export const Route = createFileRoute("/explore/$slug")({
             url: "https://hamrohim.com",
           },
           mainEntityOfPage: url,
-        }),
+        }).replace(/</g, "\\u003c"),
       });
     }
     return {

@@ -52,7 +52,7 @@ export const Route = createFileRoute("/guides_/$guideId")({
           reviewCount: m.reviews,
         };
       }
-      scripts.push({ type: "application/ld+json", children: JSON.stringify(ld) });
+      scripts.push({ type: "application/ld+json", children: JSON.stringify(ld).replace(/</g, "\\u003c") });
     }
     return {
       meta: [

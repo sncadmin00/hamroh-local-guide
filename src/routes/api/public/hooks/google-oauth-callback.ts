@@ -16,16 +16,18 @@ export const Route = createFileRoute("/api/public/hooks/google-oauth-callback")(
         const state = url.searchParams.get("state");
         const error = url.searchParams.get("error");
 
+        const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
         const returnHtml = (msg: string, ok: boolean) =>
           new Response(
             `<!doctype html><meta charset="utf-8"><title>Google Calendar</title>
             <style>body{font-family:system-ui;background:#0a0a0a;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;text-align:center}a{color:#60a5fa}</style>
-            <div><h1>${ok ? "✅ Connected" : "⚠️ Error"}</h1><p>${msg}</p><p><a href="/guide">← Back to portal</a></p></div>
+            <div><h1>${ok ? "✅ Connected" : "⚠️ Error"}</h1><p>${esc(msg)}</p><p><a href="/guide">← Back to portal</a></p></div>
             <script>setTimeout(()=>location.href="/guide?gcal=${ok ? "connected" : "error"}",1500)</script>`,
             { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } },
           );
 
-        if (error) return returnHtml(`Google rejected the connection: ${error}`, false);
+        if (error) return returnHtml("Google rejected the connection.", false);
         if (!code || !state) return returnHtml("Missing OAuth parameters", false);
 
         const payload = verifyState(state);

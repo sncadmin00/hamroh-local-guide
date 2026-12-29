@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
             target: "https://hamrohim.com/guides?q={query}",
             "query-input": "required name=query",
           },
-        }),
+        }).replace(/</g, "\\u003c"),
       },
     ],
   }),
