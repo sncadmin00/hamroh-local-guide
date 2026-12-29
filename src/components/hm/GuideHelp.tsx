@@ -16,7 +16,8 @@ export function GuideHelp() {
     queryKey: ["emergency-numbers"], staleTime: 3600000,
     queryFn: async () => (await supabase.from("emergency_contacts").select("phone,label,label_ru,label_uz,label_en").eq("category", "emergency").is("city_id", null).in("kind", ["emergency", "ambulance", "tourist_police", "police"]).order("sort_order").limit(4)).data ?? [],
   });
-  const numbers = own.data?.length ? own.data.map((x) => ({ phone: x.phone, text: x[`label_${lang}`] || x.label })) : [{ phone: "112", text: c("n112") }, { phone: "103", text: c("n103") }, { phone: "1173", text: c("n1173") }];
+  const more = (own.data ?? []).map((x) => ({ phone: x.phone, text: x[`label_${lang}`] || x.label })).filter((x) => !["112", "103", "1173"].includes(x.phone.replace(/\D/g, "")));
+  const numbers = [{ phone: "112", text: c("n112") }, { phone: "103", text: c("n103") }, { phone: "1173", text: c("n1173") }, ...more];
   const b: Any = coming(g)[0];
   return (
     <div className="scr"><div className="in c2">

@@ -206,7 +206,7 @@ export function Home({ data, open, openList, search }: { data: HomeData; open: O
         {rest}
         {badges}
         {early ? null : day}
-        {user === null ? <Link className="nE" to="/become-a-guide"><span><b>{w("becomeGuide")}</b><small>{w("zero")}</small></span><Icon n="go" /></Link> : null}
+        {user === null ? <CabLink className="nE" to={{ page: "be" }}><span><b>{w("becomeGuide")}</b><small>{w("zero")}</small></span><Icon n="go" /></CabLink> : null}
       </main>
       <Footer credits />
       {trip ? <TripSheet cities={tripCities.filter((c) => c.id in s.plan || cities.includes(c))} photo={data.photo} close={() => setTrip(false)} /> : null}

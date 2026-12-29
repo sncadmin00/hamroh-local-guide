@@ -1,3 +1,4 @@
+import { NotFound } from "@/components/NotFound";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Stage } from "@/components/hm/Stage";
 import { getPublicServiceFeeRate } from "@/lib/earnings.functions";
@@ -70,7 +71,7 @@ export const Route = createFileRoute("/tours_/$slug")({
     return { meta, links: [{ rel: "canonical", href: url }], scripts };
   },
   component: TourDetailPage,
-  errorComponent: ({ error }) => <div className="p-8 text-sm text-destructive">{error instanceof Error ? error.message : String(error)}</div>,
+  errorComponent: () => <NotFound failed />,
   // Answered with 404. The page itself says it in the visitor's language and still opens for the signed-in owner.
   notFoundComponent: TourDetailPage,
 });

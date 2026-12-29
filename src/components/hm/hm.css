@@ -1095,6 +1095,7 @@
   line-height: 1;
 }
 .hm.hm .sg {
+  flex-direction: row;
   display: flex;
   background: #eaf2f8;
   border-radius: 22px;
@@ -2219,7 +2220,7 @@
   border-top: 1px solid var(--line);
 }
 .hm .tvL :where(.hm-letter),
-.hm .tvL img {
+.hm .tvL :is(img, .hm-letter) {
   width: 62px;
   height: 62px;
   border-radius: 17px;
@@ -4080,7 +4081,7 @@
     border-bottom: 1px solid var(--line);
   }
   .hm .tvL :where(.hm-letter),
-  .hm .tvL img {
+.hm .tvL :is(img, .hm-letter) {
     width: 84px;
     height: 84px;
   }

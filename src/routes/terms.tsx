@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegalPage } from "@/components/LegalPage";
-import { LEGAL } from "@/lib/legal-content";
+import { Stage } from "@/components/hm/Stage";
 
 const URL = "https://hamrohim.com/terms";
 
@@ -15,5 +14,5 @@ export const Route = createFileRoute("/terms")({
     ],
     links: [{ rel: "canonical", href: URL }],
   }),
-  component: () => <LegalPage doc={LEGAL.terms} />,
+  component: () => <Stage cab={{ page: "terms" }} />,
 });

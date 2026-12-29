@@ -1,3 +1,4 @@
+import { NotFound } from "@/components/NotFound";
 import { createFileRoute } from "@tanstack/react-router";
 import { Stage } from "@/components/hm/Stage";
 
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/guides")({
     links: [{ rel: "canonical", href: "https://hamrohim.com/guides" }],
   }),
   component: GuidesRoute,
-  errorComponent: ({ error }) => <div className="p-8 text-sm text-destructive">{error instanceof Error ? error.message : String(error)}</div>,
+  errorComponent: () => <NotFound failed />,
 });
 
 function GuidesRoute() {

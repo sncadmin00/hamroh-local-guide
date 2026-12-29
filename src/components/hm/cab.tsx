@@ -2,15 +2,20 @@ import { createContext, useContext, useEffect, type MouseEvent, type ReactNode }
 import { useNavigate } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 
-export type CabPage = "trip" | "fav" | "diary" | "wallet" | "bell" | "me" | "help" | "sup" | "book";
+export type CabPage = "trip" | "fav" | "diary" | "wallet" | "bell" | "me" | "help" | "sup" | "book" | InfoPage;
+/** Open to everybody: signing in, becoming a guide and the information. */
+export type InfoPage = "login" | "reset" | "be" | "about" | "faq" | "use" | "terms" | "privacy" | "refund" | "offer" | "ask" | "erase";
 /** One page of the cabinet: `b` is the booking opened in "My bookings" or what is open in the guidebook (`city.samarkand`, or `places`: the list of places), `w` a smaller window inside the page, `f` an open folder of favourites (`none`: cards without a folder). */
 export type Cab = { page: CabPage; b?: string; w?: "cancel" | "map" | "share" | "delete"; f?: string };
 
-const PATH: Record<CabPage, string> = { trip: "/my-bookings", fav: "/wishlist", diary: "/diary", wallet: "/wallet", bell: "/notifications", me: "/settings", help: "/help", sup: "/help", book: "/explore" };
+const PATH: Record<CabPage, string> = { trip: "/my-bookings", fav: "/wishlist", diary: "/diary", wallet: "/wallet", bell: "/notifications", me: "/settings", help: "/help", sup: "/help", book: "/explore",
+  login: "/login", reset: "/reset-password", be: "/become-a-guide", about: "/about", faq: "/faq", use: "/how-it-works", terms: "/terms", privacy: "/privacy", refund: "/refund-policy", offer: "/offer", ask: "/contact", erase: "/delete-account" };
 export const PAGES = Object.keys(PATH) as CabPage[];
 export const WINDOWS = ["cancel", "map", "share", "delete"] as const;
 /** Pages a guest can see without signing in. */
-export const OPEN_PAGES: CabPage[] = ["fav", "help", "book"];
+export const OPEN_PAGES: CabPage[] = ["fav", "help", "book", "login", "reset", "be", "about", "faq", "use", "terms", "privacy", "refund", "offer", "ask", "erase"];
+/** The application itself needs an account, the page about it does not. */
+export const needsUser = (c: Cab) => !OPEN_PAGES.includes(c.page) || (c.page === "be" && !!c.b);
 /** What can be opened inside the guidebook. */
 export const BOOK_KINDS = ["city", "story", "fact", "place"] as const;
 
@@ -18,6 +23,7 @@ export const BOOK_KINDS = ["city", "story", "fact", "place"] as const;
 export const cabPath = (c: Cab) => {
   if (c.page === "book" && c.b === "places") return "/places";
   const q = new URLSearchParams();
+  if (c.page === "login" || c.page === "be") { if (c.b) q.set(c.page === "login" ? "redirect" : c.b === "form" ? "form" : "certificate", c.page === "login" ? c.b : "1"); return PATH[c.page] + (c.b ? `?${q}` : ""); }
   if (c.b && c.page === "book") { const i = c.b.indexOf("."); q.set(c.b.slice(0, i), c.b.slice(i + 1)); }
   else if (c.b) q.set("b", c.b);
   if (c.w) q.set("w", c.w);
@@ -37,12 +43,12 @@ export const CabContext = createContext<{ user: User | null | undefined; open: O
 
 export function CabLink({ to, className, children, onClick, label, current, replace }: { to: Cab; className?: string; children: ReactNode; onClick?: () => void; label?: string; current?: boolean; replace?: boolean }) {
   const home = useContext(CabContext);
-  const guest = home?.user === null && !OPEN_PAGES.includes(to.page);
+  const guest = home?.user === null && needsUser(to);
   const go = (e: MouseEvent) => {
     onClick?.();
-    if (!home || guest || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (!home || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    home.open(to, replace);
+    home.open(guest ? { page: "login", b: cabPath(to) } : to, replace);
   };
   // Without the home page around, the cabinet page itself asks a guest to sign in.
   return <a className={className} href={guest ? loginFor(cabPath(to)) : cabPath(to)} aria-label={label} aria-current={current ? "page" : undefined} onClick={go}>{children}</a>;

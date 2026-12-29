@@ -1,3 +1,4 @@
+import { NotFound } from "@/components/NotFound";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Stage } from "@/components/hm/Stage";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,11 +65,7 @@ export const Route = createFileRoute("/guides_/$guideId")({
     };
   },
   component: GuideRoute,
-  errorComponent: ({ error }) => (
-    <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
-      Couldn't load the guide: {error instanceof Error ? error.message : String(error)}
-    </div>
-  ),
+  errorComponent: () => <NotFound failed />,
   // Answered with 404; the window says it in the visitor's language.
   notFoundComponent: GuideRoute,
 });

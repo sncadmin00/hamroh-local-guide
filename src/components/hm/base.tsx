@@ -3,6 +3,7 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { WORDS, type Word } from "./words";
 
 const PATHS = {
+  plug: "M9 3v5M15 3v5M6.500 8h11v3.500a5.500 5.500 0 01-11 0zM12 17v4",
   ord: "M8 5v14M8 19l-3.500-3.500M8 19l3.500-3.500M16 19V5M16 5l-3.500 3.500M16 5l3.500 3.500",
   mnu: "M4 7h16M4 12h16M4 17h10",
   hrt: "M12 20.300S3.500 15.300 3.500 9.200A4.600 4.600 0 0112 6.900a4.600 4.600 0 018.500 2.300c0 6.100-8.500 11.100-8.500 11.100z",
@@ -143,7 +144,7 @@ export const CITY_PHOTO: Record<string, string> = { samarkand: "/hm/registan.web
 const DRAWN: Record<string, string> = { bukhara: "buhara", khiva: "hiva" };
 const HAS_DRAWING = new Set(["andijan", "bukhara", "fergana", "khiva", "kokand", "margilan", "muynak", "namangan", "nukus", "nurata", "rishtan", "samarkand", "shahrisabz", "tashkent", "termez"]);
 export const cityDrawing = (slug: string) => (HAS_DRAWING.has(slug) ? `/hm/g-${DRAWN[slug] ?? slug}.webp` : "/hm/o-metka.webp");
-export const CATEGORY_WORDS: Record<string, Word> = { gastro: "food", mountains: "mountains", "old-city": "history", crafts: "crafts", culture: "culture", photo: "photo" };
+export const CATEGORY_WORDS: Record<string, Word> = { "history-heritage": "history", "food-culture": "food", "local-life": "localLife", "city-tours": "cityTours", "nature-adventure": "nature", gastro: "food", mountains: "mountains", "old-city": "history", crafts: "crafts", culture: "culture", photo: "photo" };
 export const categoryName = (slug: string, fallback: string, lang: Lang) => (CATEGORY_WORDS[slug] ? word(lang, CATEGORY_WORDS[slug]) : fallback);
 
 const LANGS: Record<string, [string, string, string]> = {

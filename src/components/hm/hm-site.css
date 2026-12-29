@@ -462,7 +462,7 @@ html.hm-lock {
   background: var(--teal);
   color: #fff;
 }
-.hm .am label:has(:checked) {
+.hm.hm .am label:has(:checked) {
   background: var(--teal);
   color: #fff;
   box-shadow: none;

@@ -2,7 +2,7 @@ import { FolderHost } from "./Folders";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { YesWin } from "./BookWin";
-import { CabContext, cabPath, OPEN_PAGES, useSignIn, type Cab, type OpenCab } from "./cab";
+import { CabContext, cabPath, needsUser, useSignIn, type Cab, type OpenCab } from "./cab";
 import type { Open } from "./Cards";
 import { CityArches, Home, toggleCity, useHome } from "./Home";
 import { Search } from "./Search";
@@ -32,7 +32,7 @@ export function Stage({ view = null, cab, q }: { view?: View | null; cab?: Cab; 
 
   // The cabinet belongs to a signed-in visitor; saved tours and help are open to everybody.
   const slug = view?.ask ? router.state.location.href : null;
-  useSignIn(cab && !OPEN_PAGES.includes(cab.page) ? cabPath(cab) : slug, data.user);
+  useSignIn(cab && needsUser(cab) ? cabPath(cab) : slug, data.user);
 
   const home = (s: { tour?: string; guide?: string; list?: "tours" | "guides" }) => ({ to: "/" as const, search: s, resetScroll: false });
   const mask = (v: { tour?: string; guide?: string; list?: "tours" | "guides" }) =>

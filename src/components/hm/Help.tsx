@@ -1,6 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { first, Icon, Obj, Pic, useWords } from "./base";
 import { CabLink } from "./cab";
@@ -16,7 +15,8 @@ export function HelpPage({ data: { mine } }: Room) {
     queryKey: ["emergency-numbers"], staleTime: 3600000,
     queryFn: async () => (await supabase.from("emergency_contacts").select("phone,label,label_ru,label_uz,label_en").eq("category", "emergency").is("city_id", null).in("kind", ["emergency", "ambulance", "tourist_police", "police"]).order("sort_order").limit(4)).data ?? [],
   });
-  const numbers = own.data?.length ? own.data.map((x) => ({ phone: x.phone, text: x[`label_${lang}`] || x.label })) : [{ phone: "112", text: c("n112") }, { phone: "103", text: c("n103") }, { phone: "1173", text: c("n1173") }];
+  const more = (own.data ?? []).map((x) => ({ phone: x.phone, text: x[`label_${lang}`] || x.label })).filter((x) => !["112", "103", "1173"].includes(x.phone.replace(/\D/g, "")));
+  const numbers = [{ phone: "112", text: c("n112") }, { phone: "103", text: c("n103") }, { phone: "1173", text: c("n1173") }, ...more];
   const b = mine.next.find((x) => x.status === "confirmed") ?? mine.next[0];
   return (
     <div className="scr"><div className="in c2">
@@ -26,7 +26,7 @@ export function HelpPage({ data: { mine } }: Room) {
         <CabLink className="uR" to={{ page: "sup" }}><i className="o_"><Obj n="pismo" /></i><span><b>{c("writeUs")}</b></span><Icon n="go" /></CabLink>
         {b?.tour?.meeting_point ? <CabLink className="uR" to={{ page: "trip", b: b.id, w: "map" }}><i className="o_"><Obj n="metka" /></i><span><b>{w("meeting")}</b><small>{b.tour.meeting_point}</small></span><Icon n="go" /></CabLink> : null}
         {b ? <CabLink className="uR" to={{ page: "trip", b: b.id }}><i><Pic src={b.guide.photo_url} name={b.guide.name} /></i><span><b>{first(b.guide.name)}</b><small>{c("guideChat")}</small></span><Icon n="go" /></CabLink>
-          : <Link className="uR" to="/how-it-works"><i className="o_"><Obj n="sunduk" /></i><span><b>{w("useful")}</b></span><Icon n="go" /></Link>}
+          : <CabLink className="uR" to={{ page: "use" }}><i className="o_"><Obj n="sunduk" /></i><span><b>{w("useful")}</b></span><Icon n="go" /></CabLink>}
       </div>
     </div></div>
   );

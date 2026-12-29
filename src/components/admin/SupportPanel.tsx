@@ -105,7 +105,7 @@ export function SupportPanel({ bookings, toBooking }: { bookings: AdminBooking[]
               <button type="button" className="hc-ln" disabled={busy} onClick={() => void finish()}>{(t.closed ? T.again : T.close)[lang]}</button>
             </div>
           </header>
-          <div className="sg" ref={log} role="log" tabIndex={0} aria-label={t.name || T.nobody[lang]}>{t.lines.map((m) => <p key={m.id} className={m.from_team ? "me" : undefined}>{m.body}<small>{stamp(m.created_at, lang)}</small></p>)}</div>
+          <div className="sup-log" ref={log} role="log" tabIndex={0} aria-label={t.name || T.nobody[lang]}>{t.lines.map((m) => <p key={m.id} className={m.from_team ? "me" : undefined}>{m.body}<small>{stamp(m.created_at, lang)}</small></p>)}</div>
           <form onSubmit={(e) => void send(e)}>
             <textarea rows={1} maxLength={4000} value={text} aria-label={T.answer[lang]} placeholder={T.answer[lang]} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
             <button className="hh-btn" disabled={busy} aria-label={T.send[lang]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>

@@ -31,11 +31,11 @@ export const userName = (u: User) => {
 
 export const LANGS: [Lang, string, string][] = [["ru", "RU", "Русский"], ["uz", "UZ", "Özbekça"], ["en", "EN", "English"]];
 /** `to`: another page; `cab`: a page of the cabinet, opened over the home page. */
-type Item = { to?: "/guides" | "/how-it-works"; cab?: CabPage; b?: string; word: Word; art: string };
+type Item = { to?: "/guides"; cab?: CabPage; b?: string; word: Word; art: string };
 const ITEMS: Item[] = [
   { cab: "book", word: "guidebook", art: "aist" }, { to: "/guides", word: "guides", art: "doppi" }, { cab: "book", b: "places", word: "places", art: "astrolyabiya" },
   { cab: "trip", word: "myBookings", art: "klyuch" }, { cab: "fav", word: "saved", art: "granat" }, { cab: "diary", word: "diary", art: "dnevnik" },
-  { cab: "wallet", word: "wallet", art: "koshelek" }, { to: "/how-it-works", word: "useful", art: "sunduk" }, { cab: "bell", word: "notifications", art: "kolokol" },
+  { cab: "wallet", word: "wallet", art: "koshelek" }, { cab: "use", word: "useful", art: "sunduk" }, { cab: "bell", word: "notifications", art: "kolokol" },
 ];
 
 export function Header({ greet, mini }: { greet?: boolean; mini?: { text: string; open: () => void } }) {

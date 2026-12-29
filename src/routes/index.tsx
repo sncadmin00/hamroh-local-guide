@@ -44,13 +44,13 @@ export const Route = createFileRoute("/")({
             target: "https://hamrohim.com/?q={query}",
             "query-input": "required name=query",
           },
-        }).replace(/</g, "\\u003c"),
+        }),
       },
     ],
   }),
   component: HomeRoute,
-  errorComponent: ({ error }) => <div className="p-8 text-sm text-destructive">{error instanceof Error ? error.message : String(error)}</div>,
-  notFoundComponent: NotFound,
+  errorComponent: () => <NotFound failed />,
+  notFoundComponent: () => <NotFound />,
 });
 
 function HomeRoute() {

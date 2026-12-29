@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
 import { Skyline, useWords } from "./base";
+import { CabLink } from "./cab";
 import "./hm.css";
 import "./hm-site.css";
 
@@ -13,10 +13,10 @@ export function Footer({ credits }: { credits?: boolean }) {
     <footer className="nF">
       <Skyline />
       <nav aria-label={w("aboutService")}>
-        <Link to="/about">{w("about")}</Link><Link to="/terms">{w("terms")}</Link><Link to="/support">{w("support")}</Link>
+        <CabLink to={{ page: "about" }}>{w("about")}</CabLink><CabLink to={{ page: "terms" }}>{w("terms")}</CabLink><CabLink to={{ page: "ask" }}>{w("support")}</CabLink>
       </nav>
       <nav className="hm-legal" aria-label={w("terms")}>
-        <Link to="/faq">{w("faq")}</Link><Link to="/privacy">{w("privacy")}</Link><Link to="/refund-policy">{w("refunds")}</Link><Link to="/offer">{w("offer")}</Link><Link to="/delete-account">{w("deleteAccount")}</Link>
+        <CabLink to={{ page: "faq" }}>{w("faq")}</CabLink><CabLink to={{ page: "privacy" }}>{w("privacy")}</CabLink><CabLink to={{ page: "refund" }}>{w("refunds")}</CabLink><CabLink to={{ page: "offer" }}>{w("offer")}</CabLink><CabLink to={{ page: "erase" }}>{w("deleteAccount")}</CabLink>
         <a href="mailto:hello@hamrohim.com">hello@hamrohim.com</a>
       </nav>
       {credits ? (

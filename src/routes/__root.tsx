@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -19,26 +18,9 @@ import { Toaster } from "@/components/ui/sonner";
 const SITE_URL = "https://hamrohim.com";
 const OG_IMAGE = `${SITE_URL}${ogDefault}`;
 
-function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
+function ErrorComponent({ error }: { error: unknown }) {
   console.error(error);
-  const router = useRouter();
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="font-display text-2xl">Something went wrong</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Please try again.</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <button
-            onClick={() => { router.invalidate(); reset(); }}
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
-          >
-            Try again
-          </button>
-          <a href="/" className="rounded-full border border-input px-5 py-2.5 text-sm font-medium">Home</a>
-        </div>
-      </div>
-    </div>
-  );
+  return <NotFound failed />;
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
