@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { TelegramLoginButton } from "@/components/TelegramLoginButton";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/analytics";
@@ -136,7 +135,6 @@ export function SignInPage({ redirect }: { redirect?: string }) {
           <button type="button" className="bt" onClick={() => void provider("google")}>Google</button>
           <button type="button" className="nB" onClick={() => void provider("apple")}>Apple</button>
           <button type="button" className="nB" onClick={() => { clear(); setForm(true); }}>Email</button>
-          <TelegramLoginButton mode="signin" />
         </>
       )}
     </div></div>
