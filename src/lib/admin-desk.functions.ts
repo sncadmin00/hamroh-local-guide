@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createNotification } from "@/lib/notifications.server";
-import { bookingDetailsText, sendTelegramMessage } from "@/lib/telegram-notifications.server";
+import { dayTime, emailGuide } from "@/lib/email/notice.server";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
 
 /* Admin desk: reminders to guides, decisions on guide applications. */
@@ -19,7 +19,6 @@ const PUBLIC_BUCKET = "guide-photos";
 
 type Locale = "ru" | "uz" | "en";
 const localeOf = (l: string | null | undefined): Locale => (l === "uz" || l === "en" ? l : "ru");
-const html = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
 const T = {
@@ -37,11 +36,6 @@ const T = {
 async function assertAdmin(userId: string) {
   const { data: isAdmin } = await supabaseAdmin.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (!isAdmin) throw new Error("Forbidden");
-}
-
-async function chatOf(userId: string) {
-  const { data } = await supabaseAdmin.from("telegram_accounts").select("telegram_chat_id").eq("user_id", userId).maybeSingle();
-  return data?.telegram_chat_id ?? null;
 }
 
 async function bookingWithGuide(id: string) {
@@ -128,23 +122,14 @@ export const remindGuideAboutBooking = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
 
-    let telegram = false;
-    try {
-      telegram = await sendTelegramMessage(await chatOf(guide.user_id), bookingDetailsText({
-        title,
-        customerName: b.customer_name,
-        guideName: guide.name,
-        experience: b.experience,
-        date: b.date,
-        startTime: b.start_time,
-        guests: b.guests,
-        status: b.status,
-        url: `${APP_BASE_URL}/guide?view=requests`,
-      }));
-    } catch (e) {
-      console.error("booking reminder telegram failed", e);
-    }
-    return { ok: true, telegram };
+    const email = await emailGuide(guide.user_id, {
+      title,
+      lines: [b.experience, dayTime(b.date, b.start_time), b.customer_name],
+      url: `${APP_BASE_URL}/guide?view=requests`,
+      locale: localeOf(guide.locale),
+      key: `booking-remind-${b.id}-${Date.now()}`,
+    });
+    return { ok: true, email };
   });
 
 /** updateBookingStatus tells only the traveller. After an admin cancels, the guide hears about it here, once. */
@@ -170,22 +155,13 @@ export const tellGuideBookingCancelled = createServerFn({ method: "POST" })
       body: [b.experience, b.cancellation_reason].filter(Boolean).join(". "),
       link: "/guide?view=requests",
     });
-    try {
-      await sendTelegramMessage(await chatOf(guide.user_id), bookingDetailsText({
-        title,
-        customerName: b.customer_name,
-        guideName: guide.name,
-        experience: b.experience,
-        date: b.date,
-        startTime: b.start_time,
-        guests: b.guests,
-        status: b.status,
-        reason: b.cancellation_reason ?? undefined,
-        url: `${APP_BASE_URL}/guide?view=requests`,
-      }));
-    } catch (e) {
-      console.error("booking cancelled telegram failed", e);
-    }
+    await emailGuide(guide.user_id, {
+      title,
+      lines: [b.experience, dayTime(b.date, b.start_time), b.customer_name, b.cancellation_reason],
+      url: `${APP_BASE_URL}/guide?view=requests`,
+      locale: localeOf(guide.locale),
+      key: `booking-cancelled-guide-${b.id}`,
+    });
     return { ok: true };
   });
 
@@ -351,11 +327,6 @@ export const declineGuideApplication = createServerFn({ method: "POST" })
         body: data.reason,
         link: "/become-a-guide",
       });
-      try {
-        await sendTelegramMessage(await chatOf(app.user_id), `<b>${title}</b>\n${html(data.reason)}\n${APP_BASE_URL}/become-a-guide`);
-      } catch (e) {
-        console.error("application declined telegram failed", e);
-      }
     }
     let email = false;
     if (app.email) {
@@ -394,14 +365,9 @@ export const askGuideCertificate = createServerFn({ method: "POST" })
       category: "system",
     });
     if (error) throw new Error(error.message);
-    let telegram = false;
-    try {
-      telegram = await sendTelegramMessage(await chatOf(app.user_id), `<b>${T.certificate.ru}</b>\n${T.certificateText.ru}\n${APP_BASE_URL}${CERTIFICATE_LINK}`);
-    } catch (e) {
-      console.error("certificate request telegram failed", e);
-    }
+    let email = false;
     if (app.email) {
-      await enqueueTransactionalEmail({
+      email = await enqueueTransactionalEmail({
         supabase: supabaseAdmin,
         templateName: "guide-application-status",
         recipientEmail: app.email,
@@ -409,7 +375,7 @@ export const askGuideCertificate = createServerFn({ method: "POST" })
         idempotencyKey: `guide-app-certificate-${app.id}-${Date.now()}`,
       });
     }
-    return { ok: true, telegram };
+    return { ok: true, email };
   });
 
 /** The applicant's own unfinished application: does it still need a certificate? */

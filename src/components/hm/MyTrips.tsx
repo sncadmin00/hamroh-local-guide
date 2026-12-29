@@ -20,17 +20,6 @@ export const isPast = (b: MyTrip) => b.status === "completed" || (b.status === "
 export const offWord = (b: MyTrip): CabWord =>
   b.status === "pending" || b.status === "expired" ? "silent" : b.status === "declined" ? "declined" : b.cancelled_by === "client" ? "byYou" : b.cancelled_by === "guide" ? "byGuide" : "byHamroh";
 
-function Tabs({ page, unread }: { page: "trip" | "fav"; unread: number }) {
-  const { w } = useWords();
-  const { c } = useCabWords();
-  return (
-    <div className="trt"><div className="sg" role="group" aria-label={c("section")}>
-      <CabLink to={{ page: "trip" }} current={page === "trip"} replace>{w("myBookings")}{unread ? <em className="ub" role="img" aria-label={w("newMessage")}>{unread}</em> : null}</CabLink>
-      <CabLink to={{ page: "fav" }} current={page === "fav"} replace>{w("saved")}</CabLink>
-    </div></div>
-  );
-}
-
 function Row({ b, small }: { b: MyTrip; small?: string }) {
   const { lang } = useWords();
   const date = b.date.slice(0, 4) === todayIso().slice(0, 4) ? longDate(b.date, lang) : `${shortDate(b.date, lang)} ${b.date.slice(0, 4)}`;
@@ -59,10 +48,8 @@ export function TripsPage({ data: { mine, catalog } }: Room) {
   const { c } = useCabWords();
   const latest = (a: MyTrip, b: MyTrip) => b.date.localeCompare(a.date);
   const past = mine.all.filter(isPast).sort(latest), off = mine.all.filter(isOff).sort(latest);
-  const unread = mine.all.reduce((n, b) => n + mine.unread(b.id), 0);
   return (
     <div className="scr"><div className="in">
-      <Tabs page="trip" unread={unread} />
       <h2 className="ch2">{w("myBookings")}</h2>
       {mine.failed && !mine.all.length ? <div className="tr0"><Obj n="klyuch" /><p>{w("loadError")}</p><button type="button" className="nB" onClick={mine.retry}>{w("retry")}</button></div>
         : mine.loading ? null : !mine.all.length ? <div className="tr0"><Obj n="klyuch" /><p>{c("noBookings")}</p><Link className="nB" to="/tours">{w("tours")}</Link></div> : null}
@@ -74,11 +61,10 @@ export function TripsPage({ data: { mine, catalog } }: Room) {
   );
 }
 
-export function SavedPage({ cab, data: { mine, catalog }, open, go }: Room) {
+export function SavedPage({ cab, data: { catalog }, open, go }: Room) {
   const { w, lang } = useWords();
   const { c } = useCabWords();
   const wish = useWishlist();
-  const unread = mine.all.reduce((n, b) => n + mine.unread(b.id), 0);
   const tiles = folderTiles(wish, catalog, w("saved"));
   // A guest has no folders, so the cards are shown at once.
   const at = wish.userId ? tiles.find((t) => (t.id ?? "none") === cab.f) : undefined;
@@ -89,7 +75,6 @@ export function SavedPage({ cab, data: { mine, catalog }, open, go }: Room) {
   const things = [...tours.map((t) => ({ type: "tour" as const, id: t.id, name: t.name, city: t.city, photo: t.cover })), ...guides.map((g) => ({ type: "guide" as const, id: g.id, name: g.name, city: g.city, photo: g.photo })), ...places.map((p) => ({ type: "place" as const, id: p.id, name: p.label, city: p.city, photo: p.photo_url }))];
   return (
     <div className="scr"><div className="in">
-      <Tabs page="fav" unread={unread} />
       {at ? (
         <div className="fd_h">
           <CabLink className="fd_b" to={{ page: "fav" }} label={w("back")} replace><Icon n="go" /></CabLink><h2>{at.name}</h2>

@@ -27,8 +27,8 @@ export function EarningsPage() {
   const { busy, run } = useBusy();
   const q = useQuery({ queryKey: ["guide-payouts", uid], queryFn: loadPayouts });
   const pay = q.data, d = pay?.details, kpi = pay?.kpi;
-  const [all, setAll] = useState(false), [pop, setPop] = useState<"" | "way" | "ask" | "code" | "tg">("");
-  const [way, setWay] = useState<string>("bank"), [f, setF] = useState<Record<string, string>>({}), [sum, setSum] = useState(""), [code, setCode] = useState(""), [link, setLink] = useState("");
+  const [all, setAll] = useState(false), [pop, setPop] = useState<"" | "way" | "ask" | "code">("");
+  const [way, setWay] = useState<string>("bank"), [f, setF] = useState<Record<string, string>>({}), [sum, setSum] = useState(""), [code, setCode] = useState("");
   const next = useRef<{ id: string; go: (token: string) => Promise<boolean | void> } | null>(null);
   useEffect(() => { if (d?.method) setWay(d.method); }, [d?.method]);
   const month = recent(g), done = all ? passed(g) : month;
@@ -36,14 +36,9 @@ export function EarningsPage() {
   const free = !!pay?.freeUntil && Date.parse(pay.freeUntil) > Date.now();
   const rate = base ? Math.round((fee / base) * 100) : free ? 0 : pay?.rate == null ? null : Math.round(pay.rate * (pay.rate <= 1 ? 100 : 1));
 
-  /** Every change of money is confirmed with a code from Telegram. */
+  /** Every change of money is confirmed with a code from the email. */
   const confirm = async (purpose: string, go: (token: string) => Promise<boolean | void>) => {
     const r = await hook("payout-step-up/start", { purpose });
-    if (r.status === 409) {
-      const l = await hook("telegram-link-code");
-      if (!l.json?.start_param) return false;
-      setLink(`https://t.me/hamrohbookingbot?start=${l.json.start_param}`); setPop("tg"); return;
-    }
     if (r.status === 429) { toast.error(say("codeMany")); return; }
     if (!r.json?.challenge_id) return false;
     next.current = { id: r.json.challenge_id, go }; setCode(""); setPop("code"); return;
@@ -92,7 +87,6 @@ export function EarningsPage() {
     <button type="button" className="bt" disabled={!!busy} onClick={() => void saveWay()}>{say("save")}</button>{back}
   </Narrow>;
   if (pop === "ask") return <Narrow><h2>{say("payAsk")}</h2><p>{say("payMuch", { s: money(wait, lang) })}</p><label>{say("paySum")}<input inputMode="numeric" maxLength={12} autoComplete="off" value={sum ? digits(Number(sum), lang) : ""} onChange={(e) => setSum(e.target.value.replace(/\D/g, ""))} /></label><button type="button" className="bt" disabled={!!busy} onClick={() => void ask()}>{say("go")}</button>{back}</Narrow>;
-  if (pop === "tg") return <Narrow><h2>{say("tgNeed")}</h2><p>{say("tgHow")}</p><a className="bt" href={link} target="_blank" rel="noopener noreferrer" onClick={() => setPop("")}>{say("tgOpen")}</a>{back}</Narrow>;
   if (pop === "code") return <Narrow><h2>{say("codeSent")}</h2><label>{say("code6")}<input inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></label><button type="button" className="bt" disabled={code.length !== 6 || !!busy} onClick={() => void verify()}>{say("go")}</button>{back}</Narrow>;
 
   const line = (key: string, a: string, b: string, c: string, end?: ReactNode) => <div className="g_e" key={key}><b>{a}</b><span><b>{b}</b><small>{c}</small></span>{end}</div>;

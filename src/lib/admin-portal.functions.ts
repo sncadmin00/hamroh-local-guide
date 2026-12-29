@@ -4,13 +4,13 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createNotification } from "@/lib/notifications.server";
 import { approveRevision, ownPhotoName, rejectRevision, revisionsToCheck } from "@/lib/tour-revision.server";
-import { sendTelegramMessage } from "@/lib/telegram-notifications.server";
+import { emailGuide } from "@/lib/email/notice.server";
 
 const TOUR = {
   live: { ru: "Тур опубликован", uz: "Tur saytga chiqdi", en: "Your tour is live" },
   fix: { ru: "Тур нужно поправить", uz: "Turni tuzatish kerak", en: "Your tour needs a change" },
 };
-/** The guide learns the decision in the bell and in Telegram. A failure here never blocks the decision. */
+/** The guide learns the decision in the bell and by email. A failure here never blocks the decision. */
 async function tellGuideAboutTour(tourId: string, what: keyof typeof TOUR, reason?: string) {
   try {
     const { data } = await supabaseAdmin.from("tours").select("title, slug, guides(user_id, locale)").eq("id", tourId).maybeSingle();
@@ -19,11 +19,7 @@ async function tellGuideAboutTour(tourId: string, what: keyof typeof TOUR, reaso
     const title = TOUR[what][g.locale === "uz" || g.locale === "en" ? g.locale : "ru"];
     const body = reason ? `${data.title}. ${reason}` : data.title;
     await createNotification(supabaseAdmin, { userId: g.user_id, type: "tour_status", title, body, icon: what === "live" ? "✅" : "✏️", link: "/guide?view=tours" });
-    const { data: tg } = await supabaseAdmin.from("telegram_accounts").select("telegram_chat_id").eq("user_id", g.user_id).maybeSingle();
-    if (tg?.telegram_chat_id) {
-      const html = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      await sendTelegramMessage(tg.telegram_chat_id, `<b>${title}</b>\n${html(body)}\nhttps://hamrohim.com/guide?view=tours`);
-    }
+    await emailGuide(g.user_id, { title, lines: [data.title, reason], url: "https://hamrohim.com/guide?view=tours", locale: g.locale, key: `tour-${tourId}-${what}-${Date.now()}` });
   } catch (e) {
     console.error("tour notice failed", e);
   }

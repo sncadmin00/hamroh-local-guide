@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
 import { normalizeLocale } from "@/lib/email-templates/_i18n";
-import { bookingDetailsText, sendTelegramMessage } from "@/lib/telegram-notifications.server";
+import { dayTime, emailGuide } from "@/lib/email/notice.server";
 import { createNotification } from "@/lib/notifications.server";
 import { mirror } from "@/lib/cancel-booking.server";
 import { tashkent } from "@/lib/guide-trip.server";
@@ -84,7 +84,6 @@ export async function answerProposal(id: string, userId: string, accept: boolean
         const { data: guideUser } = await supabaseAdmin.auth.admin.getUserById(guide.user_id);
         guideEmail = guideUser?.user?.email ?? null;
       }
-      // The letter has no "declined" version: the guide learns that in the app and in Telegram.
       if (guideEmail && accept) {
         await enqueueTransactionalEmail({
           supabase: supabaseAdmin,
@@ -103,21 +102,16 @@ export async function answerProposal(id: string, userId: string, accept: boolean
           idempotencyKey: `proposal-${id}-${booking.proposed_date}-${booking.proposed_time}-${accept ? "accept" : "decline"}`,
         });
       }
-      const { data: guideTelegram } = await supabaseAdmin
-        .from("telegram_accounts")
-        .select("telegram_chat_id")
-        .eq("user_id", guide.user_id)
-        .maybeSingle();
-      await sendTelegramMessage(guideTelegram?.telegram_chat_id, bookingDetailsText({
-        title: accept ? "Client accepted proposed time" : "Client declined proposed time",
-        customerName: booking.customer_name,
-        guideName: guide.name ?? undefined,
-        experience: booking.experience,
-        date: accept ? booking.proposed_date! : booking.date,
-        startTime: accept ? booking.proposed_time! : booking.start_time,
-        status: accept ? "confirmed" : booking.status,
-        url: `${APP_BASE_URL}/guide`,
-      }));
+      if (!accept) {
+        const l = normalizeLocale(guide.locale);
+        await emailGuide(guide.user_id, {
+          title: { ru: "Туристу не подошло новое время", uz: "Yangi vaqt turistga to‘g‘ri kelmadi", en: "The new time did not suit the traveller" }[l],
+          lines: [booking.experience, dayTime(booking.date, booking.start_time), booking.customer_name],
+          url: `${APP_BASE_URL}/guide`,
+          locale: l,
+          key: `proposal-${id}-${booking.proposed_date}-${booking.proposed_time}-decline`,
+        });
+      }
 
       await createNotification(supabaseAdmin, {
         userId: guide.user_id,

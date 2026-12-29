@@ -1,7 +1,7 @@
 import { isCron } from '@/lib/cron-auth.server'
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { sendTelegramMessage } from "@/lib/telegram-notifications.server";
+import { emailGuide } from "@/lib/email/notice.server";
 
 const TZ_OFFSET_HOURS = 5; // Asia/Tashkent (UTC+5, no DST)
 
@@ -31,14 +31,8 @@ function formatEventLine(ev: {
   const tashkent = new Date(t.getTime() + TZ_OFFSET_HOURS * 3600_000);
   const hh = String(tashkent.getUTCHours()).padStart(2, "0");
   const mm = String(tashkent.getUTCMinutes()).padStart(2, "0");
-  const icon =
-    ev.type === "booking" ? "🟢" : ev.type === "block" ? "⛔" : ev.type === "reminder" ? "🔔" : "📌";
   const loc = ev.location ? ` · ${ev.location}` : "";
-  return `${icon} <b>${hh}:${mm}</b> — ${escapeHtml(ev.title)}${escapeHtml(loc)}`;
-}
-
-function escapeHtml(s: string) {
-  return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+  return `${hh}:${mm} — ${ev.title}${loc}`;
 }
 
 export const Route = createFileRoute("/api/public/hooks/daily-brief")({
@@ -61,7 +55,6 @@ export const Route = createFileRoute("/api/public/hooks/daily-brief")({
 
         const { startIso, endIso, date } = tashkentDayRange();
 
-        // Get all guides with linked telegram accounts
         const { data: guides, error: guidesError } = await admin
           .from("guides")
           .select("id, name, user_id")
@@ -78,18 +71,6 @@ export const Route = createFileRoute("/api/public/hooks/daily-brief")({
         let skipped = 0;
 
         for (const guide of guides ?? []) {
-          // Get telegram chat
-          const { data: tg } = await admin
-            .from("telegram_accounts")
-            .select("telegram_chat_id")
-            .eq("user_id", guide.user_id!)
-            .maybeSingle();
-
-          if (!tg?.telegram_chat_id) {
-            skipped++;
-            continue;
-          }
-
           // Today's events
           const { data: rows } = await admin
             .from("calendar_events")
@@ -101,27 +82,14 @@ export const Route = createFileRoute("/api/public/hooks/daily-brief")({
           // Private notes from the new calendar are not events.
           const events = (rows ?? []).filter((e) => !/^(note|bring|words)(:|$)/.test(e.color ?? ""));
 
-          const lines: string[] = [];
-          lines.push(`☀️ <b>Доброе утро, ${escapeHtml(guide.name)}!</b>`);
-          lines.push(`<i>Твой день — ${date}</i>`);
-          lines.push("");
-
-          if (events.length === 0) {
-            lines.push("На сегодня в календаре пусто. Свободный день 🌿");
-          } else {
-            const bookings = events.filter((e) => e.type === "booking").length;
-            if (bookings > 0) {
-              lines.push(`<b>Туров сегодня: ${bookings}</b>`);
-              lines.push("");
-            }
-            for (const ev of events) lines.push(formatEventLine(ev));
-          }
-
-          lines.push("");
-          lines.push("Открой портал гида, чтобы спросить ассистента или изменить план.");
-
-          const ok = await sendTelegramMessage(tg.telegram_chat_id, lines.join("\n"));
+          const ok = await emailGuide(guide.user_id!, {
+            title: "Ваш день",
+            lines: [date.split("-").reverse().join("."), ...(events.length ? events.map(formatEventLine) : ["Свободный день"])],
+            url: "https://hamrohim.com/guide?view=calendar",
+            key: `daily-brief-${guide.id}-${date}`,
+          });
           if (ok) sent++;
+          else skipped++;
         }
 
         return new Response(

@@ -23,7 +23,7 @@
 
 import { sum } from "@/lib/money";
 import { createNotification } from "@/lib/notifications.server";
-import { sendTelegramMessage } from "@/lib/telegram-notifications.server";
+import { emailGuide } from "@/lib/email/notice.server";
 
 type AnySupabase = any;
 
@@ -204,8 +204,8 @@ const NOTE = {
 } as const;
 
 /**
- * Tell a guide about a new monthly statement: bell, then Telegram.
- * Returns true if the Telegram message was sent.
+ * Tell a guide about a new monthly statement: bell, then email.
+ * Returns true if the letter was sent.
  */
 export async function notifyGuideStatement(
   supabase: AnySupabase,
@@ -226,29 +226,14 @@ export async function notifyGuideStatement(
   const t = NOTE[lang];
   const period = `${String(month).padStart(2, "0")}.${year}`;
   const due = new Date(Date.UTC(year, month, 10)).toISOString().slice(0, 10).split("-").reverse().join(".");
-  const head = `<b>${t.head} ${period}</b>\n`;
-  const text =
-    stmt.direction === "zero"
-      ? head + t.none
-      : `${head}${stmt.direction === "invoice" ? t.pay : t.got}: <b>${sum(Math.abs(stmt.net_amount), lang)}</b>\n${t.till} ${due}`;
-  // The bell first: a guide may not have Telegram connected.
+  const title = `${t.head} ${period}`;
+  const lines = stmt.direction === "zero" ? [t.none] : [`${stmt.direction === "invoice" ? t.pay : t.got}: ${sum(Math.abs(stmt.net_amount), lang)}`, `${t.till} ${due}`];
   await createNotification(supabase, {
     userId,
     type: "statement",
-    title: `${t.head} ${period}`,
-    body: stmt.direction === "zero" ? t.none : `${stmt.direction === "invoice" ? t.pay : t.got}: ${sum(Math.abs(stmt.net_amount), lang)}. ${t.till} ${due}`,
+    title,
+    body: lines.join(". "),
     link: "/guide?view=earnings",
   });
-  const { data: tg } = await supabase
-    .from("telegram_accounts")
-    .select("telegram_chat_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-  const chatId = (tg as any)?.telegram_chat_id;
-  if (!chatId) return false;
-  try {
-    return await sendTelegramMessage(chatId, text);
-  } catch {
-    return false;
-  }
+  return emailGuide(userId, { title, lines, url: "https://hamrohim.com/guide?view=earnings", locale: lang, key: `statement-${stmt.guide_id}-${period}` });
 }

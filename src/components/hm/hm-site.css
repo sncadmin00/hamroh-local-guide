@@ -502,13 +502,11 @@ html.hm-lock {
   background: linear-gradient(150deg, #0a7c80, #0d1424);
 }
 @media (max-width: 899px) {
-  .hm .cnv,
-  .hm .ch2 {
+  .hm .cnv {
     display: none;
   }
 }
 @media (min-width: 900px) {
-  .hm .trt,
   .hm .cab .hm-phone {
     display: none;
   }

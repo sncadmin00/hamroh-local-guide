@@ -5,7 +5,7 @@ import {
   deriveTelegramWebhookSecret,
   syncTelegramProfile,
   safeEqual,
-  sendTelegramMessage,
+  replyInTelegram,
 } from "@/lib/telegram-notifications.server";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -82,15 +82,15 @@ async function sendLoginConfirmationPrompt(
     .eq("nonce", nonce)
     .maybeSingle();
   if (!row) {
-    await sendTelegramMessage(chatId, "This sign-in code is invalid.");
+    await replyInTelegram(chatId, "This sign-in code is invalid.");
     return;
   }
   if (row.consumed_at || row.action_link) {
-    await sendTelegramMessage(chatId, "This sign-in code has already been used.");
+    await replyInTelegram(chatId, "This sign-in code has already been used.");
     return;
   }
   if (new Date(row.expires_at).getTime() < Date.now()) {
-    await sendTelegramMessage(chatId, "This sign-in code has expired. Request a new one in the app.");
+    await replyInTelegram(chatId, "This sign-in code has expired. Request a new one in the app.");
     return;
   }
 
@@ -279,7 +279,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
             } catch {
               // best-effort
             }
-            if (reply) await sendTelegramMessage(cbChatId, reply);
+            if (reply) await replyInTelegram(cbChatId, reply);
           }
           return Response.json({ ok: true });
         }
@@ -313,7 +313,7 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
           };
           if (payload.startsWith("link_")) {
             const reply = await handleLinkCode(supabase, payload.slice(5), telegramUserId, chatId, from);
-            await sendTelegramMessage(chatId, reply);
+            await replyInTelegram(chatId, reply);
             return Response.json({ ok: true });
           }
           if (payload.startsWith("login_")) {
@@ -328,9 +328,9 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
             .from("telegram_accounts")
             .update({ email: text.toLowerCase() })
             .eq("telegram_user_id", telegramUserId);
-          await sendTelegramMessage(chatId, "Email saved. Booking notifications will also be sent there.");
+          await replyInTelegram(chatId, "Email saved. Booking notifications will also be sent there.");
         } else if (text === "/start" || text.toLowerCase().includes("email")) {
-          await sendTelegramMessage(
+          await replyInTelegram(
             chatId,
             "Telegram is linked for booking updates. Send your email here if you want duplicate email notifications.",
           );

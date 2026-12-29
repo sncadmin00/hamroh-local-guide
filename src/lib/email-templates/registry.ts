@@ -21,6 +21,7 @@ import { template as welcome } from './welcome'
 import { template as guideApplicationStatus } from './guide-application-status'
 import { template as guideInvitation } from './guide-invitation'
 import { template as accountDeletionRequest } from './account-deletion-request'
+import { template as notice } from './notice'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'unread-chat-message': unreadChatMessage,
@@ -35,6 +36,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'guide-application-status': guideApplicationStatus,
   'guide-invitation': guideInvitation,
   'account-deletion-request': accountDeletionRequest,
+  'notice': notice,
 }
 
 

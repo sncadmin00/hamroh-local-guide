@@ -556,25 +556,6 @@
   padding: max(14px, env(safe-area-inset-top)) 20px 0 !important;
   gap: 0;
 }
-.hm .trt {
-  display: flex;
-  height: 46px;
-  align-items: center;
-  margin-right: 58px;
-}
-.hm .trt .sg {
-  flex: 1;
-}
-.hm .trt .sg :is(a, button) {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  min-height: 42px;
-  font-size: 15px;
-}
 .hm .tr_ .bar {
   top: max(15px, env(safe-area-inset-top));
   left: 20px;
@@ -594,8 +575,8 @@
   font-size: 36px;
   margin: 0;
 }
-.hm .tr_ .trt + h2 {
-  margin-top: 20px;
+.hm .tr_ .in > .ch2 {
+  margin: 10px 58px 18px 0;
 }
 .hm .trp {
   border-radius: 26px;
@@ -812,10 +793,6 @@
   padding-bottom: 88px !important;
 }
 @media (max-width: 374px) {
-  .hm .trt .sg :is(a, button) {
-    font-size: 14px;
-    padding: 0 6px;
-  }
   .hm .tch h2,
   .hm .tr_ .nK_ h2 {
     font-size: 32px;
@@ -1355,9 +1332,6 @@
 }
 .hm .uN[aria-checked="true"] u::after {
   transform: translateX(20px);
-}
-.hm .trt .sg :is(a, button) {
-  min-height: 44px;
 }
 @media (min-width: 900px) {
   .hm #lay .tcw > .scr {

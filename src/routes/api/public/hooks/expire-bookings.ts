@@ -1,17 +1,15 @@
 import { isCron } from '@/lib/cron-auth.server'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
-import { enqueueTransactionalEmail } from '@/lib/email/enqueue.server'
-import { sendTelegramMessage } from '@/lib/telegram-notifications.server'
+import { normalizeLocale } from '@/lib/email-templates/_i18n'
+import { dayTime, sendNotice } from '@/lib/email/notice.server'
 
 const APP_BASE_URL = 'https://hamrohim.com'
 
-const goneText = (locale: string | null, tour: string, date: string) => {
-  const d = date.split('-').reverse().join('.')
-  const url = `${APP_BASE_URL}/my-bookings`
-  if (locale === 'en') return `The guide did not answer your request in time: ${tour}, ${d}. You can choose another tour: ${url}`
-  if (locale === 'uz') return `Hamroh so'rovingizga o'z vaqtida javob bermadi: ${tour}, ${d}. Boshqa turni tanlashingiz mumkin: ${url}`
-  return `Гид не ответил на вашу заявку вовремя: ${tour}, ${d}. Можно выбрать другой тур: ${url}`
+const GONE = {
+  ru: { title: 'Гид не ответил вовремя', text: 'Можно выбрать другой тур.' },
+  uz: { title: 'Gid o‘z vaqtida javob bermadi', text: 'Boshqa turni tanlashingiz mumkin.' },
+  en: { title: 'The guide did not answer in time', text: 'You can choose another tour.' },
 }
 
 export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
@@ -95,36 +93,19 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
             // Notify client by email
             if (b.customer_email) {
               try {
-                await enqueueTransactionalEmail({
-                  supabase,
-                  templateName: 'booking-expired-client',
-                  recipientEmail: b.customer_email as string,
-                  templateData: {
-                    customerName: b.customer_name,
-                    experience: b.experience,
-                    date: b.date,
-                    startTime: b.start_time,
-                    bookingUrl: `${APP_BASE_URL}/my-bookings`,
-                    locale: (b.locale as string) ?? 'ru',
-                  },
-                  idempotencyKey: `booking-expired-${b.id}`,
+                const l = normalizeLocale(b.locale)
+                await sendNotice(b.customer_email as string, {
+                  title: GONE[l].title,
+                  lines: [b.experience as string, dayTime(b.date as string, b.start_time as string | null), GONE[l].text],
+                  url: `${APP_BASE_URL}/tours`,
+                  locale: l,
+                  key: `booking-expired-${b.id}`,
                 })
               } catch (e) {
                 console.error('expire email enqueue failed', b.id, e)
               }
             }
 
-            // Telegram ping to client
-            if (b.customer_telegram_chat_id) {
-              try {
-                await sendTelegramMessage(
-                  Number(b.customer_telegram_chat_id),
-                  goneText(b.locale as string | null, b.experience as string, b.date as string),
-                )
-              } catch (e) {
-                console.error('expire telegram failed', b.id, e)
-              }
-            }
           } catch (e) {
             console.error('expire loop error', b.id, e)
           }

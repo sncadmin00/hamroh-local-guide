@@ -2,7 +2,7 @@
  * Auto-generate monthly Net Settlement statements.
  *
  * Default behavior: generate statements for the *previous* month (UTC) and
- * notify each guide on Telegram. Idempotent — re-running the same period
+ * notify each guide by email. Idempotent — re-running the same period
  * upserts existing statements.
  *
  * Optional body params (all optional):

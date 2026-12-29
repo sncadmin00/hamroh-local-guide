@@ -67,7 +67,15 @@ export async function callTelegramApi<T>(method: string, body: Record<string, un
   return result.result as T;
 }
 
+/** Notices go by email. Set to true to send them to Telegram as well. */
+const NOTICES_IN_TELEGRAM = false;
+
 export async function sendTelegramMessage(chatId: number | string | null | undefined, text: string): Promise<boolean> {
+  return NOTICES_IN_TELEGRAM ? replyInTelegram(chatId, text) : false;
+}
+
+/** An answer to a person who wrote to the bot. */
+export async function replyInTelegram(chatId: number | string | null | undefined, text: string): Promise<boolean> {
   if (!chatId) return false;
   try {
     await callTelegramApi("sendMessage", {
