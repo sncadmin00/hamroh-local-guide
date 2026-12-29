@@ -15,7 +15,7 @@ type Pt = [number, number];
 type Plan = { taken: Box[]; at: Record<string, Pt>; label: Record<string, Box | undefined>; art: Record<string, Box | undefined> };
 
 /** The map as the visitor left it, so that it is the same after looking at a city. `at`: the part of the way shown on the map. */
-export const kept = { route: null as string[] | null, at: -1, z: 1, x: 0, y: 0, question: "", scroll: 0, places: 0 };
+export const kept = { route: null as string[] | null, at: -1, z: 1, x: 0, y: 0, question: "", scroll: 0, places: 0, city: "" };
 
 const over = (a: Box, b: Box) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -22,7 +22,7 @@ export function Guidebook({ at, data, open, back, close, deep }: { at?: string; 
   const { lang, w } = useWords();
   const box = useRef<HTMLElement>(null);
   const listed = at === "places", inside = listed ? undefined : at;
-  const home = () => { kept.scroll = 0; kept.places = 0; kept.question = ""; close(); };
+  const home = () => { kept.scroll = 0; kept.places = 0; kept.city = ""; kept.question = ""; close(); };
   useLayer(true, home, box, true);
   const q = useGuidebook(), book = q.data, { catalog } = data;
   const dot = inside?.indexOf(".") ?? -1, kind = inside?.slice(0, dot), key = inside?.slice(dot + 1);
@@ -82,26 +82,28 @@ function Main({ book, data, open, home }: { book: Book; data: HomeData; open: Op
   );
 }
 
-/* ---------- all places, city by city ---------- */
+/* ---------- all places, with the city as a filter ---------- */
 function Places({ data: { catalog } }: { data: HomeData }) {
-  const { lang } = useWords();
+  const { lang, w } = useWords();
+  const [city, setCity] = useState(kept.city);
+  const pick = (slug: string) => { kept.city = slug; setCity(slug); };
   const scr = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { scr.current!.scrollTop = kept.places; }, []);
   const order = catalog.cities.map((c) => c.slug), rank = (slug: string) => { const i = order.indexOf(slug); return i < 0 ? order.length : i; };
-  const cities = [...new Set(catalog.places.map((p) => p.citySlug))].sort((a, b) => rank(a) - rank(b));
+  const sorted = [...catalog.places].sort((a, b) => rank(a.citySlug) - rank(b.citySlug));
+  const cities = [...new Map(sorted.filter((p) => p.city).map((p) => [p.citySlug, p.city]))];
+  const now = cities.some(([slug]) => slug === city) ? city : "";
   return (
     <div className="scr" ref={scr} onScroll={(e) => { if (e.target === e.currentTarget) kept.places = e.currentTarget.scrollTop; }}>
       <div className="in">
         <div className="xph"><h2>{t(lang, "places")}</h2><Obj n="astrolyabiya" /></div>
-        {cities.map((slug) => {
-          const list = catalog.places.filter((p) => p.citySlug === slug);
-          return (
-            <section key={slug} className="hm-plg">
-              {list[0]!.city ? <h3>{list[0]!.city}</h3> : null}
-              <div>{list.map((p) => <CabLink key={p.id} to={{ page: "book", b: `place.${p.slug}` }}><Pic src={p.photo_url} name={p.label} lazy /><b>{p.label}</b></CabLink>)}</div>
-            </section>
-          );
-        })}
+        {cities.length > 1 ? (
+          <div className="nK" role="group" aria-label={w("city")}>
+            <button type="button" aria-pressed={!now} onClick={() => pick("")}>{w("all")}</button>
+            {cities.map(([slug, name]) => <button key={slug} type="button" aria-pressed={slug === now} onClick={() => pick(slug === now ? "" : slug)}>{name}</button>)}
+          </div>
+        ) : null}
+        <div className="hm-plg">{sorted.filter((p) => !now || p.citySlug === now).map((p) => <CabLink key={p.id} to={{ page: "book", b: `place.${p.slug}` }}><Pic src={p.photo_url} name={p.label} lazy /><b>{p.label}</b></CabLink>)}</div>
       </div>
     </div>
   );

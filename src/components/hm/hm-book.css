@@ -726,14 +726,8 @@
   flex-direction: column;
   gap: 14px;
 }
-.hm .hm-plg + .hm-plg {
-  margin-top: 22px;
-}
-.hm .hm-plg h3 {
-  font: 400 25px/1.1 var(--disp);
-  margin: 0 0 14px;
-}
-.hm .hm-plg > div {
+.hm .hm-plg {
+  margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 18px 12px;
@@ -795,5 +789,11 @@
   }
   .hm .tw1 .hm-near h2 {
     font-size: 27px !important;
+  }
+}
+@media (min-width: 900px) {
+  .hm .xp_ .in > .nK {
+    margin-inline: 0;
+    padding-inline: 0;
   }
 }
