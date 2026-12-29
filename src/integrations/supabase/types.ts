@@ -3883,6 +3883,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      call_site_job: {
+        Args: { _body?: Json; _path: string }
+        Returns: undefined
+      }
       generate_guide_referral_code: { Args: { _base: string }; Returns: string }
       generate_user_referral_code: {
         Args: Record<PropertyKey, never>
@@ -3905,6 +3909,7 @@ export type Database = {
         Args: { _guide_id: string; _user_id: string }
         Returns: boolean
       }
+      is_job_token: { Args: { _token: string }; Returns: boolean }
       mask_contacts: { Args: { p_text: string }; Returns: string }
       match_article_chunks: {
         Args: { match_count?: number; query_embedding: string }
