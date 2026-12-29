@@ -27,6 +27,7 @@ import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MyBookingsRouteImport } from './routes/my-bookings'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OfferRouteImport } from './routes/offer'
+import { Route as PlacesRouteImport } from './routes/places'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -217,6 +218,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
 const OfferRoute = OfferRouteImport.update({
   id: '/offer',
   path: '/offer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlacesRoute = PlacesRouteImport.update({
+  id: '/places',
+  path: '/places',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -804,6 +810,7 @@ export interface FileRoutesByFullPath {
   '/my-bookings': typeof MyBookingsRoute
   '/notifications': typeof NotificationsRoute
   '/offer': typeof OfferRoute
+  '/places': typeof PlacesRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -924,6 +931,7 @@ export interface FileRoutesByTo {
   '/my-bookings': typeof MyBookingsRoute
   '/notifications': typeof NotificationsRoute
   '/offer': typeof OfferRoute
+  '/places': typeof PlacesRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1046,6 +1054,7 @@ export interface FileRoutesById {
   '/my-bookings': typeof MyBookingsRoute
   '/notifications': typeof NotificationsRoute
   '/offer': typeof OfferRoute
+  '/places': typeof PlacesRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1169,6 +1178,7 @@ export interface FileRouteTypes {
     | '/my-bookings'
     | '/notifications'
     | '/offer'
+    | '/places'
     | '/privacy'
     | '/refund-policy'
     | '/reset-password'
@@ -1289,6 +1299,7 @@ export interface FileRouteTypes {
     | '/my-bookings'
     | '/notifications'
     | '/offer'
+    | '/places'
     | '/privacy'
     | '/refund-policy'
     | '/reset-password'
@@ -1410,6 +1421,7 @@ export interface FileRouteTypes {
     | '/my-bookings'
     | '/notifications'
     | '/offer'
+    | '/places'
     | '/privacy'
     | '/refund-policy'
     | '/reset-password'
@@ -1532,6 +1544,7 @@ export interface RootRouteChildren {
   MyBookingsRoute: typeof MyBookingsRoute
   NotificationsRoute: typeof NotificationsRoute
   OfferRoute: typeof OfferRoute
+  PlacesRoute: typeof PlacesRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -1758,6 +1771,13 @@ declare module '@tanstack/react-router' {
       path: '/offer'
       fullPath: '/offer'
       preLoaderRoute: typeof OfferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/places': {
+      id: '/places'
+      path: '/places'
+      fullPath: '/places'
+      preLoaderRoute: typeof PlacesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -2513,6 +2533,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyBookingsRoute: MyBookingsRoute,
   NotificationsRoute: NotificationsRoute,
   OfferRoute: OfferRoute,
+  PlacesRoute: PlacesRoute,
   PrivacyRoute: PrivacyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ResetPasswordRoute: ResetPasswordRoute,

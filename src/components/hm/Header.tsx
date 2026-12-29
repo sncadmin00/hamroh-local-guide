@@ -31,9 +31,9 @@ export const userName = (u: User) => {
 
 export const LANGS: [Lang, string, string][] = [["ru", "RU", "Русский"], ["uz", "UZ", "Özbekça"], ["en", "EN", "English"]];
 /** `to`: another page; `cab`: a page of the cabinet, opened over the home page. */
-type Item = { to?: "/guides" | "/how-it-works"; cab?: CabPage; word: Word; art: string };
+type Item = { to?: "/guides" | "/how-it-works"; cab?: CabPage; b?: string; word: Word; art: string };
 const ITEMS: Item[] = [
-  { cab: "book", word: "guidebook", art: "aist" }, { to: "/guides", word: "guides", art: "doppi" }, { cab: "book", word: "places", art: "astrolyabiya" },
+  { cab: "book", word: "guidebook", art: "aist" }, { to: "/guides", word: "guides", art: "doppi" }, { cab: "book", b: "places", word: "places", art: "astrolyabiya" },
   { cab: "trip", word: "myBookings", art: "klyuch" }, { cab: "fav", word: "saved", art: "granat" }, { cab: "diary", word: "diary", art: "dnevnik" },
   { cab: "wallet", word: "wallet", art: "koshelek" }, { to: "/how-it-works", word: "useful", art: "sunduk" }, { cab: "bell", word: "notifications", art: "kolokol" },
 ];
@@ -103,7 +103,7 @@ function Menu({ user, unread, close }: { user: User | null; unread: boolean; clo
           <div className="qg">
             {ITEMS.map((x) => {
               const inside = <><i><Obj n={x.art} />{x.cab === "bell" && unread ? <em className="hm-dot" /> : null}</i>{w(x.word)}</>;
-              return x.cab ? <CabLink key={x.word} to={{ page: x.cab }} onClick={close}>{inside}</CabLink> : <Link key={x.word} to={x.to ?? "/"} onClick={close}>{inside}</Link>;
+              return x.cab ? <CabLink key={x.word} to={{ page: x.cab, b: x.b }} onClick={close}>{inside}</CabLink> : <Link key={x.word} to={x.to ?? "/"} onClick={close}>{inside}</Link>;
             })}
           </div>
           {user ? (

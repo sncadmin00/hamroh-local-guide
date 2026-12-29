@@ -726,6 +726,39 @@
   flex-direction: column;
   gap: 14px;
 }
+.hm .hm-plg + .hm-plg {
+  margin-top: 22px;
+}
+.hm .hm-plg h3 {
+  font: 400 25px/1.1 var(--disp);
+  margin: 0 0 14px;
+}
+.hm .hm-plg > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 18px 12px;
+}
+.hm .hm-plg a {
+  display: block;
+  min-width: 0;
+}
+.hm .hm-plg :is(img, .hm-letter) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+  border-radius: 999px 999px 20px 20px;
+}
+.hm .hm-plg b {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin-top: 8px;
+  text-align: center;
+}
 .hm .hm-art {
   display: flex;
   flex-direction: column;

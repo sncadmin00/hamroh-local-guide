@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 
 export type CabPage = "trip" | "fav" | "diary" | "wallet" | "bell" | "me" | "help" | "sup" | "book";
-/** One page of the cabinet: `b` is the booking opened in "My bookings" or what is open in the guidebook (`city.samarkand`), `w` a smaller window inside the page, `f` an open folder of favourites (`none`: cards without a folder). */
+/** One page of the cabinet: `b` is the booking opened in "My bookings" or what is open in the guidebook (`city.samarkand`, or `places`: the list of places), `w` a smaller window inside the page, `f` an open folder of favourites (`none`: cards without a folder). */
 export type Cab = { page: CabPage; b?: string; w?: "cancel" | "map" | "share" | "delete"; f?: string };
 
 const PATH: Record<CabPage, string> = { trip: "/my-bookings", fav: "/wishlist", diary: "/diary", wallet: "/wallet", bell: "/notifications", me: "/settings", help: "/help", sup: "/help", book: "/explore" };
@@ -16,6 +16,7 @@ export const BOOK_KINDS = ["city", "story", "fact", "place"] as const;
 
 /** The page's own link, shown in the address bar and working when opened directly. */
 export const cabPath = (c: Cab) => {
+  if (c.page === "book" && c.b === "places") return "/places";
   const q = new URLSearchParams();
   if (c.b && c.page === "book") { const i = c.b.indexOf("."); q.set(c.b.slice(0, i), c.b.slice(i + 1)); }
   else if (c.b) q.set("b", c.b);

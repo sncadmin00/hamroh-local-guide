@@ -17,17 +17,19 @@ const at = (pos: string | null | undefined) => (pos ? { objectPosition: pos } : 
 /** A long number is set smaller. */
 const long = (s: string) => (s.length > 9 ? "l" : undefined);
 
-/** The guidebook over the home page. `at` is what is open inside: `city.samarkand`, `story.tigr`, `fact.f9` or `place.siab`. */
-export function Guidebook({ at: inside, data, open, back, close, deep }: { at?: string; data: HomeData; open: Open; back: () => void; close: () => void; deep: boolean }) {
+/** The guidebook over the home page. `at` is what is open inside: `city.samarkand`, `story.tigr`, `fact.f9` or `place.siab`; `places` is the list of all places. */
+export function Guidebook({ at, data, open, back, close, deep }: { at?: string; data: HomeData; open: Open; back: () => void; close: () => void; deep: boolean }) {
   const { lang, w } = useWords();
   const box = useRef<HTMLElement>(null);
-  const home = () => { kept.scroll = 0; kept.question = ""; close(); };
+  const listed = at === "places", inside = listed ? undefined : at;
+  const home = () => { kept.scroll = 0; kept.places = 0; kept.question = ""; close(); };
   useLayer(true, home, box, true);
   const q = useGuidebook(), book = q.data, { catalog } = data;
   const dot = inside?.indexOf(".") ?? -1, kind = inside?.slice(0, dot), key = inside?.slice(dot + 1);
 
   let card: ReactNode = null, title = t(lang, "title"), wait = false;
-  if (kind === "place") {
+  if (listed) { title = t(lang, "places"); wait = catalog.placesLoading; }
+  else if (kind === "place") {
     const p = catalog.places.find((x) => x.slug === key);
     wait = catalog.placesLoading;
     if (p) { title = p.label; card = <PlaceCard key={p.id} place={p} user={data.user?.id ?? null} />; }
@@ -44,7 +46,7 @@ export function Guidebook({ at: inside, data, open, back, close, deep }: { at?: 
   return (
     <Over>
       <div id="lay" data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) home(); }}>
-        <section key={inside ? "card" : "book"} className={`sheet ${inside ? `tv tc_ xpc ${kind === "fact" ? "xpf_" : ""}` : "tr_ xp_"}`} role="dialog" aria-modal="true" aria-label={title} aria-busy={wait} ref={box}>
+        <section key={inside ? "card" : listed ? "places" : "book"} className={`sheet ${inside ? `tv tc_ xpc ${kind === "fact" ? "xpf_" : ""}` : "tr_ xp_"}`} role="dialog" aria-modal="true" aria-label={title} aria-busy={wait} ref={box}>
           {inside ? (
             <>
               <div className="tvh"><div className="tv1">{arrow}<b /><button type="button" className="tvz" aria-label={w("closeHome")} onClick={home}>{shut}</button></div></div>
@@ -52,7 +54,7 @@ export function Guidebook({ at: inside, data, open, back, close, deep }: { at?: 
             </>
           ) : (
             <>
-              {book ? <Main book={book} data={data} open={open} home={home} /> : <div className="scr"><div className="in">{wait ? null : gone}</div></div>}
+              {listed ? (catalog.places.length ? <Places data={data} /> : <div className="scr"><div className="in">{wait ? null : gone}</div></div>) : book ? <Main book={book} data={data} open={open} home={home} /> : <div className="scr"><div className="in">{wait ? null : gone}</div></div>}
               <div className="bar">{arrow ?? <i />}<button type="button" aria-label={w("closeHome")} onClick={home}>{shut}</button></div>
             </>
           )}
@@ -75,6 +77,31 @@ function Main({ book, data, open, home }: { book: Book; data: HomeData; open: Op
         <Mosaic facts={book.facts} />
         {book.questions.length ? <Questions book={book} tours={data.catalog.tours} open={open} scr={scr} /> : null}
         {articles.length ? <div className="xq xpb hm-art"><h3>{t(lang, "articles")}</h3>{articles.map((a) => <Link key={a.slug} className="trh" to="/explore/$slug" params={{ slug: a.slug }}><Pic src={a.cover_url} name={a.title} lazy /><span><b>{a.title}</b></span><Icon n="go" /></Link>)}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- all places, city by city ---------- */
+function Places({ data: { catalog } }: { data: HomeData }) {
+  const { lang } = useWords();
+  const scr = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { scr.current!.scrollTop = kept.places; }, []);
+  const order = catalog.cities.map((c) => c.slug), rank = (slug: string) => { const i = order.indexOf(slug); return i < 0 ? order.length : i; };
+  const cities = [...new Set(catalog.places.map((p) => p.citySlug))].sort((a, b) => rank(a) - rank(b));
+  return (
+    <div className="scr" ref={scr} onScroll={(e) => { if (e.target === e.currentTarget) kept.places = e.currentTarget.scrollTop; }}>
+      <div className="in">
+        <div className="xph"><h2>{t(lang, "places")}</h2><Obj n="astrolyabiya" /></div>
+        {cities.map((slug) => {
+          const list = catalog.places.filter((p) => p.citySlug === slug);
+          return (
+            <section key={slug} className="hm-plg">
+              {list[0]!.city ? <h3>{list[0]!.city}</h3> : null}
+              <div>{list.map((p) => <CabLink key={p.id} to={{ page: "book", b: `place.${p.slug}` }}><Pic src={p.photo_url} name={p.label} lazy /><b>{p.label}</b></CabLink>)}</div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );
