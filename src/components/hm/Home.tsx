@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useCategories, type CityRow } from "@/lib/content-queries";
 import { useWishlist } from "@/hooks/useWishlist";
-import { addDays, categoryName, CITY_PHOTO, cityName, count, hm, Icon, moreIn, range, shortDate, smooth, Tick, todayIso, useWords } from "./base";
+import { addDays, categoryName, CITY_PHOTO, cityName, count, hm, Icon, moreIn, range, shortDate, smooth, todayIso, useWords } from "./base";
 import { BookingCards, LostCard, ReviewCard, useMyBookings } from "./Bookings";
 import { CabLink } from "./cab";
 import { GuideCard, MiniTour, Order, Row, soft, TourCard, type Open } from "./Cards";
@@ -210,7 +210,9 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       <h1 className="vh">Hamroh</h1>
       <main id="g" className="g">
         {top}
-        <p className="fV"><Tick />{w("checked")}</p>
+        <div className="nM fV">
+          {([["shd", "b1a", "b1b"], ["lng", "b2a", "b2b"], ["chat", "b3a", "b3b"], ["cal", "b4a", "b4b"], ["star", "b5a", "b1b"]] as const).map(([n, a, b]) => <span key={n}><Icon n={n} />{w(a)} <br />{w(b)}</span>)}
+        </div>
         {mine.review && !mine.today ? <ReviewCard key={mine.review.id} b={mine.review} catalog={catalog} /> : null}
         {booking}
         {cityRow}

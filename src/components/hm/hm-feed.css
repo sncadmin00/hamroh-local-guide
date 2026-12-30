@@ -1,5 +1,6 @@
 /* The home feed, places and tools (owner, 29 Dec 2026). Ported from mob/bento/feed.css. */
-.hm.hm .fV { display:flex; align-items:center; justify-content:center; gap:7px; margin:14px 0 2px; font-size:14px; color:#4b5d75; }
+.hm.hm .fV { margin: 16px 0 4px; font-size: 12.5px; color: #4b5d75; }
+.hm.hm .fV svg { width: 22px; height: 22px; margin-bottom: 5px; }
 .hm.hm .fv_ { width:18px; height:18px; flex:none; stroke:none; }
 .hm.hm .fv_ circle { fill:#00a5a8; stroke:none; }
 .hm.hm .fv_ path { fill:none; stroke:#fff; stroke-width:2.2; }
@@ -164,7 +165,10 @@
   .hm.hm .fL > .fR { grid-column: 1/-1; margin: 12px 0; min-width: 0; }
 }
 @media (min-width: 900px) {
-  .hm.hm .fV { justify-content: flex-start; margin: 22px 0 0; font-size: 15px; }
+  .hm.hm .fV { justify-content: flex-start; flex-wrap: wrap; gap: 10px 34px; margin: 24px 0 0; padding: 0; font-size: 15px; }
+  .hm.hm .fV span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .hm.hm .fV br { display: none; }
+  .hm.hm .fV svg { width: 22px; height: 22px; margin: 0 3px 0 0; }
   .hm.hm .fH { margin-top: 14px; }
   .hm.hm .fH [role="group"] { gap: 34px; }
   .hm.hm .fH [role="group"] button { font-size: 40px; height: 62px; }
