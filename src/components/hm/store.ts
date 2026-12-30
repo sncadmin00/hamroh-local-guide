@@ -12,13 +12,13 @@ export type State = {
   plan: Plan;
   seen: string[]; // "t:<tour id>" and "g:<guide id>", latest first
   asked: string[]; // latest searches
-  cities: string[]; category: string; near: boolean; all: boolean; tourOrder: TourOrder; guideOrder: GuideOrder; pick: string;
+  cities: string[]; category: string; near: boolean; all: boolean; tourOrder: TourOrder; guideOrder: GuideOrder; tab: "" | "g";
   hidden: string[]; // dismissed "guide cancelled" cards
   here: string[]; // bookings where the visitor already said "I'm here"
   sent: string[]; // requests sent from here, to congratulate once when the guide confirms
 };
 
-const EMPTY: State = { ready: false, plan: {}, seen: [], asked: [], cities: [], category: "", near: false, all: false, tourOrder: "", guideOrder: "", pick: "", hidden: [], here: [], sent: [] };
+const EMPTY: State = { ready: false, plan: {}, seen: [], asked: [], cities: [], category: "", near: false, all: false, tourOrder: "", guideOrder: "", tab: "", hidden: [], here: [], sent: [] };
 const KEPT = ["plan", "seen", "asked", "hidden", "here", "sent"] as const;
 const key = (k: string) => `hamroh:hm:${k}`;
 

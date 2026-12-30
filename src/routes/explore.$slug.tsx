@@ -1,9 +1,7 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
+import { Paper, PaperLost } from "@/components/hm/Paper";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Calendar } from "lucide-react";
 import { longDate, useWords } from "@/components/hm/base";
 import { bookWord } from "@/components/hm/book-words";
 
@@ -71,14 +69,7 @@ export const Route = createFileRoute("/explore/$slug")({
 
 function Lost({ error }: { error?: boolean }) {
   const { lang, w } = useWords();
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4 text-center">
-      <div>
-        <h1 className="font-display text-2xl font-semibold">{error ? w("loadError") : bookWord(lang, "lost")}</h1>
-        <Link to="/explore" className="mt-4 inline-flex min-h-11 items-center text-primary hover:underline">{bookWord(lang, "title")}</Link>
-      </div>
-    </div>
-  );
+  return <PaperLost text={error ? w("loadError") : bookWord(lang, "lost")} back={{ to: "/explore", text: bookWord(lang, "title") }} />;
 }
 
 type Article = {
@@ -119,39 +110,16 @@ function ArticlePage() {
     })();
   }, [slug]);
 
-  if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground" aria-busy="true" />;
-  }
+  const back = { to: "/explore", text: bookWord(lang, "title") } as const;
+  if (loading) return <Paper back={back}><div className="hm-wait" aria-busy="true" /></Paper>;
   if (!article) throw notFound();
-
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        {article.cover_url && (
-          <div className="w-full aspect-[21/9] max-h-[480px] overflow-hidden bg-secondary">
-            <img src={article.cover_url} alt={article.title} className="h-full w-full object-cover" />
-          </div>
-        )}
-        <article className="container mx-auto max-w-3xl px-4 py-12">
-          <Link to="/explore" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> {bookWord(lang, "title")}
-          </Link>
-          <h1 className="mt-6 font-display text-4xl md:text-5xl font-semibold leading-tight">{article.title}</h1>
-          {article.published_at && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Calendar className="h-3 w-3" />
-              {longDate(article.published_at.slice(0, 10), lang)} {article.published_at.slice(0, 4)}
-            </p>
-          )}
-          {article.excerpt && <p className="mt-6 text-lg text-muted-foreground">{article.excerpt}</p>}
-          <div
-            className="hm-prose mt-8"
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(article.body_md) }}
-          />
-        </article>
-      </main>
-      <SiteFooter />
-    </div>
+    <Paper back={back}>
+      <h1>{article.title}</h1>
+      {article.published_at ? <small>{longDate(article.published_at.slice(0, 10), lang)} {article.published_at.slice(0, 4)}</small> : null}
+      {article.cover_url ? <img className="fAi" src={article.cover_url} alt="" /> : null}
+      {article.excerpt ? <p className="ld">{article.excerpt}</p> : null}
+      <div className="tx" dangerouslySetInnerHTML={{ __html: renderMarkdown(article.body_md) }} />
+    </Paper>
   );
 }

@@ -4,16 +4,16 @@ import type { User } from "@supabase/supabase-js";
 
 export type CabPage = "trip" | "fav" | "diary" | "wallet" | "bell" | "me" | "help" | "sup" | "book" | InfoPage;
 /** Open to everybody: signing in, becoming a guide and the information. */
-export type InfoPage = "login" | "reset" | "be" | "about" | "faq" | "use" | "terms" | "privacy" | "refund" | "offer" | "ask" | "erase";
+export type InfoPage = "login" | "reset" | "be" | "about" | "faq" | "use" | "tools" | "terms" | "privacy" | "refund" | "offer" | "ask" | "erase";
 /** One page of the cabinet: `b` is the booking opened in "My bookings" or what is open in the guidebook (`city.samarkand`, or `places`: the list of places), `w` a smaller window inside the page, `f` an open folder of favourites (`none`: cards without a folder). */
 export type Cab = { page: CabPage; b?: string; w?: "cancel" | "map" | "share" | "delete"; f?: string };
 
 const PATH: Record<CabPage, string> = { trip: "/my-bookings", fav: "/wishlist", diary: "/diary", wallet: "/wallet", bell: "/notifications", me: "/settings", help: "/help", sup: "/help", book: "/explore",
-  login: "/login", reset: "/reset-password", be: "/become-a-guide", about: "/about", faq: "/faq", use: "/how-it-works", terms: "/terms", privacy: "/privacy", refund: "/refund-policy", offer: "/offer", ask: "/contact", erase: "/delete-account" };
+  login: "/login", reset: "/reset-password", be: "/become-a-guide", about: "/about", faq: "/faq", use: "/how-it-works", tools: "/tools", terms: "/terms", privacy: "/privacy", refund: "/refund-policy", offer: "/offer", ask: "/contact", erase: "/delete-account" };
 export const PAGES = Object.keys(PATH) as CabPage[];
 export const WINDOWS = ["cancel", "map", "share", "delete"] as const;
 /** Pages a guest can see without signing in. */
-export const OPEN_PAGES: CabPage[] = ["fav", "help", "book", "login", "reset", "be", "about", "faq", "use", "terms", "privacy", "refund", "offer", "ask", "erase"];
+export const OPEN_PAGES: CabPage[] = ["fav", "help", "book", "login", "reset", "be", "about", "faq", "use", "tools", "terms", "privacy", "refund", "offer", "ask", "erase"];
 /** The application itself needs an account, the page about it does not. */
 export const needsUser = (c: Cab) => !OPEN_PAGES.includes(c.page) || (c.page === "be" && !!c.b);
 /** What can be opened inside the guidebook. */

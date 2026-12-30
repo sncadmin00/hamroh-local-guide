@@ -20,8 +20,8 @@ const ProfilePage = lazy(() => import("./Profile").then((m) => ({ default: m.Pro
 const DeletePage = lazy(() => import("./Profile").then((m) => ({ default: m.DeletePage })));
 const HelpPage = lazy(() => import("./Help").then((m) => ({ default: m.HelpPage })));
 const SupportPage = lazy(() => import("./Help").then((m) => ({ default: m.SupportPage })));
-const lazyInfo = <K extends "AboutPage" | "FaqPage" | "DocPage" | "OfferPage" | "UsefulPage" | "WritePage" | "ErasePage">(k: K) => lazy(() => import("./Info").then((m) => ({ default: m[k] })));
-const AboutPage = lazyInfo("AboutPage"), FaqPage = lazyInfo("FaqPage"), DocPage = lazyInfo("DocPage"), OfferPage = lazyInfo("OfferPage"), UsefulPage = lazyInfo("UsefulPage"), WritePage = lazyInfo("WritePage"), ErasePage = lazyInfo("ErasePage");
+const lazyInfo = <K extends "AboutPage" | "FaqPage" | "DocPage" | "OfferPage" | "UsefulPage" | "ToolsPage" | "WritePage" | "ErasePage">(k: K) => lazy(() => import("./Info").then((m) => ({ default: m[k] })));
+const AboutPage = lazyInfo("AboutPage"), FaqPage = lazyInfo("FaqPage"), DocPage = lazyInfo("DocPage"), OfferPage = lazyInfo("OfferPage"), UsefulPage = lazyInfo("UsefulPage"), ToolsPage = lazyInfo("ToolsPage"), WritePage = lazyInfo("WritePage"), ErasePage = lazyInfo("ErasePage");
 const SignInPage = lazy(() => import("./SignIn").then((m) => ({ default: m.SignInPage })));
 const NewPasswordPage = lazy(() => import("./SignIn").then((m) => ({ default: m.NewPasswordPage })));
 const BecomePage = lazy(() => import("./Apply").then((m) => ({ default: m.BecomePage })));
@@ -29,7 +29,7 @@ const ApplyPage = lazy(() => import("./Apply").then((m) => ({ default: m.ApplyPa
 const PaperPage = lazy(() => import("./Apply").then((m) => ({ default: m.PaperPage })));
 
 /** The look of an information window. */
-const LOOK: Record<InfoPage, string> = { login: "uW uS uE", reset: "uW uS uE", be: "uW uS", about: "uW uS", faq: "", use: "uz_", terms: "", privacy: "", refund: "", offer: "", ask: "uW", erase: "" };
+const LOOK: Record<InfoPage, string> = { login: "uW uS uE", reset: "uW uS uE", be: "uW uS", about: "uW uS", faq: "", use: "uz_", tools: "uz_ ftl", terms: "", privacy: "", refund: "", offer: "", ask: "uW", erase: "" };
 
 /** What every page of the cabinet gets. */
 export type Room = { cab: Cab; data: HomeData; uid: string; open: Open; go: OpenCab; back: () => void };
@@ -86,6 +86,7 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   else if (cab.page === "about") body = <AboutPage />;
   else if (cab.page === "faq") body = <FaqPage />;
   else if (cab.page === "use") body = <UsefulPage />;
+  else if (cab.page === "tools") body = <ToolsPage />;
   else if (cab.page === "terms" || cab.page === "privacy" || cab.page === "refund") body = <DocPage doc={cab.page} />;
   else if (cab.page === "offer") body = <OfferPage />;
   else if (cab.page === "erase") body = <ErasePage />;
@@ -94,7 +95,7 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
 
   const tabs = cab.page === "trip" || cab.page === "fav";
   const info = cab.page in LOOK ? (cab.page as InfoPage) : null, nav = !!user && (!info || info === "use" || info === "ask");
-  const names: Record<InfoPage, string> = { login: t("Вход"), reset: t("Новый пароль"), be: t("Стать гидом"), about: t("О Hamroh"), faq: t("Вопросы"), use: t("Полезное"), terms: w("terms"), privacy: w("privacy"), refund: w("refunds"), offer: w("offer"), ask: t("Поддержка"), erase: w("deleteAccount") };
+  const names: Record<InfoPage, string> = { login: t("Вход"), reset: t("Новый пароль"), be: t("Стать гидом"), about: t("О Hamroh"), faq: t("Вопросы"), use: t("Полезное"), tools: w("tools"), terms: w("terms"), privacy: w("privacy"), refund: w("refunds"), offer: w("offer"), ask: t("Поддержка"), erase: w("deleteAccount") };
   const title = info ? names[info] : w(cab.page === "me" ? "profile" : cab.page === "sup" ? "support" : NAV.find((x) => x.page === cab.page)?.word ?? "help");
   const arrow = (inner || info) && deep ? <button type="button" className="hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null;
   return (

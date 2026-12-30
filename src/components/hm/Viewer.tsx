@@ -13,10 +13,10 @@ import { mapUrl } from "@/components/home/share";
 import { MeetMap } from "@/components/home/MeetMap";
 import { useShareTour } from "@/components/home/ShareTour";
 import { addDays, categoryName, cap, cityName, count, dayChip, daysLeft, first, hm, Icon, languageName, languagesLong, money, ofTotal, Pic, Rating, shortDate, smooth, sortLangs, todayIso, useWords, Verified } from "./base";
-import { Heart, placeHours, priceText, soft, startsAt, type Open, type Wish } from "./Cards";
+import { GuideCard, Heart, MiniTour, Row, placeHours, priceText, soft, startsAt, type Open, type Wish } from "./Cards";
 import { BookWin } from "./BookWin";
 import { CabContext, loginFor } from "./cab";
-import { defaultLang, freeDays, guideMatches, inTrip, makeTour, matches, NO_FILTER, orderGuides, orderTours, priceFor, tripHasTours, type Filter, type GuideItem, type Tour } from "./catalog";
+import { defaultLang, freeDays, guideMatches, inTrip, makeTour, matches, NO_FILTER, orderGuides, orderTours, priceFor, similarTours, tripHasTours, type Filter, type GuideItem, type Tour } from "./catalog";
 import { GuideVoice } from "./voices";
 import { NearTour } from "./Near";
 import { Over } from "./Header";
@@ -26,17 +26,19 @@ import { get, sawIt, set, useStore, type GuideOrder, type TourOrder } from "./st
 import { Month, monthsAhead } from "./Trip";
 import type { Word } from "./words";
 
-export type View = { kind: "tour" | "guide"; slug?: string; list?: boolean; day?: string; time?: string; guests?: number; tongue?: string; ask?: boolean; filter?: { city?: string; category?: string; lang?: string } };
+export type View = { kind: "tour" | "guide"; slug?: string; list?: boolean; day?: string; time?: string; guests?: number; tongue?: string; ask?: boolean; pick?: boolean; filter?: { city?: string; category?: string; lang?: string } };
 type Panel = "" | "order" | "city" | "category" | "day" | "lang" | "price" | "length";
 
 const AHEAD = 90; // the free days are known this far
 const tourOrders: [TourOrder, Word][] = [["", "recommended"], ["r", "bestRating"], ["s", "mostBooked"], ["d", "nearestDate"], ["p", "cheapest"]];
 const guideOrders: [GuideOrder, Word][] = [["", "recommended"], ["r", "bestRating"], ["s", "moreTours"]];
 
-export function Viewer({ data, view, open, swap, showList, close }: {
+export function Viewer({ data, view, open, swap, showList, close, back }: {
   data: HomeData; view: View; open: Open;
   /** Another card came to the middle: the address follows it. */
   swap: (slug: string) => void; showList: () => void; close: () => void;
+  /** Opened from another window: one step back, and no more suggestions. */
+  back: (() => void) | null;
 }) {
   const { lang, w } = useWords();
   const s = useStore();
@@ -167,6 +169,7 @@ export function Viewer({ data, view, open, swap, showList, close }: {
         <section className="sheet tv" role="dialog" aria-modal="true" aria-label={w(guides ? "guides" : "tours")} ref={box}>
           <div className="tvh">
             <div className="tv1">
+              {back ? <button type="button" className="tvz hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null}
               <b aria-live="polite">{waiting ? "" : total}</b>
               {items.length > 6 && !lone ? <button type="button" className="tvm" onClick={() => { mine.current = ""; setPanel(""); setCal(false); if (asList) open(guides ? { guide: items[0] as GuideItem } : { tour: items[0] as Tour }); else showList(); }}>{w(asList ? "single" : "list")}</button> : null}
               <button type="button" className="tvz" aria-label={w("closeHome")} onClick={close}><Icon n="x" /></button>
@@ -184,7 +187,7 @@ export function Viewer({ data, view, open, swap, showList, close }: {
           </div>
           <div className="tvg" ref={stage} onScrollCapture={arrows}>
             {waiting ? <div className="tvr"><article className="tvs cur" aria-busy="true" aria-label={w("loading")} /></div>
-              : lone ? <Lone kind={view.kind} slug={view.slug!} data={data} wish={wish} open={open} view={view} home={close} />
+              : lone ? <Lone kind={view.kind} slug={view.slug!} data={data} wish={wish} open={open} view={view} home={close} more={!back} />
               : !items.length ? <div className="tvr"><article className="tvs cur"><div className="n0"><p>{w(filter.day ? (guides ? "noGuidesDates" : "noToursDates") : guides ? "nothing" : "noSuchTours")}</p><button type="button" className="nB" onClick={() => { setTouched(true); setTrip(false); setFilter(NO_FILTER); }}>{w(guides ? "allGuides" : "allTours")}</button></div></article></div>
               : asList ? (
                 <div className="tvL">
@@ -197,7 +200,7 @@ export function Viewer({ data, view, open, swap, showList, close }: {
                   <div className="tvr" tabIndex={-1} ref={track} onScroll={slid}>
                     {items.map((x, n) => (
                       <article key={x.id} className={`tvs ${guides ? "gvs" : ""} ${n === i ? "cur" : ""}`} inert={n !== i} aria-label={x.name}>
-                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} /> : <GuideSlide guide={x} wish={wish} open={open} />}
+                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} more={!back} /> : <GuideSlide guide={x} wish={wish} open={open} others={back ? [] : catalog.guides} />}
                       </article>
                     ))}
                   </div>
@@ -212,14 +215,14 @@ export function Viewer({ data, view, open, swap, showList, close }: {
   );
 }
 
-function Lone({ kind, slug, data, wish, open, view, home }: { home: () => void; kind: View["kind"]; slug: string; data: HomeData; wish: Wish; open: Open; view: View }) {
+function Lone({ kind, slug, data, wish, open, view, home, more }: { more: boolean; home: () => void; kind: View["kind"]; slug: string; data: HomeData; wish: Wish; open: Open; view: View }) {
   const { lang, w } = useWords();
   const tour = useTour(kind === "tour" ? slug : ""), guide = useGuide(kind === "guide" ? slug : "");
   const fee = useFeeRate().data;
   const q = kind === "tour" ? tour : guide;
   const g = guide.data, city = g && data.catalog.cities.find((c) => c.id === g.cityId);
-  const card = kind === "tour" ? tour.data && fee != null && <TourSlide tour={makeTour(tour.data, lang, fee)} active day={view.day} time={view.time} filterDay="" wish={wish} open={open} data={data} from={view} home={home} />
-    : g && <GuideSlide wish={wish} open={open} guide={{ id: g.dbId, slug: g.id, name: first(g.name), full: g.name, photo: g.photo || null, cityId: g.cityId, citySlug: city?.slug ?? "", city: cityName(city?.slug, city?.name ?? "", lang), langs: g.languages, rating: g.rating, reviews: g.reviews, done: g.completedToursCount, verified: g.verified, tours: [], row: g }} />;
+  const card = kind === "tour" ? tour.data && fee != null && <TourSlide tour={makeTour(tour.data, lang, fee)} active day={view.day} time={view.time} filterDay="" wish={wish} open={open} data={data} from={view} home={home} more={more} />
+    : g && <GuideSlide wish={wish} open={open} others={more ? data.catalog.guides : []} guide={{ id: g.dbId, slug: g.id, name: first(g.name), full: g.name, photo: g.photo || null, cityId: g.cityId, citySlug: city?.slug ?? "", city: cityName(city?.slug, city?.name ?? "", lang), langs: g.languages, rating: g.rating, reviews: g.reviews, done: g.completedToursCount, verified: g.verified, tours: [], row: g }} />;
   return (
     <div className="tvr">
       <article className={`tvs cur ${kind === "guide" ? "gvs" : ""}`} aria-busy={q.isLoading}>
@@ -234,7 +237,7 @@ function Lone({ kind, slug, data, wish, open, view, home }: { home: () => void; 
 
 const Long = ({ title, text }: { title: string; text: string[] }) => (text.length ? <div className="nN hm-long"><details><summary><span><b>{title}</b></span><Icon n="dn" /></summary>{text.map((p, i) => <p key={i}>{p}</p>)}</details></div> : null);
 
-function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, wish, open, data, from, home }: { /** What a link to the booking window has already chosen. */ from?: View; home: () => void; tour: Tour; active: boolean; day?: string; time?: string; filterDay: string; wish: Wish; open: Open; data: HomeData }) {
+function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, wish, open, data, from, home, more }: { more: boolean; /** What a link to the booking window has already chosen. */ from?: View; home: () => void; tour: Tour; active: boolean; day?: string; time?: string; filterDay: string; wish: Wish; open: Open; data: HomeData }) {
   const { lang, w } = useWords();
   const now = todayIso(), end = addDays(now, AHEAD);
   const days = useMemo(() => (t.free ? freeDays(t, now, end) : []), [t, now, end]);
@@ -270,6 +273,13 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
   const guide = data.catalog.guides.find((g) => g.id === t.guide.id);
   const guideLangs = guide?.langs ?? t.row.guides?.languages ?? [];
   const book = `/book/${t.slug}?${new URLSearchParams({ ...(day ? { date: day } : {}), guests: String(n), ...(time ? { time: hm(time) } : {}), ...(tongue ? { lang: tongue } : {}) })}`;
+  const days_ = useRef<HTMLDivElement>(null), pick = !!from?.pick && active;
+  // "Book" on the card: the same tour, already at the choice of the day.
+  useEffect(() => {
+    if (!pick) return;
+    const t = setTimeout(() => { const el = days_.current, box = el?.closest(".tvc"); if (el && box) box.scrollTo({ top: box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 16, behavior: smooth() }); }, 350);
+    return () => clearTimeout(t);
+  }, [pick]);
   const pickDay = () => { setCal(true); requestAnimationFrame(() => calendar.current?.scrollIntoView({ block: "center", behavior: smooth() })); };
   return (
     <>
@@ -281,7 +291,7 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
             <h2>{t.name}</h2>
             {t.hook && t.hook !== t.name ? <p>{t.hook}</p> : null}
             {t.guide.slug ? <div className="fc"><a href={`/guides/${t.guide.slug}`} onClick={soft(() => open({ guide: t.guide }))}><Pic src={t.guide.photo} name={t.guide.name} /><span><b>{t.guide.name}</b><small>{languagesLong(guideLangs, lang)}</small></span></a><GuideVoice id={t.guide.id} name={t.guide.name} kind="small" /></div> : null}
-            <div className="tvb">
+            <div className="tvb" ref={days_}>
               <div className="bk">
                 <div className="chips" role="group" aria-label={w("day")}>
                   {chips.map((d) => <button key={d} type="button" aria-pressed={d === day} onClick={() => { setPicked(d); setCal(false); }}>{daysLeft(d) < 2 ? dayChip(d, lang) : shortDate(d, lang)}</button>)}
@@ -307,6 +317,7 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
               </div>
             ) : null}
             <button type="button" className="nB" {...share}><Icon n="shr" />{w("share")}</button>
+            {more && active ? <Row title={w("similar")}>{similarTours(t, data.catalog.tours).map((x) => <MiniTour key={x.id} tour={x} open={open} />)}</Row> : null}
           </div>
         </div>
       </div>
@@ -320,7 +331,7 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
   );
 }
 
-function GuideSlide({ guide: g, wish, open }: { guide: GuideItem; wish: Wish; open: Open }) {
+function GuideSlide({ guide: g, wish, open, others }: { others: GuideItem[]; guide: GuideItem; wish: Wish; open: Open }) {
   const { lang, w } = useWords();
   const text = paragraphs(g.row.bio ?? "", plain);
   return (
@@ -334,6 +345,7 @@ function GuideSlide({ guide: g, wish, open }: { guide: GuideItem; wish: Wish; op
         <Long title={w("aboutMe")} text={text} />
         {g.tours.length ? <h3>{w("tours")}</h3> : null}
         {g.tours.map((t) => <div className="gvt" key={t.id}><a href={`/tours/${t.slug}`} onClick={soft(() => open({ tour: t }))}><Pic src={t.cover} name={t.name} /><span><b>{t.name}</b><small>{placeHours(t, lang)}</small><em>{priceText(t, lang)}</em></span><Icon n="go" /></a>{startsAt(t, lang) ? <p className="tms_">{startsAt(t, lang)}</p> : null}</div>)}
+        <Row title={w("otherGuides")}>{others.filter((x) => x.id !== g.id).sort((a, b) => Number(b.cityId === g.cityId) - Number(a.cityId === g.cityId)).slice(0, 10).map((x) => <GuideCard key={x.id} guide={x} open={open} />)}</Row>
       </div>
     </div>
   );

@@ -3,6 +3,10 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { WORDS, type Word } from "./words";
 
 const PATHS = {
+  tls: "M14.5 6.5a4 4 0 015-5l-2.8 2.8.3 2.7 2.700.3 2.800-2.800a4 4 0 01-5 5L8 19a2.100 2.100 0 01-3-3z",
+  hom: "M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z",
+  stk: "M7 6.500L1.800 6.300 7 4.600a2 2 0 013.900.500c0 2-1.400 3-1.400 5 0 2.600 2 4.200 4.600 4.200 3 0 5.600-1.700 7.900-4.300-3.500 0-5-2.500-8.200-2.500-1.600 0-2.500.600-3.300 1.600M13 14.300V22M16.200 14V22M10.500 22h8.200",
+  ppl: "M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20a6.500 6.500 0 0113 0M16 4.500a3.500 3.500 0 010 6.500M18 14.500a6.500 6.500 0 013.500 5.500",
   plug: "M9 3v5M15 3v5M6.500 8h11v3.500a5.500 5.500 0 01-11 0zM12 17v4",
   ord: "M8 5v14M8 19l-3.500-3.500M8 19l3.500-3.500M16 19V5M16 5l-3.500 3.500M16 5l3.500 3.500",
   mnu: "M4 7h16M4 12h16M4 17h10",
@@ -85,6 +89,7 @@ const FORMS = {
   person: { ru: ["гость", "гостя", "гостей"], en: ["guest", "guests"], uz: "mehmon" },
   tip: { ru: ["совет", "совета", "советов"], en: ["tip", "tips"], uz: "maslahat" },
   lang: { ru: ["язык", "языка", "языков"], en: ["language", "languages"], uz: "til" },
+  review: { ru: ["отзыв", "отзыва", "отзывов"], en: ["review", "reviews"], uz: "şarh" },
   guest: { ru: ["гостя", "гостей", "гостей"], en: ["guest", "guests"], uz: "mehmon" },
 } as const;
 /** "3 тура", "3 tours", "3 tur". */
@@ -174,6 +179,8 @@ export function Rating({ value, reviews, lang }: { value: number; reviews: numbe
   const s = value.toFixed(1).replace(".", lang === "en" ? "." : ",");
   return <span className="rtg_" role="img" aria-label={word(lang, "ratingIs", s)}><Icon n="star" />{s}</span>;
 }
+/** The plain tick of the cards. */
+export const Tick = () => { const { w } = useWords(); return <svg className="fv_" viewBox="0 0 24 24" role="img" aria-label={w("guideVerified")}><circle cx="12" cy="12" r="10" /><path d="M7.500 12.500l3 3 6-6.500" /></svg>; };
 export const Verified = () => {
   const { w } = useWords();
   return <svg className="pv" viewBox="0 0 24 24" role="img" aria-label={w("guideVerified")}><path d="M12 2.500l2.400 2 3.100-.3 1.200 2.900 2.700 1.600-.7 3.100.7 3.100-2.700 1.600-1.200 2.900-3.100-.3-2.400 2-2.400-2-3.100.3-1.200-2.900-2.700-1.600.7-3.100-.7-3.100 2.700-1.600 1.200-2.900 3.100.3zM8.500 12l2.500 2.500 4.500-5" /></svg>;

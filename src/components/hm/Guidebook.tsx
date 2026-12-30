@@ -2,10 +2,10 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNod
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
-import { cap, Icon, Obj, Pic, smooth, useWords } from "./base";
+import { cap, Icon, Obj, ofTotal, Pic, smooth, useWords } from "./base";
 import { bookWord as t } from "./book-words";
-import { CabContext, CabLink, cabPath, loginFor } from "./cab";
-import { Heart, placeHours, priceText, soft, type Open } from "./Cards";
+import { CabContext, CabLink, cabPath, loginFor, type OpenCab } from "./cab";
+import { Heart, MiniTour, placeHours, priceText, Row, soft, type Open } from "./Cards";
 import type { Tour } from "./catalog";
 import { GuideMap, kept } from "./GuideMap";
 import { keepVisit, say, takeVisit, useArticles, useGuidebook, useVisits, type Block, type BookCity, type Fact, type Guidebook as Book, type PlaceItem, type Question, type Story } from "./guidebook";
@@ -18,7 +18,7 @@ const at = (pos: string | null | undefined) => (pos ? { objectPosition: pos } : 
 const long = (s: string) => (s.length > 9 ? "l" : undefined);
 
 /** The guidebook over the home page. `at` is what is open inside: `city.samarkand`, `story.tigr`, `fact.f9` or `place.siab`; `places` is the list of all places. */
-export function Guidebook({ at, data, open, back, close, deep }: { at?: string; data: HomeData; open: Open; back: () => void; close: () => void; deep: boolean }) {
+export function Guidebook({ at, data, open, go, back, close, deep }: { at?: string; data: HomeData; open: Open; go: OpenCab; back: () => void; close: () => void; deep: boolean }) {
   const { lang, w } = useWords();
   const box = useRef<HTMLElement>(null);
   const listed = at === "places", inside = listed ? undefined : at;
@@ -32,7 +32,8 @@ export function Guidebook({ at, data, open, back, close, deep }: { at?: string; 
   else if (kind === "place") {
     const p = catalog.places.find((x) => x.slug === key);
     wait = catalog.placesLoading;
-    if (p) { title = p.label; card = <PlaceCard key={p.id} place={p} user={data.user?.id ?? null} />; }
+    if (p) title = p.label;
+    if (p) return <PlaceRun slug={p.slug} data={data} open={open} go={go} back={inside || deep ? back : null} home={home} box={box} />;
   } else if (kind && book) {
     const city = kind === "city" && book.cities.find((x) => x.slug === key), story = kind === "story" && book.stories.find((x) => x.slug === key), n = kind === "fact" ? book.facts.findIndex((x) => x.key === key) : -1;
     if (city) { title = say(city.name, lang); card = <CityCard city={city} tours={catalog.tours.filter((x) => x.cityId === city.city_id).slice(0, 3)} open={open} />; }
@@ -92,7 +93,8 @@ function Places({ data: { catalog } }: { data: HomeData }) {
   const order = catalog.cities.map((c) => c.slug), rank = (slug: string) => { const i = order.indexOf(slug); return i < 0 ? order.length : i; };
   const sorted = [...catalog.places].sort((a, b) => rank(a.citySlug) - rank(b.citySlug));
   const cities = [...new Map(sorted.filter((p) => p.city).map((p) => [p.citySlug, p.city]))];
-  const now = cities.some(([slug]) => slug === city) ? city : "";
+  const now = cities.some(([slug]) => slug === city) ? city : "", shown = sorted.filter((p) => !now || p.citySlug === now);
+  const wish = useWishlist();
   return (
     <div className="scr" ref={scr} onScroll={(e) => { if (e.target === e.currentTarget) kept.places = e.currentTarget.scrollTop; }}>
       <div className="in">
@@ -103,7 +105,15 @@ function Places({ data: { catalog } }: { data: HomeData }) {
             {cities.map(([slug, name]) => <button key={slug} type="button" aria-pressed={slug === now} onClick={() => pick(slug === now ? "" : slug)}>{name}</button>)}
           </div>
         ) : null}
-        <div className="hm-plg">{sorted.filter((p) => !now || p.citySlug === now).map((p) => <CabLink key={p.id} to={{ page: "book", b: `place.${p.slug}` }}><Pic src={p.photo_url} name={p.label} lazy /><b>{p.label}</b></CabLink>)}</div>
+        <div className="fPl">{shown.map((p) => (
+          <article key={p.id} className="fPc">
+            <CabLink className="hit" to={{ page: "book", b: `place.${p.slug}` }} label={[p.label, p.city].filter(Boolean).join(", ")} onClick={() => { kept.run = shown.map((x) => x.slug); }}>{null}</CabLink>
+            <Pic src={p.photo_url} name={p.label} lazy />
+            {p.city ? <em>{p.city}</em> : null}
+            <Heart wish={wish} type="place" id={p.id} name={p.label} city={p.city} />
+            <div><h3>{say(p.title_i18n, lang) || p.label}</h3>{say(p.title_i18n, lang) ? <b>{p.label}</b> : null}</div>
+          </article>
+        ))}</div>
       </div>
     </div>
   );
@@ -212,7 +222,61 @@ function StoryCard({ story: s, tours, open }: { story: Story; tours: Tour[]; ope
   const { lang } = useWords();
   return <><Top src={s.photo} pos={s.photo_pos} /><div className="tci xpb"><h2>{say(s.title, lang)}</h2><p>{say(s.text, lang)}</p><Tours tours={tours} open={open} /><Credit text={say(s.credit, lang)} /></div></>;
 }
-function PlaceCard({ place: p, user }: { place: PlaceItem; user: string | null }) {
+/** The places of the list one after another, like the tours. From a tour or a link: one place. */
+function PlaceRun({ slug, data, open, go, back, home, box }: { slug: string; data: HomeData; open: Open; go: OpenCab; back: (() => void) | null; home: () => void; box: RefObject<HTMLElement | null> }) {
+  const { lang, w } = useWords();
+  const { catalog, user } = data;
+  const run = kept.run.includes(slug) ? kept.run : [slug];
+  const items = run.map((x) => catalog.places.find((p) => p.slug === x)).filter((x) => x != null);
+  const track = useRef<HTMLDivElement>(null), mine = useRef(""), settle = useRef(0);
+  const [i, setCur] = useState(Math.max(0, items.findIndex((p) => p.slug === slug)));
+  const jump = (n: number, how: ScrollBehavior) => { const el = track.current, slide = el?.children[n] as HTMLElement | undefined; if (el && slide) el.scrollTo({ left: slide.offsetLeft - (el.clientWidth - slide.offsetWidth) / 2, behavior: how }); };
+  useLayoutEffect(() => {
+    if (slug === mine.current) return;
+    const n = Math.max(0, items.findIndex((p) => p.slug === slug));
+    setCur(n); jump(n, "auto");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the address changes from outside
+  }, [slug]);
+  useEffect(() => () => window.clearTimeout(settle.current), []);
+  useEffect(() => { const f = () => jump(i, "auto"); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, [i]);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { const n = i + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0); if (n !== i && items[n]) { e.preventDefault(); jump(n, smooth()); } };
+    document.addEventListener("keydown", f);
+    return () => document.removeEventListener("keydown", f);
+  });
+  // On narrow screens the arrows sit on the photo, so they go when it scrolls away.
+  const stage = useRef<HTMLDivElement>(null), arrows = () => { const el = stage.current; el?.classList.toggle("dn_", (el.querySelector(".tvs.cur .tvc")?.scrollTop ?? 0) > 60); };
+  useEffect(arrows, [i]);
+  const slid = () => {
+    const el = track.current;
+    if (!el?.children.length || items.length < 2) return;
+    const n = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / ((el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft))));
+    if (n !== i) setCur(n);
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => { const x = items[n]; if (x && x.slug !== slug) { mine.current = x.slug; go({ page: "book", b: `place.${x.slug}` }, true); } }, 160);
+  };
+  return (
+    <Over>
+      <div id="lay" data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) home(); }}>
+        <section key="run" className="sheet tv xpr_" role="dialog" aria-modal="true" aria-label={t(lang, "places")} ref={box}>
+          <div className="tvh"><div className="tv1">
+            {back ? <button type="button" className="tvz hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null}
+            <b aria-live="polite">{items.length > 1 ? ofTotal(i + 1, items.length, lang) : ""}</b>
+            <button type="button" className="tvz" aria-label={w("closeHome")} onClick={home}><Icon n="x" /></button>
+          </div></div>
+          <div className="tvg" ref={stage} onScrollCapture={arrows}>
+            <div className="tvr" tabIndex={-1} ref={track} onScroll={slid}>
+              {items.map((p, n) => <article key={p.id} className={`tvs ${n === i ? "cur" : ""}`} inert={n !== i} aria-label={p.label}>{Math.abs(n - i) > 1 ? null : <div className="tvc"><PlaceCard place={p} user={user?.id ?? null} active={n === i} tours={catalog.tours.filter((x) => x.cityId === p.city_id).slice(0, 6)} open={open} /></div>}</article>)}
+            </div>
+            {i > 0 ? <button type="button" className="tva" aria-label={w("prevCard")} onClick={() => jump(i - 1, smooth())}><Icon n="go" /></button> : null}
+            {i < items.length - 1 ? <button type="button" className="tva r" aria-label={w("nextCard")} onClick={() => jump(i + 1, smooth())}><Icon n="go" /></button> : null}
+          </div>
+        </section>
+      </div>
+    </Over>
+  );
+}
+function PlaceCard({ place: p, user, active, tours, open }: { place: PlaceItem; user: string | null; active: boolean; tours: Tour[]; open: Open }) {
   const { lang, w } = useWords();
   const wish = useWishlist();
   const { ready, visited, toggle } = useVisits(user);
@@ -220,22 +284,22 @@ function PlaceCard({ place: p, user }: { place: PlaceItem; user: string | null }
   const press = () => { if (ready) toggle(p.id, !been).then(() => toast(t(lang, been ? "again" : "noMore")), () => toast.error(w("notSent"))); };
   // Pressed before logging in: the mark is made on return.
   useEffect(() => {
-    if (!user || !ready || !takeVisit(p.id) || been) return;
+    if (!active || !user || !ready || !takeVisit(p.id) || been) return;
     toggle(p.id, true).then(() => toast(t(lang, "noMore")), () => toast.error(w("notSent")));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the list of visits is known
-  }, [user, ready]);
+  }, [user, ready, active]);
   const inner = <><Icon n="ok" />{t(lang, been ? "wasHere" : "been")}</>;
   return (
     <>
-      <Top src={p.photo_url} pos={p.photo_pos} />
-      <div className="tci xpb hm-plc">
+      <div className="tvi"><Pic src={p.photo_url} name={p.label} /><Heart wish={wish} type="place" id={p.id} name={p.label} city={p.city} /></div>
+      <div className="tvt hm-plc">
         <small>{[p.label, p.city].filter(Boolean).join(", ")}</small>
         <h2>{title || p.label}</h2>
         {text ? <p>{text}</p> : null}
         {tip ? <p className="nt">{tip}</p> : null}
-        <Heart wish={wish} type="place" id={p.id} name={p.label} city={p.city} text={[t(lang, "toFav"), t(lang, "inFav")]} />
         {user ? <button type="button" className="bt s vd_" aria-pressed={been} onClick={press}>{inner}</button> : <a className="bt s vd_" onClick={() => keepVisit(p.id)} href={loginFor(cabPath({ page: "book", b: `place.${p.slug}` }))}>{inner}</a>}
         <div className="two"><a className="bt s" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${where}`}>{t(lang, "google")}</a><a className="bt s" target="_blank" rel="noopener noreferrer" href={`https://yandex.com/maps/?text=${where}`}>{t(lang, "yandex")}</a></div>
+        <Row title={w("toursNear")}>{tours.map((x) => <MiniTour key={x.id} tour={x} open={open} />)}</Row>
         <Credit text={say(p.credit, lang)} />
       </div>
     </>

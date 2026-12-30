@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Lang } from "@/lib/i18n";
 import type { Guide } from "@/data/guides";
-import { useCities, useGuides, useTours, computeBasePriceClient, pickTourShortDescription, pickTourTitle, readTourPricingClient, type CityRow, type TourRow } from "@/lib/content-queries";
+import { useCities, useGuides, useTours, computeBasePriceClient, pickTourHighlights, pickTourIncluded, pickTourShortDescription, pickTourTitle, readTourPricingClient, type CityRow, type TourRow } from "@/lib/content-queries";
 import { useFeeRate } from "@/hooks/useFeeRate";
 import { languagePct, travellerPrice } from "@/lib/price";
-import { addDays, cityName, first, SITE_LANGUAGE, todayIso } from "./base";
+import { plain } from "@/components/home/shared";
+import { addDays, cap, cityName, first, SITE_LANGUAGE, todayIso, word } from "./base";
 import { say, usePlaces, type PlaceItem } from "./guidebook";
 import type { GuideOrder, Plan, TourOrder } from "./store";
 
@@ -14,7 +15,8 @@ type Free = { times: string[]; days: Record<string, string[]> };
 export type Tour = {
   id: string; slug: string; name: string; hook: string; cover: string | null;
   cityId: string; citySlug: string; city: string; hours: number; cats: { slug: string; name: string }[];
-  guide: { id: string; slug: string; name: string; photo: string | null };
+  guide: { id: string; slug: string; name: string; photo: string | null; rating: number; reviews: number; verified: boolean };
+  points: string[]; included: string[]; most: number | null;
   langs: string[]; rating: number; reviews: number;
   bookings: number | null; advance: number; publishedAt: string | null;
   /** Start times and free days; `null` when the guide keeps no schedule for this tour. */
@@ -28,6 +30,8 @@ export type GuideItem = {
   langs: string[]; rating: number; reviews: number; done: number; verified: boolean; tours: Tour[]; row: Guide;
 };
 
+/** Guides type lists by hand: "- local food" becomes "Local food". */
+const tidy = (s: string) => cap(plain(s).replace(/^[-–—•*\s]+/, "").trim());
 const best = (row: TourRow, n: number) => {
   const p = readTourPricingClient(row);
   const prices = p.available_modes.map((m) => computeBasePriceClient(p, m, n)).filter((x): x is number => x != null);
@@ -55,7 +59,9 @@ export function makeTour(row: TourRow, lang: Lang, rate: number, stat?: Stat, fr
     id: row.id, slug: row.slug, name: pickTourTitle(row, lang), hook: pickTourShortDescription(row, lang), cover: row.cover_url,
     cityId: row.city_id, citySlug: row.cities?.slug ?? "", city: cityName(row.cities?.slug, row.cities?.name ?? "", lang), hours: Number(row.duration_hours) || 0,
     cats: (row.tour_categories ?? []).flatMap((c) => (c.categories ? [{ slug: c.categories.slug, name: c.categories.name }] : [])),
-    guide: { id: row.guides?.id ?? row.guide_id, slug: row.guides?.slug ?? "", name: first(row.guides?.name ?? ""), photo: row.guides?.photo_url ?? null },
+    guide: { id: row.guides?.id ?? row.guide_id, slug: row.guides?.slug ?? "", name: first(row.guides?.name ?? ""), photo: row.guides?.photo_url ?? null, rating: Number(row.guides?.rating) || 0, reviews: Number(row.guides?.reviews) || 0, verified: !!row.guides?.verified },
+    points: pickTourHighlights(row, lang).map(tidy).filter(Boolean).slice(0, 4), included: [...pickTourIncluded(row, lang).map(tidy), ...(row.transport_included ? [word(lang, "transport")] : [])].filter(Boolean),
+    most: readTourPricingClient(row).max_guests ?? null,
     langs: tourLangs(row), rating: Number(row.rating) || 0, reviews: Number(row.reviews_count) || 0,
     bookings: stat?.bookings ?? null, advance: stat?.advance_bookings ?? 0, publishedAt: stat?.published_at ?? null, free: free ?? null,
     price: { from: travellerPrice(Number(row.price_from) || (sizes.length ? best(row, sizes[0]!)! : 0), 0, rate).total, fixed: modes.length === 1 && modes[0] === "fixed" && !Object.values(row.language_multipliers ?? {}).some(Number) }, sizes, rate, row,
@@ -135,6 +141,17 @@ export function orderTours(list: Tour[], o: TourOrder): Tour[] {
   const strong = [...list].sort((a, b) => weight(b.rating, b.reviews) - weight(a.rating, a.reviews));
   return o === "r" ? strong : mix(strong.filter((t) => t.reviews >= 5), list.filter((t) => t.reviews < 5));
 }
+/** Weekdays, Monday first, on which the tour has free days ahead. `null` when the guide keeps no schedule. */
+export const weekOf = (t: Tour): boolean[] | null => {
+  if (!t.free) return null;
+  const days = Object.keys(t.free.days).filter((d) => t.free!.days[d]!.length);
+  return days.length ? Array.from({ length: 7 }, (_, i) => days.some((d) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7 === i)) : null;
+};
+/** The same city first, then the same category. */
+export const similarTours = (t: Tour, all: Tour[]) => {
+  const near = (x: Tour) => (x.cityId === t.cityId ? 2 : 0) + (x.cats.some((c) => t.cats.some((k) => k.slug === c.slug)) ? 1 : 0);
+  return all.filter((x) => x.id !== t.id && near(x)).sort((a, b) => near(b) - near(a)).slice(0, 6);
+};
 export function orderGuides(list: GuideItem[], o: GuideOrder): GuideItem[] {
   if (o === "s") return [...list].sort((a, b) => b.done - a.done);
   const strong = [...list].sort((a, b) => weight(b.rating, b.reviews) - weight(a.rating, a.reviews));

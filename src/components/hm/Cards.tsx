@@ -2,12 +2,12 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
 import type { Lang } from "@/lib/i18n";
-import { cap, count, dayTitle, hm, Icon, languagesShort, list, money, Pic, Rating, shortDate, useWords, Verified, word } from "./base";
+import { useShareTour } from "@/components/home/ShareTour";
+import { cap, count, hm, Icon, languageName, list, money, Pic, shortDate, sortLangs, Tick, useWords, word } from "./base";
 import { GuideVoice } from "./voices";
-import { nearestDay, type GuideItem, type Tour } from "./catalog";
+import { weekOf, type GuideItem, type Tour } from "./catalog";
 import { useCabWords } from "./cab-words";
 import { askFolder } from "./folder-ask";
-import { useStore } from "./store";
 
 export type Wish = ReturnType<typeof useWishlist>;
 /** Real links, so they can be copied or opened in a new tab; a plain click opens the window over the page. */
@@ -34,56 +34,84 @@ export const priceText = (t: Tour, lang: Lang) => (t.price.from <= 0 ? "" : t.pr
 export const placeHours = (t: { city: string; hours: number }, lang: Lang) => [t.city, t.hours > 0 ? count(t.hours, "hour", lang) : ""].filter(Boolean).join(", ");
 export const startsAt = (t: Tour, lang: Lang) => (t.free?.times.length ? word(lang, "startsAt", list(t.free.times.map(hm), lang)) : "");
 
-export type Open = (to: { tour?: Tour; guide?: { slug: string }; day?: string; time?: string }) => void;
+/** `pick`: straight to choosing the day. */
+export type Open = (to: { tour?: Tour; guide?: { slug: string }; day?: string; time?: string; pick?: boolean }) => void;
 
-/** `days`: free trip days, shown as buttons instead of the usual start times. */
-export function TourCard({ tour: t, right, days, wish, open }: { tour: Tour; right: boolean; days?: string[] | null; wish: Wish; open: Open }) {
+const OWN: Record<string, string> = { Russian: "Русский", English: "English", Uzbek: "Özbekça", German: "Deutsch", French: "Français", Spanish: "Español", Italian: "Italiano", Korean: "한국어", Japanese: "日本語", Chinese: "中文", Turkish: "Türkçe", Arabic: "العربية" };
+const score = (n: number, lang: Lang) => n.toFixed(1).replace(".", lang === "en" ? "." : ",");
+const WEEK2: Record<Lang, string[]> = { ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], uz: ["Du", "Se", "Ço", "Pa", "Ju", "Şa", "Ya"], en: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] };
+
+/** `days`: free trip days, shown as buttons instead of the week. */
+export function TourCard({ tour: t, days, wish, open }: { tour: Tour; days?: string[] | null; wish: Wish; open: Open }) {
   const { lang, w } = useWords();
-  const { tourOrder } = useStore();
-  const near = tourOrder === "d" ? nearestDay(t) : null, times = startsAt(t, lang);
+  const share = useShareTour(t.row, t.row.guides ?? null);
+  const go = soft(() => open({ tour: t })), who = soft(() => open({ guide: t.guide })), face = `/guides/${t.guide.slug}`;
+  const week = weekOf(t), times = t.free?.times ?? [], langs = sortLangs(t.langs).map((l) => OWN[l] ?? cap(languageName(l, lang)));
   const chip = (day: string, time: string | undefined, text: string) => (
-    <button key={day + (time ?? "")} type="button" aria-label={w("freeAt", [shortDate(day, lang), time && hm(time)].filter(Boolean).join(", "))} onClick={() => open({ tour: t, day, time })}>{text}</button>
+    <button key={day + (time ?? "")} type="button" aria-label={w("freeAt", [shortDate(day, lang), time && hm(time)].filter(Boolean).join(", "))} onClick={() => open({ tour: t, day, time, pick: true })}>{text}</button>
   );
-  const at = (d: string) => t.free?.days[d] ?? [];
+  const at = (d: string) => t.free?.days[d] ?? [], price = priceText(t, lang), from = money(t.price.from, lang), around = price.split(from);
   return (
-    <article className={`nT ${right ? "r" : ""}`}>
-      <div>
-        <a className="hit" href={`/tours/${t.slug}`} aria-label={[t.name, t.city].filter(Boolean).join(", ")} onClick={soft(() => open({ tour: t, day: days?.[0] }))} />
-        <Pic className="im" src={t.cover} name={t.name} lazy />
+    <article className="fT">
+      <a className="hit" href={`/tours/${t.slug}`} aria-label={[t.name, t.city].filter(Boolean).join(", ")} onClick={go} />
+      <div className="fTg">
+        <a className="av" href={face} aria-label={w("guideIs", t.guide.name)} onClick={who}><Pic src={t.guide.photo} name={t.guide.name} lazy /></a>
+        <GuideVoice id={t.guide.id} name={t.guide.name} kind="dot" />
+        <a className="nm" href={face} tabIndex={-1} aria-hidden="true" onClick={who}><b>{t.guide.name}{t.guide.verified ? <Tick /> : null}</b><small>{t.guide.reviews < 5 ? w("newGuide") : <><i className="st_g">★</i><b>{score(t.guide.rating, lang)}</b> · {count(t.guide.reviews, "review", lang)}</>}</small></a>
+        <button type="button" className="sb" aria-label={`${w("share")}: ${t.name}`} {...share}><Icon n="shr" /></button>
         <Heart wish={wish} type="tour" id={t.id} name={t.name} city={t.city} />
-        {t.guide.slug ? <a className="fa" href={`/guides/${t.guide.slug}`} aria-label={w("guideIs", t.guide.name)} onClick={soft(() => open({ guide: t.guide }))}><Pic src={t.guide.photo} name={t.guide.name} lazy /></a> : null}
-        <span className="tg_">{tourOrder === "s" && t.bookings ? count(t.bookings, "booking", lang) : t.reviews >= 5 ? <Rating value={t.rating} reviews={t.reviews} lang={lang} /> : w("isNew")}</span>
-        <h3>{t.name}</h3>
-        <div className="f"><p>{placeHours(t, lang)}</p><b>{priceText(t, lang)}</b></div>
-        {days?.length ? (
-          <div className="fp">
-            {days.length === 1 && at(days[0]!).length
-              ? at(days[0]!).slice(0, 3).map((h, i) => chip(days[0]!, h, i ? hm(h) : `${shortDate(days[0]!, lang)}, ${hm(h)}`))
-              : days.slice(0, 3).map((d) => chip(d, at(d)[0], shortDate(d, lang)))}
-            {days.length > 3 ? <i>{w("nMore", days.length - 3)}</i> : null}
-          </div>
-        ) : near ? <p className="tms_">{`${cap(dayTitle(near.day, lang))}, ${hm(near.time)}`}</p> : times ? <p className="tms_">{times}</p> : null}
       </div>
+      <h3>{t.name}</h3>
+      <div className={`fTw ${t.points.length ? "" : "o_"}`}><Pic src={t.cover} name={t.name} lazy />{t.points.length ? <ul>{t.points.map((x) => <li key={x}>{x}</li>)}</ul> : null}</div>
+      <div className="fTf">
+        {t.hours > 0 ? <span><Icon n="clk" />{count(t.hours, "hour", lang)}</span> : null}
+        {langs.length ? <span><Icon n="lng" />{langs.slice(0, 2).join(", ")}{langs.length > 2 ? ` +${langs.length - 2}` : ""}</span> : null}
+        {t.most ? <span><Icon n="ppl" />{cap(w("upTo", count(t.most, "guest", lang)))}</span> : null}
+        {t.city ? <span><Icon n="pin" />{t.city}</span> : null}
+        {t.included.length ? <span className="z"><Icon n="ok" /><u>{t.included.join(", ")}</u></span> : null}
+      </div>
+      {days?.length ? (
+        <div className="fTp">
+          {days.length === 1 && at(days[0]!).length ? at(days[0]!).slice(0, 3).map((h, i) => chip(days[0]!, h, i ? hm(h) : `${shortDate(days[0]!, lang)}, ${hm(h)}`))
+            : days.slice(0, 3).map((d) => chip(d, at(d)[0], shortDate(d, lang)))}
+          {days.length > 3 ? <i>{w("nMore", days.length - 3)}</i> : null}
+        </div>
+      ) : week ? (
+        <div className="fTd">
+          <div role="img" aria-label={w("weekDays", WEEK2[lang].filter((_, i) => week[i]).join(", "))}>{WEEK2[lang].map((d, i) => <i key={d} className={week[i] ? "y" : undefined}>{d}</i>)}</div>
+          <p>{(times.length > 3 ? times.slice(0, 2) : times).map((x) => <span key={x}>{hm(x)}</span>)}{times.length > 3 ? <span>+{times.length - 2}</span> : null}</p>
+        </div>
+      ) : null}
+      <div className="fTb"><b>{around[0] ? <small>{around[0]}</small> : null}{price ? from : ""}{around[1] ? <small>{around[1]}</small> : null}</b><button type="button" aria-label={`${w("book")}: ${t.name}`} onClick={() => open({ tour: t, pick: true })}>{w("book")}</button></div>
     </article>
   );
 }
 
-export function GuideCard({ guide: g, wish, open }: { guide: GuideItem; wish: Wish; open: Open }) {
+/** Photo, name, city and rating. Nothing else. */
+export function GuideCard({ guide: g, open }: { guide: GuideItem; open: Open }) {
   const { lang, w } = useWords();
   return (
-    <article className="nG">
+    <article className="fG">
       <a className="hit" href={`/guides/${g.slug}`} aria-label={[g.name, w("guide").toLowerCase(), g.city].filter(Boolean).join(", ")} onClick={soft(() => open({ guide: g }))} />
-      <div className="to"><Pic src={g.photo} name={g.name} lazy /></div>
-      <Heart wish={wish} type="guide" id={g.id} name={g.name} city={g.city} />
-      <GuideVoice id={g.id} name={g.name} kind="dot" />
-      <div className="bo">
-        <h3>{g.name}{g.verified ? <Verified /> : null}</h3>
-        <small>{g.city}</small><small>{languagesShort(g.langs, lang)}</small>
-        {g.reviews >= 5 || g.done ? <small className="gst_"><Rating value={g.rating} reviews={g.reviews} lang={lang} />{g.done ? count(g.done, "tour", lang) : ""}</small> : null}
-      </div>
+      <Pic src={g.photo} name={g.name} lazy />
+      <div><h3>{g.name}{g.verified ? <Tick /> : null}</h3><p><span>{g.city}</span><span>{g.reviews < 5 ? w("isNew") : <><i className="st_g">★</i><b>{score(g.rating, lang)}</b></>}</span></p></div>
     </article>
   );
 }
+
+/** The small tour of the sideways rows. With `day` it opens on that day. */
+export function MiniTour({ tour: t, day, note, open }: { tour: Tour; day?: string; note?: string; open: Open }) {
+  const { lang } = useWords();
+  const time = day ? t.free?.days[day]?.[0] : undefined;
+  return (
+    <article className="fS">
+      <a className="hit" href={`/tours/${t.slug}`} aria-label={[t.name, t.city].filter(Boolean).join(", ")} onClick={soft(() => open({ tour: t, day, time }))} />
+      <Pic src={t.cover} name={t.name} lazy />
+      <div><h3>{t.name}</h3><p>{note ?? t.city}</p><b>{priceText(t, lang)}</b></div>
+    </article>
+  );
+}
+export const Row = ({ title, children }: { title: string; children: ReactNode[] }) => (children.length ? <section className="fR"><h2>{title}</h2><div>{children}</div></section> : null);
 
 /** "Рекомендуем" with a menu of orders. */
 export function Order<T extends string>({ value, options, change, short }: { short?: boolean; value: T; options: [T, string][]; change: (v: T) => void }) {
@@ -101,6 +129,3 @@ export function Order<T extends string>({ value, options, change, short }: { sho
     </div>
   );
 }
-export const More = ({ href, text, n, guides, go }: { href: string; text: string; n: number; guides?: boolean; go: () => void }): ReactNode => (
-  <a className={`nTa ${guides ? "g_" : ""}`} href={href} onClick={soft(go)}><i><Icon n="go" /></i><b>{text}</b><small>{n}</small></a>
-);

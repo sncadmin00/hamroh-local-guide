@@ -95,26 +95,51 @@ const THERE: Fact[] = [
   BEFORE[4]!, BEFORE[6]!,
 ];
 
-export function UsefulPage() {
+function Rate({ title }: { title?: string }) {
   const { lang, t } = useInfoWords();
   const load = useServerFn(getRates);
   const rates = useQuery({ queryKey: ["rates"], staleTime: 3600000, queryFn: () => load() });
-  const [there, setThere] = useState(false), [open, setOpen] = useState(""), [sum, setSum] = useState("100"), [cur, setCur] = useState<(typeof MONEY)[number]>("USD"), [now, setNow] = useState("");
+  const [sum, setSum] = useState("100"), [cur, setCur] = useState<(typeof MONEY)[number]>("USD");
+  if (!rates.data) return null;
+  return (
+    <>
+      {title ? <h3>{title}</h3> : null}
+      <div className="cx">
+        <div className="cx1"><input inputMode="decimal" maxLength={9} value={sum} onChange={(e) => setSum(e.target.value.replace(/[^\d.,]/g, ""))} aria-label={t("Сумма")} /><div className="chips">{MONEY.map((k) => <button key={k} type="button" aria-pressed={cur === k} onClick={() => setCur(k)}>{k}</button>)}</div></div>
+        <output>{money(Math.round((Number(sum.replace(",", ".")) || 0) * rates.data[cur]), lang)}</output><small>{t("Курс ЦБ на ¤", rates.data.date)}</small>
+      </div>
+    </>
+  );
+}
+
+/** Russian, English, Uzbek. */
+const PHRASES = [["Здравствуйте", "Hello", "Assalomu alaykum"], ["Спасибо", "Thank you", "Rahmat"], ["Сколько стоит?", "How much is it?", "Qança turadi?"], ["Где туалет?", "Where is the toilet?", "Hojatxona qayerda?"], ["Воды, пожалуйста", "Water, please", "Suv bering, iltimos"], ["Без острого", "Not spicy, please", "Aççiq bölmasin"], ["Я потерялся", "I'm lost", "Men adaşib qoldim"], ["Помогите", "Help me, please", "Yordam bering"]] as const;
+export function ToolsPage() {
+  const { lang, t } = useInfoWords();
+  const { w } = useWords();
+  return (
+    <Page title={w("tools")}>
+      <div className="nD fD"><CabLink to={{ page: "diary" }}><Obj n="dnevnik" />{w("diary")}</CabLink><CabLink to={{ page: "wallet" }}><Obj n="koshelek" />{w("wallet")}</CabLink></div>
+      <Rate title={t("Курс валют")} />
+      {lang === "uz" ? null : <><h3>{t("Разговорник")}</h3><ul className="fP">{PHRASES.map((x) => <li key={x[2]}><small>{x[lang === "en" ? 1 : 0]}</small><b lang="uz">{x[2]}</b></li>)}</ul></>}
+      <h3>{t("Экстренные номера")}</h3>
+      <div className="fE">{([["112", "Все службы"], ["103", "Скорая"], ["1173", "Для туристов"]] as const).map(([n, x]) => <a key={n} href={`tel:${n}`}><b>{n}</b><small>{t(x)}</small></a>)}</div>
+    </Page>
+  );
+}
+
+export function UsefulPage() {
+  const { lang, t } = useInfoWords();
+  const [there, setThere] = useState(false), [open, setOpen] = useState(""), [now, setNow] = useState("");
   useEffect(() => { setThere(Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Tashkent" || Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Samarkand"); setNow(clock()); const i = setInterval(() => setNow(clock()), 20000); return () => clearInterval(i); }, []);
   const month = new Date().getMonth(), name = (i: number) => new Intl.DateTimeFormat(lang === "uz" ? "uz-Latn" : lang, { month: "long" }).format(new Date(2026, i, 1));
-  const n = Number(sum.replace(",", ".")) || 0;
   return (
     <Page title={t("Полезное")}>
       <section className="us2">
         <div className="chips seg" role="group" aria-label={t("Когда")}>{([false, true] as const).map((x) => <button key={String(x)} type="button" aria-pressed={there === x} onClick={() => { setThere(x); setOpen(""); }}>{t(x ? "На месте" : "До поездки")}</button>)}</div>
         {there ? (
           <>
-            {rates.data ? (
-              <div className="cx">
-                <div className="cx1"><input inputMode="decimal" maxLength={9} value={sum} onChange={(e) => setSum(e.target.value.replace(/[^\d.,]/g, ""))} aria-label={t("Сумма")} /><div className="chips">{MONEY.map((k) => <button key={k} type="button" aria-pressed={cur === k} onClick={() => setCur(k)}>{k}</button>)}</div></div>
-                <output>{money(Math.round(n * rates.data[cur]), lang)}</output><small>{t("Курс ЦБ на ¤", rates.data.date)}</small>
-              </div>
-            ) : null}
+            <Rate />
             <div className="hm-em"><a href="tel:112"><b>112</b><small>{t("экстренный номер")}</small></a><a href="tel:1173"><b>1173</b><small>{t("для туристов, English")}</small></a></div>
           </>
         ) : null}

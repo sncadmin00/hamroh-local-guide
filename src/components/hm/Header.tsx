@@ -13,6 +13,7 @@ import "./hm.css";
 import "./hm-cab.css";
 import "./hm-book.css";
 import "./hm-site.css";
+import "./hm-feed.css";
 
 /** `undefined` until the browser has answered, so nothing flashes for a signed-in visitor. */
 export function useUser() {
@@ -114,6 +115,7 @@ function Menu({ user, unread, close }: { user: User | null; unread: boolean; clo
               {roles.data?.admin ? <Link className="qme" to="/admin" onClick={close}><i className="hm-qi"><Icon n="shd" /></i><span>{w("admin")}</span>{go}</Link> : null}
             </>
           ) : <Link className="qme" to="/login" onClick={close}><Obj n="dver" /><span>{w("signIn")}</span>{go}</Link>}
+          <CabLink className="qme" to={{ page: "tools" }} onClick={close}><i className="hm-qi"><Icon n="tls" /></i><span>{w("tools")}</span>{go}</CabLink>
           <CabLink className="qme" to={{ page: "help" }} onClick={close}><Obj n="fonar" /><span>{w("help")}</span>{go}</CabLink>
           {user ? <button type="button" className="hm-out" onClick={() => { close(); signOutAndRedirect("/"); }}>{w("signOut")}</button> : null}
         </div>

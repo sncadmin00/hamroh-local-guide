@@ -83,8 +83,8 @@ export function SavedPage({ cab, data: { catalog }, open, go }: Room) {
       ) : <h2 className="ch2">{w("saved")}</h2>}
       {loaded && (at || flat ? !things.length : !tiles.length) ? <div className="tr0"><Obj n="granat" />{at ? null : <p>{c("noSaved")}</p>}<Link className="nB" to="/tours">{w("tours")}</Link></div> : null}
       {loaded && !flat && !at && tiles.length ? <div className="fd_g">{tiles.map((t) => <CabLink key={t.id ?? "none"} className="fd_t" to={{ page: "fav", f: t.id ?? "none" }} label={`${t.name}, ${t.count}`}><FolderFace tile={t} /></CabLink>)}</div> : null}
-      {tours.length ? <><h2>{w("tours")}</h2><div className="hm-favs">{tours.map((t, i) => <TourCard key={t.id} tour={t} right={i % 2 === 1} wish={wish} open={open} />)}</div></> : null}
-      {guides.length ? <><h2>{w("guides")}</h2><div className="trg">{guides.map((g) => <GuideCard key={g.id} guide={g} wish={wish} open={open} />)}</div></> : null}
+      {tours.length ? <><h2>{w("tours")}</h2><div className="hm-favs">{tours.map((t) => <TourCard key={t.id} tour={t} wish={wish} open={open} />)}</div></> : null}
+      {guides.length ? <><h2>{w("guides")}</h2><div className="trg">{guides.map((g) => <GuideCard key={g.id} guide={g} open={open} />)}</div></> : null}
       {places.length ? <><h2>{bookWord(lang, "places")}</h2><div className="hm-pls">{places.map((p) => <PlaceRow key={p.id} place={p} />)}</div></> : null}
     </div></div>
   );

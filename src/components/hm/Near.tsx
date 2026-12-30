@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Icon, Pic, useWords } from "./base";
 import { bookWord as t } from "./book-words";
+import { kept } from "./GuideMap";
 import { CabContext, CabLink } from "./cab";
 import { nearTour, say, useVisits, type PlaceItem } from "./guidebook";
 
@@ -18,7 +19,7 @@ export function NearTour({ places, ...tour }: { places: PlaceItem[]; at: { lat: 
         <details key={p.id}>
           <summary><Pic src={p.photo_url} name={p.label} /><span><b>{p.label}</b><small>{t(lang, after ? "after" : "before", far(km))}</small></span><Icon n="dn" /></summary>
           {say(p.text_i18n, lang) ? <p>{say(p.text_i18n, lang)}</p> : null}
-          <CabLink className="nB" to={{ page: "book", b: `place.${p.slug}` }}>{t(lang, "more")}</CabLink>
+          <CabLink className="nB" to={{ page: "book", b: `place.${p.slug}` }} onClick={() => { kept.run = []; }}>{t(lang, "more")}</CabLink>
         </details>
       ))}
     </section>

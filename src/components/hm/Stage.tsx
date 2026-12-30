@@ -14,7 +14,7 @@ const Cabinet = lazy(() => import("./Cabinet").then((m) => ({ default: m.Cabinet
 
 declare module "@tanstack/history" {
   /** `hm`: how many windows are open over the home page; `direct`: the first one was opened by its own link, with no home page behind it. `day` and `time`: what was pressed on the card. */
-  interface HistoryState { hm?: number; direct?: boolean; day?: string; time?: string }
+  interface HistoryState { hm?: number; direct?: boolean; day?: string; time?: string; pick?: boolean }
 }
 
 /**
@@ -39,10 +39,10 @@ export function Stage({ view = null, cab, q }: { view?: View | null; cab?: Cab; 
     v.tour ? { to: "/tours/$slug" as const, params: { slug: v.tour }, unmaskOnReload: true }
       : v.guide ? { to: "/guides/$guideId" as const, params: { guideId: v.guide }, unmaskOnReload: true }
         : { to: v.list === "guides" ? ("/guides" as const) : ("/tours" as const), unmaskOnReload: true };
-  const go = (v: { tour?: string; guide?: string; list?: "tours" | "guides" }, more: { day?: string; time?: string } = {}, replace = false) =>
-    void router.navigate({ ...home(v), mask: mask(v), replace, state: (p) => ({ ...p, day: undefined, time: undefined, ...more, direct, hm: replace ? depth : depth + 1 }) });
+  const go = (v: { tour?: string; guide?: string; list?: "tours" | "guides" }, more: { day?: string; time?: string; pick?: boolean } = {}, replace = false) =>
+    void router.navigate({ ...home(v), mask: mask(v), replace, state: (p) => ({ ...p, day: undefined, time: undefined, pick: undefined, ...more, direct, hm: replace ? depth : depth + 1 }) });
 
-  const open: Open = ({ tour, guide, day, time }) => { setSearch(false); go(tour ? { tour: tour.slug } : { guide: guide!.slug }, { day, time }); };
+  const open: Open = ({ tour, guide, day, time, pick }) => { setSearch(false); go(tour ? { tour: tour.slug } : { guide: guide!.slug }, { day, time, pick }); };
   /** From a window opened here: step back over all of them. From a direct link: the home page takes its place. */
   const close = () => { if (depth && !direct) router.history.go(-depth); else void router.navigate({ to: "/", search: {}, replace: true, resetScroll: false }); };
 
@@ -52,7 +52,7 @@ export function Stage({ view = null, cab, q }: { view?: View | null; cab?: Cab; 
     void router.navigate({
       to: "/", search: { cab: c.page, b: c.b, w: c.w, f: c.f }, resetScroll: false, replace,
       mask: { to, search: Object.fromEntries(new URLSearchParams(query)), unmaskOnReload: true } as never,
-      state: (p) => ({ ...p, day: undefined, time: undefined, direct, hm: replace ? depth : depth + 1 }),
+      state: (p) => ({ ...p, day: undefined, time: undefined, pick: undefined, direct, hm: replace ? depth : depth + 1 }),
     });
   };
   const deep = depth > (direct ? 0 : 1);
@@ -67,16 +67,16 @@ export function Stage({ view = null, cab, q }: { view?: View | null; cab?: Cab; 
 
   return (
     <CabContext.Provider value={room}>
-      <Home data={data} open={open} openList={(list) => go({ list })} search={() => setSearch(true)} />
+      <Home data={data} open={open} search={() => setSearch(true)} />
       {view ? (
-        <Viewer key={`${view.kind}${depth}`} data={data} view={{ ...view, day: state.day ?? view.day, time: state.time ?? view.time }} open={open} close={close}
+        <Viewer key={`${view.kind}${depth}`} data={data} view={{ ...view, day: state.day ?? view.day, time: state.time ?? view.time, pick: state.pick }} open={open} close={close} back={deep ? () => router.history.back() : null}
           swap={(slug) => go(view.kind === "tour" ? { tour: slug } : { guide: slug }, {}, true)} showList={() => go({ list: view.kind === "tour" ? "tours" : "guides" }, {}, true)} />
       ) : null}
       {search ? (
         <Search catalog={data.catalog} start={q} open={open} close={() => { setSearch(false); if (q !== undefined) void router.navigate({ to: "/", search: {}, replace: true, resetScroll: false }); }}
           cities={(done) => <CityArches data={data} picked={[]} toggle={(id) => { set({ all: true, cities: [], category: "", near: false }); toggleCity(id, data.catalog.tours); done(id); document.getElementById("tt")?.scrollIntoView({ block: "start" }); }} />} />
       ) : null}
-      {cab?.page === "book" ? <Suspense fallback={null}><Guidebook at={cab.b} data={data} open={open} back={back} close={close} deep={deep} /></Suspense> : cab ? <Suspense fallback={null}><Cabinet cab={cab} data={data} open={open} go={openCab} back={back} close={close} deep={deep} /></Suspense> : null}
+      {cab?.page === "book" ? <Suspense fallback={null}><Guidebook at={cab.b} data={data} open={open} go={openCab} back={back} close={close} deep={deep} /></Suspense> : cab ? <Suspense fallback={null}><Cabinet cab={cab} data={data} open={open} go={openCab} back={back} close={close} deep={deep} /></Suspense> : null}
       <FolderHost catalog={data.catalog} />
       {yes ? <YesWin b={yes} close={() => set({ sent: sent.filter((id) => id !== yes.id) })} /> : null}
     </CabContext.Provider>

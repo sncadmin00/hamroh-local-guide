@@ -13,7 +13,7 @@ export function Footer({ credits }: { credits?: boolean }) {
     <footer className="nF">
       <Skyline />
       <nav aria-label={w("aboutService")}>
-        <CabLink to={{ page: "about" }}>{w("about")}</CabLink><CabLink to={{ page: "terms" }}>{w("terms")}</CabLink><CabLink to={{ page: "ask" }}>{w("support")}</CabLink>
+        <CabLink to={{ page: "about" }}>{w("about")}</CabLink><CabLink to={{ page: "be" }}>{w("becomeGuide")}</CabLink><CabLink to={{ page: "terms" }}>{w("terms")}</CabLink><CabLink to={{ page: "ask" }}>{w("support")}</CabLink>
       </nav>
       <nav className="hm-legal" aria-label={w("terms")}>
         <CabLink to={{ page: "faq" }}>{w("faq")}</CabLink><CabLink to={{ page: "privacy" }}>{w("privacy")}</CabLink><CabLink to={{ page: "refund" }}>{w("refunds")}</CabLink><CabLink to={{ page: "offer" }}>{w("offer")}</CabLink><CabLink to={{ page: "erase" }}>{w("deleteAccount")}</CabLink>

@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useCategories, type CityRow } from "@/lib/content-queries";
 import { useWishlist } from "@/hooks/useWishlist";
-import { addDays, categoryName, CITY_PHOTO, cityName, count, Icon, moreIn, Obj, Pic, todayIso, useWords } from "./base";
+import { addDays, categoryName, CITY_PHOTO, cityName, count, hm, Icon, moreIn, shortDate, smooth, Tick, todayIso, useWords } from "./base";
 import { BookingCards, LostCard, ReviewCard, useMyBookings } from "./Bookings";
 import { CabLink } from "./cab";
-import { GuideCard, More, Order, soft, TourCard, type Open } from "./Cards";
-import { freeDays, guideMatches, inTrip, matches, NO_FILTER, orderGuides, orderTours, tripDays, tripHasTours, useCatalog, type GuideItem, type Tour } from "./catalog";
+import { GuideCard, MiniTour, Order, Row, soft, TourCard, type Open } from "./Cards";
+import { freeDays, guideMatches, inTrip, matches, NO_FILTER, orderGuides, orderTours, tripDays, tripHasTours, useCatalog, type Tour } from "./catalog";
 import { Footer } from "./Footer";
 import { say, useGuidebook } from "./guidebook";
 import { Header, useUser } from "./Header";
@@ -15,7 +14,8 @@ import { get, savePlan, set, start, useStore } from "./store";
 import { TripSheet, TripStrip } from "./Trip";
 import type { Word } from "./words";
 
-export type OpenList = (list: "tours" | "guides") => void;
+/** Tours on one page of the feed. */
+const STEP = 6;
 const TOP_WORDS: Word[] = ["welcome", "findMate"];
 
 /** The search line; its text changes every few seconds. */
@@ -83,14 +83,17 @@ export function toggleCity(id: string, tours: Tour[]) {
   const keep = !s.category || tours.some((t) => (!cities.length || cities.includes(t.cityId)) && t.cats.some((c) => c.slug === s.category));
   set({ cities, near: false, category: keep ? s.category : "" });
 }
-export function Home({ data, open, openList, search }: { data: HomeData; open: Open; openList: OpenList; search: () => void }) {
+export function Home({ data, open, search }: { data: HomeData; open: Open; search: () => void }) {
   const { lang, w } = useWords();
-  const { catalog, user, mine, cities, tripCities } = data;
+  const { catalog, mine, cities, tripCities } = data;
   const s = useStore();
   const wish = useWishlist();
   const categories = useCategories();
   const [trip, setTrip] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [pages, setPages] = useState(0);
+  const chosen = [s.tab, s.category, s.near, s.all, s.tourOrder, s.guideOrder, ...s.cities].join();
+  useEffect(() => setPages(0), [chosen]);
 
   const planned = tripHasTours(catalog.tours, s.plan), narrowed = planned && !s.all;
   const dated = narrowed && Object.values(s.plan).some((z) => z.a);
@@ -113,9 +116,6 @@ export function Home({ data, open, openList, search }: { data: HomeData; open: O
   }).slice(0, 6) : [];
   const only = s.cities.length === 1 && s.category && list.length > 0 && list.length < 3 ? cities.find((c) => c.id === s.cities[0]) : undefined;
   const more = only ? orderTours(base.filter((t) => t.cityId === only.id && !shown.has(t.id)), "").slice(0, 3) : [];
-
-  const cards = (ts: Tour[], days: (t: Tour) => string[] | null) => ts.map((t, i) => <TourCard key={t.id} tour={t} right={i % 2 === 1} days={days(t)} wish={wish} open={open} />);
-  const row = (ts: Tour[], days: (t: Tour) => string[] | null, end?: ReactNode) => <div className="nTw"><div className={`nTr ${ts.length === 1 && !end ? "one" : ""}`}>{cards(ts, days)}{end}</div></div>;
 
   const findNear = () => {
     if (s.near) { set({ near: false, cities: [] }); return; }
@@ -151,98 +151,82 @@ export function Home({ data, open, openList, search }: { data: HomeData; open: O
   ) : null;
   const tags = [...(s.near ? [{ key: "near", text: w("near"), off: () => set({ near: false, cities: [] }) }] : cities.filter((c) => !planned && s.cities.includes(c.id)).map((c) => ({ key: c.id, text: cityName(c.slug, c.name, lang), off: () => toggleCity(c.id, free) }))),
     ...(s.category ? [{ key: "k", text: categoryName(s.category, categories.data?.find((k) => k.slug === s.category)?.name ?? s.category, lang), off: () => set({ category: "" }) }] : [])];
-  const tours = (
-    <section aria-labelledby="tt">
-      <div className="nH" id="tt">
-        <h2>{w("tours")}</h2>
-        {planned ? (
-          <div className="sg" role="group" aria-label={w("whichTours")}>
-            <button type="button" aria-pressed={!s.all} onClick={() => set({ all: false })}>{w(Object.values(s.plan).some((z) => z.a) ? "inMyDates" : "myCities")}</button>
-            <button type="button" aria-pressed={s.all} onClick={() => set({ all: true, cities: [] })}>{w("all")}</button>
-          </div>
-        ) : null}
-        {list.length > 1 ? <Order short={planned} value={s.tourOrder} change={(tourOrder) => set({ tourOrder })} options={[["", w("recommended")], ["r", w("bestRating")], ["s", w("mostBooked")], ["d", w("nearestDate")], ["p", w("cheapest")]]} /> : null}
+  const dropped = () => { setPages(0); set({ cities: [], category: "", near: false, tourOrder: "", guideOrder: "" }); };
+  const guides = s.tab === "g";
+  const tabs = (
+    <>
+      <div className="fH" id="tt">
+        <div role="group" aria-label={w("toursOrGuides")}>{([["", "tours"], ["g", "guides"]] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={s.tab === k} onClick={() => set({ tab: k })}>{w(t)}</button>)}</div>
+        {guides ? <Order key="g" value={s.guideOrder} change={(guideOrder) => set({ guideOrder })} options={[["", w("recommended")], ["r", w("bestRating")], ["s", w("moreTours")]]} />
+          : <Order key="t" value={s.tourOrder} change={(tourOrder) => set({ tourOrder })} options={[["", w("recommended")], ["r", w("bestRating")], ["s", w("mostBooked")], ["d", w("nearestDate")], ["p", w("cheapest")]]} />}
       </div>
-      {tags.length ? <div className="nTg" role="group" aria-label={w("filtersOn")}>{tags.map((t) => <button key={t.key} type="button" aria-label={w("removeFilter", t.text)} onClick={t.off}>#{t.text}<Icon n="x" /></button>)}</div> : null}
-      {list.length ? row(list.slice(0, 6), daysOf, list.length > 2 ? <More href="/tours" text={w("allTours")} n={list.length} go={() => openList("tours")} /> : null) : catalog.failed ? (
-        <div className="n0"><p>{w("loadError")}</p><button type="button" className="nB" onClick={catalog.retry}>{w("retry")}</button></div>
-      ) : catalog.loading ? <div className="hm-wait" aria-hidden="true" /> : (
-        <div className="n0"><p aria-live="polite">{w(dated ? "noToursDates" : "noSuchTours")}</p><button type="button" className="nB" onClick={() => set({ all: true, cities: [], category: "", near: false })}>{w("allTours")}</button></div>
-      )}
-      {close.length ? <><div className="nH"><h2>{w("otherDates")}</h2></div>{row(close.map((x) => x.t), (t) => close.find((x) => x.t === t)!.days)}</> : null}
-      {more.length ? <><div className="nH"><h2>{moreIn(only!.slug, only!.name, lang)}</h2></div>{row(more, daysOf)}</> : null}
-    </section>
+      {planned ? (
+        <div className="sg fsg" role="group" aria-label={w("whichTours")}>
+          <button type="button" aria-pressed={!s.all} onClick={() => set({ all: false })}>{w(Object.values(s.plan).some((z) => z.a) ? "inMyDates" : "myCities")}</button>
+          <button type="button" aria-pressed={s.all} onClick={() => set({ all: true, cities: [] })}>{w("all")}</button>
+        </div>
+      ) : null}
+      {kindRow}
+      {tags.length || s.tourOrder || s.guideOrder ? <div className="fX"><div className="nTg" role="group" aria-label={w("filtersOn")}>{tags.map((t) => <button key={t.key} type="button" aria-label={w("removeFilter", t.text)} onClick={t.off}>#{t.text}<Icon n="x" /></button>)}</div><button type="button" onClick={dropped}>{w("reset")}</button></div> : null}
+    </>
   );
-  const guides = people.length ? (
-    <section>
-      <div className="nH"><h2>{w("guides")}</h2>{people.length > 1 ? <Order value={s.guideOrder} change={(guideOrder) => set({ guideOrder })} options={[["", w("recommended")], ["r", w("bestRating")], ["s", w("moreTours")]]} /> : null}</div>
-      <div className="nS">{people.slice(0, 8).map((g) => <GuideCard key={g.id} guide={g} wish={wish} open={open} />)}{people.length > 2 ? <More guides href="/guides" text={w("allGuides")} n={people.length} go={() => openList("guides")} /> : null}</div>
-    </section>
-  ) : null;
-
-  const day = (
-    <div className="nD">
-      <CabLink to={{ page: "diary" }}><Obj n="dnevnik" />{w("diary")}</CabLink>
-      <CabLink to={{ page: "wallet" }}><Obj n="koshelek" />{w("wallet")}</CabLink>
-    </div>
-  );
-  const badges = (
-    <div className="nM">
-      <span><Icon n="shd" />{w("b1a")}<br />{w("b1b")}</span><span><Icon n="lng" />{w("b2a")}<br />{w("b2b")}</span><span><Icon n="chat" />{w("b3a")}<br />{w("b3b")}</span>
-      <span><Icon n="cal" />{w("b4a")}<br />{w("b4b")}</span><span><Icon n="star" />{w("b5a")}<br />{w("b1b")}</span>
-    </div>
-  );
-  const rest = <>{cityRow}{kindRow}{tours}{guides}<Picks tours={free} guides={catalog.guides} wished={wish.isWishlisted} open={open} /><Seen tours={catalog.tours} guides={catalog.guides} open={open} /></>;
-  const early = mine.today || !!mine.review;
+  const next = (rest: number) => (rest > 0 ? <button type="button" className="nB fM" onClick={() => setPages(pages + 1)}>{w("moreCards")}<small>{rest}</small></button> : null);
+  const nearby = close.length ? <Row key="close" title={w("otherDates")}>{close.map(({ t, days }) => <MiniTour key={t.id} tour={t} day={days[0]} note={days.slice(0, 2).map((d) => shortDate(d, lang)).join(", ")} open={open} />)}</Row> : null;
+  const tomorrow = addDays(todayIso(), 1), soon = list.filter((t) => t.free?.days[tomorrow]?.length).slice(0, 8);
+  // Sideways rows between the cards: guides after the third tour, then tours of tomorrow or of the days next to the trip.
+  const rows = [
+    people.length > 1 ? <Row key="guides" title={w("guides")}>{people.slice(0, 10).map((g) => <GuideCard key={g.id} guide={g} open={open} />)}</Row> : null,
+    dated ? nearby : soon.length > 1 ? <Row key="soon" title={w("freeTomorrow")}>{soon.map((t) => <MiniTour key={t.id} tour={t} day={tomorrow} note={[t.city, hm(t.free!.days[tomorrow]![0]!)].filter(Boolean).join(", ")} open={open} />)}</Row> : null,
+  ].filter((x) => x != null);
+  const shownTours = list.slice(0, STEP * (pages + 1)), shownGuides = people.slice(0, STEP * (pages + 1) + 2);
+  const feed = catalog.failed ? <div className="n0"><p>{w("loadError")}</p><button type="button" className="nB" onClick={catalog.retry}>{w("retry")}</button></div>
+    : catalog.loading ? <div className="hm-wait" aria-hidden="true" />
+    : guides ? (people.length ? <><div className="fGg">{shownGuides.map((g) => <GuideCard key={g.id} guide={g} open={open} />)}</div>{next(people.length - shownGuides.length)}</> : <div className="n0"><p aria-live="polite">{w(dated ? "noGuidesDates" : "noGuides")}</p><button type="button" className="nB" onClick={() => { dropped(); set({ all: true }); }}>{w("allGuides")}</button></div>)
+    : list.length ? (
+      <>
+        <div className="fL">
+          {shownTours.flatMap((t, i) => [<TourCard key={t.id} tour={t} days={daysOf(t)} wish={wish} open={open} />, ...(i % 3 === 2 && i < list.length - 1 && rows[(i - 2) / 3] ? [rows[(i - 2) / 3]!] : [])])}
+          {shownTours.length === list.length ? rows.slice(Math.floor((list.length - 1) / 3)) : null}
+        </div>
+        {next(list.length - shownTours.length)}
+        {more.length ? <Row title={moreIn(only!.slug, only!.name, lang)}>{more.map((t) => <MiniTour key={t.id} tour={t} open={open} />)}</Row> : null}
+      </>
+    ) : <><div className="n0"><p aria-live="polite">{w(dated ? "noToursDates" : "noSuchTours")}</p><button type="button" className="nB" onClick={() => { dropped(); set({ all: true }); }}>{w("allTours")}</button></div>{nearby}</>;
   return (
     <div className="hm hm-page">
       <Header greet mini={{ text: w("searchHint"), open: search }} />
       <h1 className="vh">Hamroh</h1>
       <main id="g" className="g">
         {top}
+        <p className="fV"><Tick />{w("checked")}</p>
         {mine.review && !mine.today ? <ReviewCard key={mine.review.id} b={mine.review} catalog={catalog} /> : null}
         {booking}
-        {early ? day : null}
-        {rest}
-        {badges}
-        {early ? null : day}
-        {user === null ? <CabLink className="nE" to={{ page: "be" }}><span><b>{w("becomeGuide")}</b><small>{w("zero")}</small></span><Icon n="go" /></CabLink> : null}
+        {cityRow}
+        <section aria-labelledby="tt">{tabs}{feed}</section>
       </main>
       <Footer credits />
+      <Dock />
       {trip ? <TripSheet cities={tripCities.filter((c) => c.id in s.plan || cities.includes(c))} photo={data.photo} close={() => setTrip(false)} /> : null}
     </div>
   );
 }
 
-function Picks({ tours, guides, wished, open }: { tours: Tour[]; guides: GuideItem[]; wished: (type: "tour" | "guide", id: string) => boolean; open: Open }) {
+/** The four sections at the bottom of a phone. Goes away while reading down, returns on the way up. */
+function Dock() {
   const { w } = useWords();
-  const { pick } = useStore();
-  const since = Date.now() - 30 * 86400000;
-  const sets: { key: string; text: string; tours: Tour[]; guides: GuideItem[] }[] = [
-    { key: "top", text: w("top"), tours: tours.filter((t) => t.advance > 0).sort((a, b) => b.advance - a.advance).slice(0, 8), guides: [] },
-    { key: "new", text: w("fresh"), tours: tours.filter((t) => t.publishedAt && Date.parse(t.publishedAt) > since).sort((a, b) => b.publishedAt!.localeCompare(a.publishedAt!)).slice(0, 8), guides: [] },
-    { key: "fav", text: w("saved"), tours: tours.filter((t) => wished("tour", t.id)), guides: guides.filter((g) => wished("guide", g.id)) },
-  ].filter((x) => x.tours.length + x.guides.length);
-  const now = sets.find((x) => x.key === pick) ?? sets[0];
-  if (!now) return null;
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const f = () => { const y = window.scrollY; if (Math.abs(y - last) < 8) return; setAway(y > last && y > 120); last = y; };
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
   return (
-    <section id="nP" aria-label={w("picks")}>
-      <div className="nPt" role="group" aria-label={w("picks")}>{sets.map((x) => <button key={x.key} type="button" aria-pressed={x === now} onClick={() => set({ pick: x.key })}>{x.text}</button>)}</div>
-      <div className="nPr" key={now.key}>
-        {now.tours.map((t) => <a key={t.id} href={`/tours/${t.slug}`} onClick={soft(() => open({ tour: t }))}><Pic src={t.cover} name={t.name} lazy /><b>{t.name}</b></a>)}
-        {now.guides.map((g) => <a key={g.id} className="o" href={`/guides/${g.slug}`} onClick={soft(() => open({ guide: g }))}><Pic src={g.photo} name={g.name} lazy /><b>{g.name}</b></a>)}
-      </div>
-    </section>
+    <nav id="dock" className={away ? "off" : undefined} aria-label={w("sections")} onFocus={() => setAway(false)}>
+      <a href="/" aria-current="page" onClick={soft(() => window.scrollTo({ top: 0, behavior: smooth() }))}><Icon n="hom" />{w("homeTab")}</a>
+      <CabLink to={{ page: "book" }}><Icon n="stk" />{w("guidebook")}</CabLink>
+      <CabLink to={{ page: "trip" }}><Icon n="cal" />{w("myBookings")}</CabLink>
+      <CabLink to={{ page: "tools" }}><Icon n="tls" />{w("tools")}</CabLink>
+    </nav>
   );
-}
-
-function Seen({ tours, guides, open }: { tours: Tour[]; guides: GuideItem[]; open: Open }) {
-  const { w } = useWords();
-  const { seen } = useStore();
-  const items = seen.flatMap((id): ReactNode[] => {
-    const t = id.startsWith("t:") ? tours.find((x) => x.id === id.slice(2)) : undefined, g = id.startsWith("g:") ? guides.find((x) => x.id === id.slice(2)) : undefined;
-    return t ? [<a key={id} href={`/tours/${t.slug}`} onClick={soft(() => open({ tour: t }))}><Pic src={t.cover} name={t.name} lazy /><span><b>{t.name}</b><small>{t.city}</small></span></a>]
-      : g ? [<a key={id} href={`/guides/${g.slug}`} onClick={soft(() => open({ guide: g }))}><Pic src={g.photo} name={g.name} lazy /><span><b>{g.name}</b><small>{[w("guide"), g.city].filter(Boolean).join(", ")}</small></span></a>] : [];
-  });
-  return items.length ? <section><div className="nH"><h2>{w("seen")}</h2></div><div className="nV">{items}</div></section> : null;
 }
