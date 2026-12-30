@@ -82,16 +82,16 @@ function GuideMenu({ close }: { close: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useLayer(true, close, box, true);
   const admin = useQuery({ queryKey: ["my-admin", uid], staleTime: 5 * 60_000, queryFn: async () => ((await supabase.from("user_roles").select("role").eq("user_id", uid)).data ?? []).some((r) => r.role === "admin") });
-  const go = <Icon n="go" />;
   return (
     <Over guide>
       <div id="qm" data-hm-modal role="dialog" aria-modal="true" aria-label={w("allPages")} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         <div className="qp" ref={box}>
-          <div className="qg">{ITEMS.map(([view, art, k]) => <GoLink key={view} to={{ view }} onClick={close}><i><Obj n={art} /></i>{say(k)}</GoLink>)}</div>
-          <GoLink className="qme" to={{ view: "profile" }} onClick={close}><Pic src={g.guide?.photo_url} name={g.guide?.name || "•"} /><span>{first(g.guide?.name || "")}<small>{say("profile")}</small></span>{go}</GoLink>
-          <Link className="qme" to="/" onClick={close}><Obj n="ryukzak" /><span>{say("asTourist")}</span>{go}</Link>
-          {admin.data ? <Link className="qme" to="/admin" onClick={close}><i className="hm-qi"><Icon n="shd" /></i><span>{w("admin")}</span>{go}</Link> : null}
-          <GoLink className="qme" to={{ view: "help" }} onClick={close}><Obj n="fonar" /><span>{w("help")}</span>{go}</GoLink>
+          <div className="qg">{ITEMS.map(([view, art, k]) => <GoLink key={view} to={{ view }} onClick={close}><i><Obj n={art} /></i>{say(k)}</GoLink>)}
+            <GoLink to={{ view: "profile" }} onClick={close}><i><Obj n="zerkalo" /></i>{w("profile")}</GoLink>
+            <Link to="/" onClick={close} aria-label={say("asTourist")}><i><Obj n="ryukzak" /></i>{say("touristView")}</Link>
+            <GoLink to={{ view: "help" }} onClick={close}><i><Obj n="fonar" /></i>{w("help")}</GoLink>
+            {admin.data ? <Link to="/admin" onClick={close}><i><Obj n="shchit" /></i>{w("admin")}</Link> : null}
+          </div>
           <button type="button" className="hm-out" onClick={() => { close(); signOutAndRedirect("/"); }}>{w("signOut")}</button>
         </div>
       </div>

@@ -54,6 +54,7 @@ const S = {
   tips: ['Советы', 'Maslahatlar', 'Tips'],
   profile: ['профиль', 'profil', 'profile'],
   asTourist: ['Смотреть как турист', 'Sayyoh sifatida köriş', 'View as a traveller'],
+  touristView: ['Как турист', 'Sayyoh sifatida', 'As a traveller'],
   asGuide: ['Кабинет гида', 'Gid kabineti', 'Guide’s pages'],
   // calendar
   new1: ['Новая', 'Yangi', 'New'],
