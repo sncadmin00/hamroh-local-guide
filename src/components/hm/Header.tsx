@@ -98,7 +98,6 @@ function Menu({ user, close }: { user: User | null; close: () => void }) {
       return { admin: (r.data ?? []).some((x) => x.role === "admin"), guide: !!g.data };
     },
   });
-  const go = <Icon n="go" />;
   return (
     <Over>
       <div id="qm" data-hm-modal role="dialog" aria-modal="true" aria-label={w("allPages")} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -108,16 +107,12 @@ function Menu({ user, close }: { user: User | null; close: () => void }) {
               const inside = <><i><Obj n={x.art} /></i>{w(x.word)}</>;
               return x.cab ? <CabLink key={x.word} to={{ page: x.cab, b: x.b }} onClick={close}>{inside}</CabLink> : <Link key={x.word} to={x.to ?? "/"} onClick={close}>{inside}</Link>;
             })}
+            {roles.data?.guide ? <Link to="/guide" onClick={close}><i><Obj n="posoh" /></i>{w("guideCabinet")}</Link> : null}
+            {roles.data?.guide ? <Link to="/guide" search={{ view: "bookings" } as never} onClick={close}><i><Obj n="golub" /></i>{w("messages")}</Link> : null}
+            {user ? <CabLink to={{ page: "me" }} onClick={close}><i><Obj n="zerkalo" /></i>{w("profile")}</CabLink> : <Link to="/login" onClick={close}><i><Obj n="dver" /></i>{w("signIn")}</Link>}
+            <CabLink to={{ page: "tools" }} onClick={close}><i><Obj n="molotok" /></i>{w("tools")}</CabLink>
+            {roles.data?.admin ? <Link to="/admin" onClick={close}><i><Obj n="shchit" /></i>{w("admin")}</Link> : null}
           </div>
-          {user ? (
-            <>
-              <CabLink className="qme" to={{ page: "me" }} onClick={close}><i className="av_">{(userName(user) || user.email || "H")[0]!.toUpperCase()}</i><span>{userName(user) || w("profile")}</span>{go}</CabLink>
-              {roles.data?.guide ? <Link className="qme" to="/guide" search={{ view: "bookings" } as never} onClick={close}><i className="hm-qi"><Icon n="chat" /></i><span>{w("messages")}</span>{go}</Link> : null}
-              {roles.data?.guide ? <Link className="qme" to="/guide" onClick={close}><i className="hm-qi"><Icon n="cal" /></i><span>{w("guideCabinet")}</span>{go}</Link> : null}
-              {roles.data?.admin ? <Link className="qme" to="/admin" onClick={close}><i className="hm-qi"><Icon n="shd" /></i><span>{w("admin")}</span>{go}</Link> : null}
-            </>
-          ) : <Link className="qme" to="/login" onClick={close}><Obj n="dver" /><span>{w("signIn")}</span>{go}</Link>}
-          <CabLink className="qme" to={{ page: "tools" }} onClick={close}><i className="hm-qi"><Icon n="tls" /></i><span>{w("tools")}</span>{go}</CabLink>
           {user ? <button type="button" className="hm-out" onClick={() => { close(); signOutAndRedirect("/"); }}>{w("signOut")}</button> : null}
         </div>
       </div>

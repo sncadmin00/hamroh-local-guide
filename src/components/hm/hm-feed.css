@@ -227,3 +227,11 @@
   .hm.hm .hm-solo > .sheet:has(.bar .hm-back) .in > .kk + h2 { padding-left: 56px; }
   .hm.hm .hm-solo > .tb_:has(.tvh .hm-back) .tch { padding-left: 92px; }
 }
+
+/* ---------- the menu: every page is a drawn object, a short last row stays in the middle ---------- */
+.hm.hm:not(.gv_) .qg { display: flex; flex-wrap: wrap; justify-content: center; }
+.hm.hm:not(.gv_) .qg > :is(a, button) { flex: 0 0 calc((100% - 12px) / 3); min-width: 0; }
+.hm.hm:not(.gv_) .hm-out { margin-top: 10px; }
+@media (max-width: 899px) {
+  .hm.hm:not(.gv_) .qp { max-height: calc(100dvh - 164px); overflow-y: auto; }
+}
