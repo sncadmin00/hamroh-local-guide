@@ -241,3 +241,24 @@
   .hm.hm .fQ > .fB { display: flex; flex: none; margin: 0; }
   .hm.hm #g > .fB { display: none; }
 }
+/* The window of a guide: the same portrait as on the card, small, and the name on clean white. */
+.hm.hm .gwl { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px 18px 0 14px; }
+.hm.hm .gwa { display: flex; align-items: center; gap: 16px; }
+.hm.hm .gwa > :is(img, .hm-letter) { flex: none; width: 132px; height: 156px; object-fit: cover; object-position: 50% 0; border-radius: 20px 20px 0 0; font-size: 56px; -webkit-mask: linear-gradient(#000 76%, transparent); mask: linear-gradient(#000 76%, transparent); }
+.hm.hm .gwa > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 34px; }
+.hm.hm .gwa h2 { font-size: 31px; line-height: 1.05; }
+.hm.hm .gwa small { color: var(--mute); font-size: 14px; flex-wrap: wrap; }
+.hm.hm .gwl > .hrt { position: absolute; right: 14px; top: 14px; left: auto; bottom: auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #f1f6fa; color: var(--ink); }
+@media (min-width: 900px) {
+  .hm #lay > .sheet.tv:has(.gvs) { width: min(960px, calc(100vw - 170px)) !important; }
+  .hm.hm .tvs.gvs .tvc { grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+  .hm.hm .gwl { position: sticky; top: 0; gap: 16px; padding: 24px 0 24px 24px; }
+  .hm.hm .gwa { display: block; }
+  .hm.hm .gwa > :is(img, .hm-letter) { width: 100%; height: 300px; border-radius: 24px 24px 0 0; }
+  .hm.hm .gwa > div { padding: 6px 4px 0; }
+  .hm.hm .gwa h2 { font-size: 36px !important; }
+  .hm.hm .gwl > .hrt { right: 12px; top: 36px; background: #fff; }
+}
+.hm.hm .gvs .fR > h2 { font-size: 24px !important; }
+/* On a phone the arrows would cover the portrait and the name; the next card peeks in and slides. */
+@media (max-width: 739px) { .hm.hm .tvg:has(.gvs) > .tva { display: none; } }

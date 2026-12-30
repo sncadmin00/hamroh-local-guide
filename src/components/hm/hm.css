@@ -2329,27 +2329,6 @@
     height: 14px;
   }
 }
-.hm .gvi > i {
-  display: block;
-  position: relative;
-  height: 100%;
-  border-radius: 24px;
-  overflow: hidden;
-}
-.hm .gvi > i :where(.hm-letter),
-.hm .gvi > i img {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  height: 93%;
-  width: auto;
-  aspect-ratio: 0.88;
-  object-fit: cover;
-  object-position: 50% 15%;
-  border-radius: 999px 999px 0 0;
-  box-shadow: 0 0 0 5px #fff;
-}
 .hm .gvs h2 {
   display: flex;
   align-items: center;
@@ -2885,8 +2864,7 @@
   flex-basis: 118px;
   border-radius: 22px;
 }
-.hm .nG .to,
-.hm .gvi > i {
+.hm .nG .to {
   background: #edf5f9;
 }
 .hm .tv2 {
@@ -3979,8 +3957,7 @@
   .hm .tvs:has(.tw1) .tvt {
     display: contents;
   }
-  .hm .tvs:has(.tw1) .tvi,
-  .hm .gvi {
+  .hm .tvs:has(.tw1) .tvi {
     grid-area: 1/1;
     height: 430px !important;
     padding: 14px 0 0 14px !important;
@@ -4040,20 +4017,6 @@
   }
   .hm .gvs h2 {
     font-size: 44px !important;
-  }
-  .hm .gvs .gvi {
-    height: 100% !important;
-    min-height: 520px;
-    position: sticky !important;
-    top: 0;
-    padding-bottom: 14px !important;
-  }
-  .hm .gvi > i {
-    border-radius: 26px;
-  }
-  .hm .gvi > i :where(.hm-letter),
-  .hm .gvi > i img {
-    height: 86%;
   }
   .hm .gvt {
     padding: 10px;

@@ -336,13 +336,20 @@ function GuideSlide({ guide: g, wish, open, others }: { others: GuideItem[]; gui
   const text = paragraphs(g.row.bio ?? "", plain);
   return (
     <div className="tvc">
-      <div className="tvi gvi"><i><Pic src={g.photo} name={g.name} /></i><Heart wish={wish} type="guide" id={g.id} name={g.name} city={g.city} /></div>
-      <div className="tvt">
-        <small className="gst_">{[w("guide"), g.city].filter(Boolean).join(", ")}<Rating value={g.rating} reviews={g.reviews} lang={lang} />{g.done ? <span className="hm-n">{count(g.done, "tour", lang)}</span> : null}</small>
-        <h2>{g.name}{g.verified ? <Verified /> : null}</h2>
-        <div className="gvl"><span>{cap(languagesLong(g.langs, lang))}</span></div>
+      <div className="gwl">
+        <div className="gwa">
+          <Pic src={g.photo} name={g.name} />
+          <div>
+            <h2>{g.name}{g.verified ? <Verified /> : null}</h2>
+            <small className="gst_">{g.city}<Rating value={g.rating} reviews={g.reviews} lang={lang} />{g.done ? <span className="hm-n">{count(g.done, "tour", lang)}</span> : null}</small>
+            <div className="gvl"><span>{cap(languagesLong(g.langs, lang))}</span></div>
+          </div>
+        </div>
+        <Heart wish={wish} type="guide" id={g.id} name={g.name} city={g.city} />
         <GuideVoice id={g.id} name={g.name} kind="line" />
         <Long title={w("aboutMe")} text={text} />
+      </div>
+      <div className="tvt">
         {g.tours.length ? <h3>{w("tours")}</h3> : null}
         {g.tours.map((t) => <div className="gvt" key={t.id}><a href={`/tours/${t.slug}`} onClick={soft(() => open({ tour: t }))}><Pic src={t.cover} name={t.name} /><span><b>{t.name}</b><small>{placeHours(t, lang)}</small><em>{priceText(t, lang)}</em></span><Icon n="go" /></a>{startsAt(t, lang) ? <p className="tms_">{startsAt(t, lang)}</p> : null}</div>)}
         <Row title={w("otherGuides")}>{others.filter((x) => x.id !== g.id).sort((a, b) => Number(b.cityId === g.cityId) - Number(a.cityId === g.cityId)).slice(0, 10).map((x) => <GuideCard key={x.id} guide={x} open={open} />)}</Row>
