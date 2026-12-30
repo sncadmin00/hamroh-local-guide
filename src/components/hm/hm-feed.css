@@ -225,5 +225,7 @@
   .hm.hm #lay.hm-solo > .sheet:not(.tc_) > .scr { position: relative !important; inset: auto !important; flex: 1 1 auto; min-height: 0; }
   .hm.hm .hm-solo :is(.tb_, .uW) .hm-back { visibility: visible; }
   .hm.hm .hm-solo > .sheet:has(.bar .hm-back) .in > h2:first-child { padding-left: 56px; }
+  .hm.hm .hm-solo > .sheet:has(.bar .hm-back) .in > .kk { display: none; }
+  .hm.hm .hm-solo > .sheet:has(.bar .hm-back) .in > .kk + h2 { padding-left: 56px; }
   .hm.hm .hm-solo > .tb_:has(.tvh .hm-back) .tch { padding-left: 92px; }
 }
