@@ -207,3 +207,23 @@
 .hm.hm .fD [aria-pressed="true"] svg { color: #fff; }
 @media (min-width: 900px) { .hm.hm .fD { padding: 22px 0 0; } .hm.hm .fD + .nK { padding-top: 14px; margin-left: 0; } }
 .hm .cl_ .mo9 button.in { display: block; }
+
+/* ---------- the bell in the header ---------- */
+.hm.hm .hm-bl { position: relative; display: grid; place-items: center; color: var(--ink); }
+.hm.hm .hm-bl svg { width: 23px; height: 23px; }
+.hm.hm .hm-bl i { position: absolute; right: 9px; top: 8px; width: 11px; height: 11px; border-radius: 50%; background: #d2453d; border: 2px solid #fff; }
+.hm.hm #mini a.mm_ { height: 48px; border-radius: 50%; }
+
+/* ---------- every page of the cabinet is a window of its own ---------- */
+@media (min-width: 900px) {
+  .hm.hm #lay.hm-solo { --cn: 0px; --cw: min(920px, calc(100vw - 60px)); }
+  .hm.hm #lay.hm-one { --cw: 640px; }
+  .hm.hm .hm-one > .sheet > .scr > .in { grid-template-columns: minmax(0, 1fr); }
+  .hm.hm .hm-one > .sheet > .scr > .in > * { grid-column: 1/-1; }
+  .hm.hm #lay.hm-solo:has(> .tb_) { --cw: min(1060px, calc(100vw - 60px)); }
+  .hm.hm #lay.hm-solo > .sheet:not(.tc_) { height: auto !important; min-height: min(440px, 92vh); max-height: var(--ch) !important; display: flex !important; flex-direction: column; }
+  .hm.hm #lay.hm-solo > .sheet:not(.tc_) > .scr { position: relative !important; inset: auto !important; flex: 1 1 auto; min-height: 0; }
+  .hm.hm .hm-solo :is(.tb_, .uW) .hm-back { visibility: visible; }
+  .hm.hm .hm-solo > .sheet:has(.bar .hm-back) .in > h2:first-child { padding-left: 56px; }
+  .hm.hm .hm-solo > .tb_:has(.tvh .hm-back) .tch { padding-left: 92px; }
+}

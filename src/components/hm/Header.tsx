@@ -36,7 +36,7 @@ type Item = { to?: "/guides"; cab?: CabPage; b?: string; word: Word; art: string
 const ITEMS: Item[] = [
   { cab: "book", word: "guidebook", art: "aist" }, { to: "/guides", word: "guides", art: "doppi" }, { cab: "book", b: "places", word: "places", art: "astrolyabiya" },
   { cab: "trip", word: "myBookings", art: "klyuch" }, { cab: "fav", word: "saved", art: "granat" }, { cab: "diary", word: "diary", art: "dnevnik" },
-  { cab: "wallet", word: "wallet", art: "koshelek" }, { cab: "use", word: "useful", art: "sunduk" }, { cab: "bell", word: "notifications", art: "kolokol" },
+  { cab: "wallet", word: "wallet", art: "koshelek" }, { cab: "use", word: "useful", art: "sunduk" }, { cab: "help", word: "help", art: "fonar" },
 ];
 
 export function Header({ greet, mini }: { greet?: boolean; mini?: { text: string; open: () => void } }) {
@@ -57,7 +57,7 @@ export function Header({ greet, mini }: { greet?: boolean; mini?: { text: string
     return () => window.removeEventListener("scroll", f);
   }, []);
   const close = () => setOpen("");
-  const dot = unread.data ? <i /> : null;
+  const bell = (className: string) => (user ? <CabLink className={className} to={{ page: "bell" }} label={w("notifications")}><Icon n="bell" />{unread.data ? <i /> : null}</CabLink> : null);
   const code = LANGS.find((l) => l[0] === lang)!;
   const name = greet && user ? userName(user) : "";
   return (
@@ -67,17 +67,19 @@ export function Header({ greet, mini }: { greet?: boolean; mini?: { text: string
           <Link to="/" aria-label={w("home")}><img src="/hm/logo-t.svg" alt="" />{name ? <span>{w("assalom", name)}</span> : null}</Link>
           <div>
             <button type="button" className="hm-lc" aria-label={w("langIs", code[2])} aria-haspopup="dialog" onClick={() => setOpen("lang")}>{code[1]}</button>
-            <button type="button" className="mn" aria-haspopup="true" aria-expanded={open === "menu"} onClick={() => setOpen(open === "menu" ? "" : "menu")}><Icon n="mnu" />{w("menu")}{dot}</button>
+            {bell("hm-lc hm-bl")}
+            <button type="button" className="mn" aria-haspopup="true" aria-expanded={open === "menu"} onClick={() => setOpen(open === "menu" ? "" : "menu")}><Icon n="mnu" />{w("menu")}</button>
           </div>
         </div>
       </header>
       {mini ? (
         <div id="mini" className={passed ? "on" : undefined} inert={!passed}>
           <button type="button" className="nQ" onClick={mini.open}><Icon n="find" />{mini.text}</button>
-          <button type="button" className="mm_" aria-label={w("menu")} aria-haspopup="true" onClick={() => setOpen("menu")}><Icon n="mnu" />{dot}</button>
+          {bell("mm_ hm-bl")}
+          <button type="button" className="mm_" aria-label={w("menu")} aria-haspopup="true" onClick={() => setOpen("menu")}><Icon n="mnu" /></button>
         </div>
       ) : null}
-      {open === "menu" ? <Menu user={user ?? null} unread={!!unread.data} close={close} /> : open === "lang" ? <Languages close={close} /> : null}
+      {open === "menu" ? <Menu user={user ?? null} close={close} /> : open === "lang" ? <Languages close={close} /> : null}
     </>
   );
 }
@@ -85,7 +87,7 @@ export function Header({ greet, mini }: { greet?: boolean; mini?: { text: string
 /** A layer above the page. Not a portal: a tour or guide link is drawn by the server too. */
 export const Over = ({ children, guide }: { children: React.ReactNode; guide?: boolean }) => <div className={`hm hm-over ${guide ? "gv_" : ""}`}>{children}</div>;
 
-function Menu({ user, unread, close }: { user: User | null; unread: boolean; close: () => void }) {
+function Menu({ user, close }: { user: User | null; close: () => void }) {
   const { w } = useWords();
   const box = useRef<HTMLDivElement>(null);
   useLayer(true, close, box, true);
@@ -103,7 +105,7 @@ function Menu({ user, unread, close }: { user: User | null; unread: boolean; clo
         <div className="qp" ref={box}>
           <div className="qg">
             {ITEMS.map((x) => {
-              const inside = <><i><Obj n={x.art} />{x.cab === "bell" && unread ? <em className="hm-dot" /> : null}</i>{w(x.word)}</>;
+              const inside = <><i><Obj n={x.art} /></i>{w(x.word)}</>;
               return x.cab ? <CabLink key={x.word} to={{ page: x.cab, b: x.b }} onClick={close}>{inside}</CabLink> : <Link key={x.word} to={x.to ?? "/"} onClick={close}>{inside}</Link>;
             })}
           </div>
@@ -116,7 +118,6 @@ function Menu({ user, unread, close }: { user: User | null; unread: boolean; clo
             </>
           ) : <Link className="qme" to="/login" onClick={close}><Obj n="dver" /><span>{w("signIn")}</span>{go}</Link>}
           <CabLink className="qme" to={{ page: "tools" }} onClick={close}><i className="hm-qi"><Icon n="tls" /></i><span>{w("tools")}</span>{go}</CabLink>
-          <CabLink className="qme" to={{ page: "help" }} onClick={close}><Obj n="fonar" /><span>{w("help")}</span>{go}</CabLink>
           {user ? <button type="button" className="hm-out" onClick={() => { close(); signOutAndRedirect("/"); }}>{w("signOut")}</button> : null}
         </div>
       </div>

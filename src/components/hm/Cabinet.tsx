@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useRef, type ReactNode } from "react";
 import type { MyTrip } from "@/lib/my-bookings.functions";
 import { Icon, Obj, useWords } from "./base";
 import { CabLink, needsUser, type Cab, type CabPage, type InfoPage, type OpenCab } from "./cab";
@@ -35,28 +35,11 @@ const LOOK: Record<InfoPage, string> = { login: "uW uS uE", reset: "uW uS uE", b
 /** What every page of the cabinet gets. */
 export type Room = { cab: Cab; data: HomeData; uid: string; open: Open; go: OpenCab; back: () => void };
 
-const NAV: { page: CabPage; word: Word; art: string }[] = [
-  { page: "trip", word: "myBookings", art: "klyuch" }, { page: "fav", word: "saved", art: "granat" }, { page: "diary", word: "diary", art: "dnevnik" }, { page: "wallet", word: "wallet", art: "koshelek" },
-  { page: "bell", word: "notifications", art: "kolokol" }, { page: "help", word: "help", art: "fonar" },
-];
+/** One column on a computer too. */
+const ONE: CabPage[] = ["trip", "diary", "use", "bell", "sup", "ask"];
+const NAMES: Partial<Record<CabPage, Word>> = { trip: "myBookings", fav: "saved", diary: "diary", wallet: "wallet", bell: "notifications", me: "profile", sup: "support" };
 
-function Nav({ page, data }: { page: CabPage; data: HomeData }) {
-  const { w } = useWords();
-  const { c } = useCabWords();
-  const { user, mine } = data;
-  const unread = mine.all.reduce((n, b) => n + mine.unread(b.id), 0), name = user ? userName(user) : "";
-  const at = page === "sup" || page === "ask" ? "help" : page;
-  return (
-    <nav className="cnv" aria-label={c("cabinet")}>
-      <CabLink to={{ page: "me" }} current={at === "me"} replace><i className="av_">{(name || user?.email || "H")[0]!.toUpperCase()}</i>{name || w("profile")}</CabLink>
-      {NAV.map((x, i) => (
-        <Fragment key={x.page}>{i === 4 ? <CabLink to={{ page: "use" }} current={at === "use"} replace><i><Obj n="sunduk" /></i>{w("useful")}</CabLink> : null}<CabLink to={{ page: x.page }} current={at === x.page} replace><i><Obj n={x.art} /></i>{w(x.word)}{x.page === "trip" && unread ? <em className="ub" role="img" aria-label={w("newMessage")}>{unread}</em> : null}</CabLink></Fragment>
-      ))}
-    </nav>
-  );
-}
-
-/** The cabinet: a full screen on a phone, a window with its own menu on a computer. */
+/** The cabinet: a full screen on a phone, a window of its own on a computer. */
 export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; data: HomeData; open: Open; go: OpenCab; back: () => void; close: () => void; deep: boolean }) {
   const { w } = useWords();
   const { c } = useCabWords();
@@ -95,15 +78,14 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   else body = cab.page === "sup" ? <SupportPage {...room} /> : <HelpPage {...room} />;
 
   const tabs = cab.page === "trip" || cab.page === "fav";
-  const info = cab.page in LOOK ? (cab.page as InfoPage) : null, nav = !!user && (!info || info === "use" || info === "ask");
+  const info = cab.page in LOOK ? (cab.page as InfoPage) : null, wide = !!user && (!info || info === "use" || info === "ask");
   const names: Record<InfoPage, string> = { login: t("Вход"), reset: t("Новый пароль"), be: t("Стать гидом"), about: t("О Hamroh"), faq: t("Вопросы"), use: t("Полезное"), tools: w("tools"), terms: w("terms"), privacy: w("privacy"), refund: w("refunds"), offer: w("offer"), ask: t("Поддержка"), erase: w("deleteAccount") };
-  const title = info ? names[info] : w(cab.page === "me" ? "profile" : cab.page === "sup" ? "support" : NAV.find((x) => x.page === cab.page)?.word ?? "help");
+  const title = info ? names[info] : w(NAMES[cab.page] ?? "help");
   const arrow = (inner || info) && deep ? <button type="button" className="hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null;
   return (
     <Over guide={cab.page === "be" && !!cab.b}>
-      <div id="lay" className={nav ? "cab" : undefined} data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div id="lay" className={wide ? `cab hm-solo ${!card && ONE.includes(cab.page) ? "hm-one" : ""}` : undefined} data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         <section className={`sheet ${card ? `tv tc_ ${small ? "" : "tb_"}` : tabs ? "tr_" : info ? (cab.page === "be" && cab.b ? "" : LOOK[info]) : "uW"}`} role="dialog" aria-modal="true" aria-label={title} aria-busy={!body} ref={box}>
-          {nav ? <Nav page={cab.page} data={data} /> : null}
           {card ? (
             <>
               <div className="tvh"><div className="tv1">{arrow}<b /><button type="button" className="tvz" aria-label={w("closeHome")} onClick={close}><Icon n="x" /></button></div></div>
