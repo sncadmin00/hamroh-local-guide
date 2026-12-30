@@ -259,6 +259,5 @@
   .hm.hm .gwa h2 { font-size: 36px !important; }
   .hm.hm .gwl > .hrt { right: 12px; top: 36px; background: #fff; }
 }
-.hm.hm .gvs .fR > h2 { font-size: 24px !important; }
 /* On a phone the arrows would cover the portrait and the name; the next card peeks in and slides. */
 @media (max-width: 739px) { .hm.hm .tvg:has(.gvs) > .tva { display: none; } }

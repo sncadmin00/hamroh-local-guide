@@ -66,7 +66,6 @@ export const WORDS = {
   reset: ["Сбросить", "Tozalaş", "Reset"],
   noGuides: ["Гидов нет", "Gid yöq", "No guides"],
   similar: ["Похожие туры", "Öxşaş turlar", "Similar tours"],
-  otherGuides: ["Другие гиды", "Boşqa gidlar", "Other guides"],
   toursNear: ["Туры рядом", "Yaqindagi turlar", "Tours nearby"],
   toursOrGuides: ["Туры или гиды", "Turlar yoki gidlar", "Tours or guides"],
   weekDays: ["Дни недели: ¤", "Hafta kunlari: ¤", "Days: ¤"],

@@ -47,7 +47,7 @@ export const listGuideReviews = createServerFn({ method: "GET" })
       .select("id, rating, comment, created_at, user_id, tour_id, photos, tours(slug, title)")
       .eq("guide_id", data.guideId)
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(500);
     if (error) throw new Error(error.message);
 
     const allPaths = (rows ?? []).flatMap((r: any) => (Array.isArray(r.photos) ? r.photos : []));
@@ -57,7 +57,7 @@ export const listGuideReviews = createServerFn({ method: "GET" })
       (rows ?? []).map((r: any) => ({
         id: r.id as string,
         rating: r.rating as number,
-        comment: r.comment as string,
+        comment: (r.comment ?? "") as string,
         createdAt: r.created_at as string,
         user_id: r.user_id as string,
         tourId: r.tour_id as string | null,

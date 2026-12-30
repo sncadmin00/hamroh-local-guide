@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { pickTourDescriptionMd, pickTourIncluded, pickTourNotIncluded, useCategories, useGuide, useTour } from "@/lib/content-queries";
-import { listTourReviews } from "@/lib/reviews.functions";
+import { listGuideReviews, listTourReviews } from "@/lib/reviews.functions";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useDetectedLocation } from "@/hooks/useDetectedLocation";
 import { paragraphs } from "@/components/home/detail-shared";
@@ -13,7 +13,7 @@ import { mapUrl } from "@/components/home/share";
 import { MeetMap } from "@/components/home/MeetMap";
 import { useShareTour } from "@/components/home/ShareTour";
 import { addDays, categoryName, cap, cityName, count, dayChip, daysLeft, first, hm, Icon, languageName, languagesLong, money, ofTotal, Pic, range, Rating, shortDate, smooth, sortLangs, todayIso, useWords, Verified } from "./base";
-import { GuideCard, Heart, MiniTour, Row, placeHours, priceText, soft, startsAt, type Open, type Wish } from "./Cards";
+import { Heart, MiniTour, Row, placeHours, priceText, soft, startsAt, type Open, type Wish } from "./Cards";
 import { BookWin } from "./BookWin";
 import { CabContext, loginFor } from "./cab";
 import { defaultLang, freeDays, guideMatches, inTrip, makeTour, matches, NO_FILTER, orderGuides, orderTours, priceFor, similarTours, tripHasTours, type Filter, type GuideItem, type Tour } from "./catalog";
@@ -200,7 +200,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
                   <div className="tvr" tabIndex={-1} ref={track} onScroll={slid}>
                     {items.map((x, n) => (
                       <article key={x.id} className={`tvs ${guides ? "gvs" : ""} ${n === i ? "cur" : ""}`} inert={n !== i} aria-label={x.name}>
-                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day && (freeDays(x, filter.day, filter.to || filter.day)[0] ?? filter.day)} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} more={!back} /> : <GuideSlide guide={x} wish={wish} open={open} others={back ? [] : catalog.guides} />}
+                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day && (freeDays(x, filter.day, filter.to || filter.day)[0] ?? filter.day)} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} more={!back} /> : <GuideSlide guide={x} wish={wish} open={open} />}
                       </article>
                     ))}
                   </div>
@@ -222,7 +222,7 @@ function Lone({ kind, slug, data, wish, open, view, home, more }: { more: boolea
   const q = kind === "tour" ? tour : guide;
   const g = guide.data, city = g && data.catalog.cities.find((c) => c.id === g.cityId);
   const card = kind === "tour" ? tour.data && fee != null && <TourSlide tour={makeTour(tour.data, lang, fee)} active day={view.day} time={view.time} filterDay="" wish={wish} open={open} data={data} from={view} home={home} more={more} />
-    : g && <GuideSlide wish={wish} open={open} others={more ? data.catalog.guides : []} guide={{ id: g.dbId, slug: g.id, name: first(g.name), full: g.name, photo: g.photo || null, cityId: g.cityId, citySlug: city?.slug ?? "", city: cityName(city?.slug, city?.name ?? "", lang), langs: g.languages, rating: g.rating, reviews: g.reviews, done: g.completedToursCount, verified: g.verified, tours: [], row: g }} />;
+    : g && <GuideSlide wish={wish} open={open} guide={{ id: g.dbId, slug: g.id, name: first(g.name), full: g.name, photo: g.photo || null, cityId: g.cityId, citySlug: city?.slug ?? "", city: cityName(city?.slug, city?.name ?? "", lang), langs: g.languages, rating: g.rating, reviews: g.reviews, done: g.completedToursCount, verified: g.verified, tours: [], row: g }} />;
   return (
     <div className="tvr">
       <article className={`tvs cur ${kind === "guide" ? "gvs" : ""}`} aria-busy={q.isLoading}>
@@ -310,12 +310,7 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
             <Long title={w("aboutTour")} text={text} />
             {t.row.meeting_point || map ? <div className="nN"><h3>{w("meeting")}</h3><MeetMap lat={t.row.meeting_lat} lng={t.row.meeting_lng} lang={lang} /><a className="bm nm" href={map ?? undefined} target="_blank" rel="noopener noreferrer"><span><Icon n="pin" /><b>{t.row.meeting_point || w("openMap")}</b></span></a></div> : null}
             {yes.length || no.length ? <div className="nN"><h3>{w("included")}</h3><ul className="inc_">{yes.map((x) => <li key={x}><Icon n="ok" />{x}</li>)}{no.map((x) => <li key={x} className="no_"><Icon n="x" /><s className="vh">{w("notIncluded")}: </s>{x}</li>)}</ul></div> : null}
-            {spoken.length ? (
-              <div className="nN rvw9">
-                <h3>{w("reviews")}{t.reviews >= 5 ? <small><Icon n="star" />{t.rating.toFixed(1).replace(".", lang === "en" ? "." : ",")}<i>{t.reviews}</i></small> : null}</h3>
-                {spoken.slice(0, 6).map((r) => <figure key={r.id}><figcaption><b>{(r as { authorName?: string }).authorName ?? ""}</b><span role="img" aria-label={w("outOf5", r.rating)}>{Array.from({ length: r.rating }, (_, k) => <Icon key={k} n="star" />)}</span></figcaption><p>{r.comment}</p></figure>)}
-              </div>
-            ) : null}
+            <Said list={spoken.slice(0, 6)} rating={t.rating} total={t.reviews} />
             <button type="button" className="nB" {...share}><Icon n="shr" />{w("share")}</button>
             {more && active ? <Row title={w("similar")}>{similarTours(t, data.catalog.tours).map((x) => <MiniTour key={x.id} tour={x} open={open} />)}</Row> : null}
           </div>
@@ -331,9 +326,23 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
   );
 }
 
-function GuideSlide({ guide: g, wish, open, others }: { others: GuideItem[]; guide: GuideItem; wish: Wish; open: Open }) {
+/** What travellers said, the same under a tour and under a guide. */
+function Said({ list, rating, total }: { list: { id: string; rating: number; comment: string; authorName?: string }[]; rating: number; total: number }) {
+  const { lang, w } = useWords();
+  if (!list.length) return null;
+  return (
+    <div className="nN rvw9">
+      <h3>{w("reviews")}{total >= 5 ? <small><Icon n="star" />{rating.toFixed(1).replace(".", lang === "en" ? "." : ",")}<i>{total}</i></small> : null}</h3>
+      {list.map((r) => <figure key={r.id}><figcaption><b>{r.authorName ?? ""}</b><span role="img" aria-label={w("outOf5", r.rating)}>{Array.from({ length: r.rating }, (_, k) => <Icon key={k} n="star" />)}</span></figcaption>{r.comment.trim() ? <p>{r.comment}</p> : null}</figure>)}
+    </div>
+  );
+}
+
+function GuideSlide({ guide: g, wish, open }: { guide: GuideItem; wish: Wish; open: Open }) {
   const { lang, w } = useWords();
   const text = paragraphs(g.row.bio ?? "", plain);
+  const fetchReviews = useServerFn(listGuideReviews);
+  const reviews = useQuery({ queryKey: ["guide-reviews", g.id], staleTime: 5 * 60_000, queryFn: () => fetchReviews({ data: { guideId: g.id } }) });
   return (
     <div className="tvc">
       <div className="gwl">
@@ -352,7 +361,7 @@ function GuideSlide({ guide: g, wish, open, others }: { others: GuideItem[]; gui
       <div className="tvt">
         {g.tours.length ? <h3>{w("tours")}</h3> : null}
         {g.tours.map((t) => <div className="gvt" key={t.id}><a href={`/tours/${t.slug}`} onClick={soft(() => open({ tour: t }))}><Pic src={t.cover} name={t.name} /><span><b>{t.name}</b><small>{placeHours(t, lang)}</small><em>{priceText(t, lang)}</em></span><Icon n="go" /></a>{startsAt(t, lang) ? <p className="tms_">{startsAt(t, lang)}</p> : null}</div>)}
-        <Row title={w("otherGuides")}>{others.filter((x) => x.id !== g.id).sort((a, b) => Number(b.cityId === g.cityId) - Number(a.cityId === g.cityId)).slice(0, 10).map((x) => <GuideCard key={x.id} guide={x} open={open} />)}</Row>
+        <Said list={reviews.data ?? []} rating={g.rating} total={g.reviews} />
       </div>
     </div>
   );
