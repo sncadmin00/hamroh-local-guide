@@ -146,14 +146,20 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       <button type="button" aria-pressed={s.near} aria-busy={finding} onClick={findNear}><i><Icon n="pin" /></i><b>{w("near")}</b></button>
     } />
   );
-  const dayName = day ? range(day, to || day, lang) : "";
-  const kindRow = (
-    <div className="nK" role="group" aria-label={w("sortFilters")}>
-      <button type="button" className="dt" aria-haspopup="dialog" aria-pressed={!!day} onClick={() => setDating(true)}><Icon n="cal" />{dayName || w("dates")}</button>
-      {kinds.length > 1 || s.category ? <button type="button" aria-pressed={!s.category} onClick={() => set({ category: "" })}>{w("all")}</button> : null}
-      {kinds.length > 1 || s.category ? kinds.map((k) => <button key={k.id} type="button" aria-pressed={s.category === k.slug} onClick={() => set({ category: s.category === k.slug ? "" : k.slug })}>{categoryName(k.slug, k.name, lang)}</button>) : null}
+  const quick = ([[todayIso(), "today"], [addDays(todayIso(), 1), "tomorrow"]] as const).map(([d, t]) => ({ d, text: w(t), on: day === d && to === d }));
+  const dayName = quick.find((q) => q.on)?.text ?? (day ? range(day, to || day, lang) : ""), other = !!day && !quick.some((q) => q.on);
+  const dayRow = (
+    <div className="fD" role="group" aria-label={w("dates")}>
+      {quick.map((q) => <button key={q.d} type="button" aria-pressed={q.on} onClick={() => set({ when: q.on ? {} : { a: q.d, b: q.d } })}>{q.text}</button>)}
+      <button type="button" aria-haspopup="dialog" aria-pressed={other} onClick={() => setDating(true)}><Icon n="cal" />{other ? dayName : w("calendar")}</button>
     </div>
   );
+  const kindRow = kinds.length > 1 || s.category ? (
+    <div className="nK" role="group" aria-label={w("category")}>
+      <button type="button" aria-pressed={!s.category} onClick={() => set({ category: "" })}>{w("all")}</button>
+      {kinds.map((k) => <button key={k.id} type="button" aria-pressed={s.category === k.slug} onClick={() => set({ category: s.category === k.slug ? "" : k.slug })}>{categoryName(k.slug, k.name, lang)}</button>)}
+    </div>
+  ) : null;
   const tags = [...(s.near ? [{ key: "near", text: w("near"), off: () => set({ near: false, cities: [] }) }] : cities.filter((c) => !planned && s.cities.includes(c.id)).map((c) => ({ key: c.id, text: cityName(c.slug, c.name, lang), off: () => toggleCity(c.id, free) }))),
     ...(s.category ? [{ key: "k", text: categoryName(s.category, categories.data?.find((k) => k.slug === s.category)?.name ?? s.category, lang), off: () => set({ category: "" }) }] : []),
     ...(day ? [{ key: "d", text: dayName, off: () => set({ when: {} }) }] : [])];
@@ -172,6 +178,7 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
           <button type="button" aria-pressed={s.all} onClick={() => set({ all: true, cities: [] })}>{w("all")}</button>
         </div>
       ) : null}
+      {dayRow}
       {kindRow}
       {tags.length || s.tourOrder || s.guideOrder ? <div className="fX"><div className="nTg" role="group" aria-label={w("filtersOn")}>{tags.map((t) => <button key={t.key} type="button" aria-label={w("removeFilter", t.text)} onClick={t.off}>#{t.text}<Icon n="x" /></button>)}</div><button type="button" onClick={dropped}>{w("reset")}</button></div> : null}
     </>

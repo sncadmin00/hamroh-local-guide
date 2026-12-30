@@ -195,7 +195,11 @@
 .hm.hm .xpr_ .two .bt { min-width: 0; padding: 0 6px; font-size: 14px; }
 /* A sideways row must not leave a hole before it. */
 @media (min-width: 740px) { .hm.hm .fL { grid-auto-flow: dense; } }
-.hm.hm .nK .dt { color: var(--ink); }
-.hm.hm .nK .dt svg { width: 20px; height: 20px; color: var(--teal); }
-.hm.hm .nK .dt[aria-pressed="true"], .hm.hm .nK .dt[aria-pressed="true"] svg { color: #fff; }
+/* days: outlined pills, dark when chosen, like the days on the cards; categories below stay teal */
+.hm.hm .fD { display: flex; gap: 8px; padding: 8px 0 2px; }
+.hm.hm .fD button { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 16px; border: 1px solid #d3dee8; border-radius: 22px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; white-space: nowrap; }
+.hm.hm .fD svg { width: 19px; height: 19px; color: var(--teal); }
+.hm.hm .fD [aria-pressed="true"] { background: #0d1424; border-color: #0d1424; color: #fff; font-weight: 600; }
+.hm.hm .fD [aria-pressed="true"] svg { color: #fff; }
+@media (min-width: 900px) { .hm.hm .fD { padding: 22px 0 0; } .hm.hm .fD + .nK { padding-top: 14px; margin-left: 0; } }
 .hm .cl_ .mo9 button.in { display: block; }
