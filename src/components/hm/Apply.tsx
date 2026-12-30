@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { addMyCertificate, getMyCertificateState } from "@/lib/admin-desk.functions";
+import { addMyCertificate, getMyApplication, getMyCertificateState, updateMyApplication } from "@/lib/admin-desk.functions";
 import { readApplication } from "@/lib/guide-application.functions";
 import { markInvitationRegistered } from "@/lib/guide-invitations.functions";
 import type { Lang } from "@/lib/i18n";
@@ -11,7 +11,7 @@ import { assessLanguageTest } from "@/lib/language-test.functions";
 import { notifyAdminsOfGuideApplication } from "@/lib/newsletter.functions";
 import { badUpload } from "@/lib/upload-check";
 import { cap, categoryName, cityName, Icon, languageName, type IconName } from "./base";
-import { CabLink } from "./cab";
+import { CabContext, CabLink } from "./cab";
 import type { Room } from "./Cabinet";
 import { Mic } from "./dictate";
 import { base64 } from "./guide-files";
@@ -45,12 +45,13 @@ const years = (n: number, lang: Lang, t: ReturnType<typeof useInfoWords>["t"], w
   const f = lang === "ru" ? (n % 10 === 1 && n % 100 !== 11 ? "год" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "года" : "лет") : n === 1 ? "год" : "лет";
   return t(`${whole ? "Опыт ¤ " : "¤ "}${f}` as InfoWord, n);
 };
-async function upload(file: File) {
+async function store(file: File) {
   const key = `applications/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80)}`, box = supabase.storage.from("guide-application-photos");
   const { error } = await box.upload(key, file, { contentType: file.type, cacheControl: "3600" });
   if (error) throw error;
-  return box.getPublicUrl(key).data.publicUrl;
+  return key;
 }
+const upload = async (file: File) => supabase.storage.from("guide-application-photos").getPublicUrl(await store(file)).data.publicUrl;
 
 const PROMISES: [IconName, InfoWord][] = [["cal", "Дни и время туров выбираете вы"], ["usr", "Документ"], ["shd", "Сертификат гида"], ["img", "Фото"]];
 export function BecomePage({ uid }: { uid: string }) {
@@ -121,23 +122,38 @@ function Sent() {
   return (
     <div className="scr"><div className="in">
       <small className="kk">{t("Заявка гида")}</small><h2>{t("На проверке")}</h2>
+      <CabLink className="bt s" to={{ page: "be", b: "edit" }}><Icon n="edit" />{t("Изменить")}</CabLink>
       <ol className="rz_s">{steps.map(([a, b], i) => <li key={a} className={i ? undefined : "on"}><b>{t(a)}</b><small>{t(b)}</small></li>)}</ol>
     </div></div>
   );
 }
 
-function ApplyForm({ uid, email, full }: { uid: string; email: string; full: string }) {
+type Old = NonNullable<Awaited<ReturnType<typeof getMyApplication>>>;
+/** The application already sent, open for corrections while nobody has decided on it. */
+export function EditPage({ uid, data }: Room) {
+  const { t } = useInfoWords();
+  const load = useServerFn(getMyApplication);
+  const old = useQuery({ queryKey: ["my-application", uid], enabled: !!uid, gcTime: 0, staleTime: Infinity, refetchOnWindowFocus: false, queryFn: () => load() });
+  if (old.isError) return <div className="scr"><div className="in"><p className="nt" role="alert">{t("Не получилось. Попробуйте ещё раз.")}</p></div></div>;
+  if (old.isPending) return null;
+  return old.data ? <ApplyForm uid={uid} email={data.user?.email ?? ""} full="" old={old.data} /> : <ApplyPage {...({ uid, data } as Room)} />;
+}
+const draftOf = (o: Old): Draft => ({ ...EMPTY, name: o.name, phone: o.phone, about: o.about, years: o.years, cities: o.cities, topics: o.topics, langs: o.langs, tests: Object.fromEntries(o.langs.map((l) => [l, o.tests.find((x) => x.language === l) ?? NO_TEST])) });
+
+function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full: string; old?: Old }) {
+  const cab = useContext(CabContext), change = useServerFn(updateMyApplication);
   const { lang, t } = useInfoWords();
   const client = useQueryClient();
   const fill = useServerFn(readApplication), assess = useServerFn(assessLanguageTest), tell = useServerFn(notifyAdminsOfGuideApplication), came = useServerFn(markInvitationRegistered);
-  const [d, setD] = useState<Draft>(() => read(uid) ?? { ...EMPTY, name: invite()?.name || full });
-  const [files, setF] = useState<Files>(() => kept[uid] ?? { voices: {} });
+  const [d, setD] = useState<Draft>(() => old ? draftOf(old) : read(uid) ?? { ...EMPTY, name: invite()?.name || full });
+  const [files, setF] = useState<Files>(() => (old ? undefined : kept[uid]) ?? { voices: {} });
   const [op, setOp] = useState<"" | "a" | "b" | "c">(""), [filled, setFilled] = useState(false), [again, setAgain] = useState(false), [busy, setBusy] = useState<"" | "ai" | "send">("");
   const [rec, setRec] = useState<{ l: string; left: number } | null>(null), [checking, setChecking] = useState("");
   const recorder = useRef<MediaRecorder | null>(null), sound = useRef<HTMLAudioElement | null>(null), rows = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null);
   const up = (x: Partial<Draft>) => setD((p) => ({ ...p, ...x }));
-  const setFiles = (x: Partial<Files>) => setF((p) => (kept[uid] = { ...p, ...x }));
-  useEffect(() => { try { localStorage.setItem(keyOf(uid), JSON.stringify(d)); } catch { /* private mode */ } }, [d, uid]);
+  const keep = (f: Files) => { if (!old) kept[uid] = f; return f; };
+  const setFiles = (x: Partial<Files>) => setF((p) => keep({ ...p, ...x }));
+  useEffect(() => { if (!old) try { localStorage.setItem(keyOf(uid), JSON.stringify(d)); } catch { /* private mode */ } }, [d, uid, old]);
   useEffect(() => () => { const m = recorder.current; if (m) { m.onstop = null; m.stop(); m.stream.getTracks().forEach((x) => x.stop()); } sound.current?.pause(); }, []);
 
   const lists = useQuery({
@@ -149,9 +165,10 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
     },
   });
   const cities = lists.data?.cities ?? [], topics = lists.data?.topics ?? [], langs = lists.data?.langs ?? [];
-  useEffect(() => { const c = invite()?.city?.toLowerCase(), hit = c && cities.find((x) => x.name.toLowerCase() === c || x.slug === c); if (hit) setD((p) => (p.cities.length ? p : { ...p, cities: [hit.id] })); }, [cities]);
+  useEffect(() => { const c = old ? "" : invite()?.city?.toLowerCase(), hit = c && cities.find((x) => x.name.toLowerCase() === c || x.slug === c); if (hit) setD((p) => (p.cities.length ? p : { ...p, cities: [hit.id] })); }, [cities, old]);
 
-  const [photo, setPhoto] = useState(""), [idPic, setIdPic] = useState(""), [paperPic, setPaperPic] = useState("");
+  const [fresh, setPhoto] = useState(""), photo = fresh || old?.photo || "";
+  const [idPic, setIdPic] = useState(""), [paperPic, setPaperPic] = useState("");
   useEffect(() => { const u = [files.photo, files.id, files.paper].map((f) => (f && f.type !== "application/pdf" ? URL.createObjectURL(f) : "")); setPhoto(u[0]!); setIdPic(u[1]!); setPaperPic(u[2]!); return () => u.forEach((x) => x && URL.revokeObjectURL(x)); }, [files.photo, files.id, files.paper]);
 
   const cityList = cities.filter((c) => d.cities.includes(c.id)).map((c) => cityName(c.slug, c.name, lang)).join(", ");
@@ -159,9 +176,9 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
   // «запись на русском» needs the case only in Russian.
   const inLang = (l: string) => { const n = languageName(l, lang); return lang === "ru" ? n.replace(/ий$/, "ом") : n; };
   const miss = {
-    a: [!files.photo && t("фото"), d.name.trim().length < 2 && t("имя"), d.phone.replace(/\D/g, "").length < 9 && t("телефон"), d.about.trim().length < 20 && t("о себе")].filter(Boolean) as string[],
+    a: [!files.photo && !old?.hasPhoto && t("фото"), d.name.trim().length < 2 && t("имя"), d.phone.replace(/\D/g, "").length < 9 && t("телефон"), d.about.trim().length < 20 && t("о себе")].filter(Boolean) as string[],
     b: [!d.cities.length && t("город"), !d.topics.length && t("темы"), !d.langs.length && t("язык"), ...d.langs.filter((l) => !d.tests[l]).map((l) => t("запись на ¤", inLang(l)))].filter(Boolean) as string[],
-    c: [!files.id && t("паспорт или ID-карта"), !files.paper && t("сертификат гида")].filter(Boolean) as string[],
+    c: [!files.id && !old?.id && t("паспорт или ID-карта"), !files.paper && !old?.paper && t("сертификат гида")].filter(Boolean) as string[],
   };
   const all = [...miss.a, ...miss.b, ...miss.c];
   const sum = (k: "a" | "b" | "c") => miss[k].length ? <small className="bwt">{t("Нужно: ¤", miss[k].join(", "))}</small> : <small>{k === "a" ? `${d.name.trim()}${d.years ? `, ${years(d.years, lang, t)}` : ""}` : k === "b" ? `${cityList}. ${langList}` : t("Два документа готовы")}</small>;
@@ -211,7 +228,7 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
       off(); setRec(null);
       if (Date.now() - from < 2000) { toast(t("Слишком коротко, скажите ещё раз")); return; }
       const type = (m.mimeType || "audio/webm").split(";")[0]!, blob = new Blob(parts, { type });
-      setF((p) => (kept[uid] = { ...p, voices: { ...p.voices, [l]: URL.createObjectURL(blob) } }));
+      setF((p) => keep({ ...p, voices: { ...p.voices, [l]: URL.createObjectURL(blob) } }));
       setChecking(l);
       let test: Test = NO_TEST;
       // The interview checks the language again, so a busy assistant must not stop the application.
@@ -227,6 +244,14 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
     if (k) { setOp(k); toast(t("Осталось: ¤", miss[k].join(", "))); setTimeout(() => rows.current?.querySelector(".on")?.scrollIntoView({ block: "start" }), 60); return; }
     setBusy("send");
     try {
+      if (old) {
+        const [portrait, id, paper] = await Promise.all([files.photo, files.id, files.paper].map((f) => (f ? store(f) : undefined)));
+        await change({ data: { name: d.name, phone: d.phone, about: d.about, years: d.years, cities: d.cities, topics: d.topics, langs: d.langs, tests: d.langs.map((l) => ({ language: l, ...(d.tests[l] ?? NO_TEST) })), portrait, id, paper } });
+        void client.invalidateQueries({ queryKey: ["my-certificate", uid] });
+        toast(t("Сохранено"));
+        if (cab) cab.open({ page: "be", b: "form" }, true); else window.location.replace("/become-a-guide?form=1");
+        return;
+      }
       const [portrait_url, id_document_url, certificate_url] = await Promise.all([upload(files.photo!), upload(files.id!), upload(files.paper!)]);
       const id = crypto.randomUUID(), picked = cities.filter((c) => d.cities.includes(c.id)), about = topics.filter((c) => d.topics.includes(c.id));
       const { error } = await supabase.from("guide_applications").insert({
@@ -251,8 +276,8 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
     return (
       <>
         <b className="rz_h">{t(title)}</b>
-        {f ? <div className="mp_f">{pic ? <img src={pic} alt="" /> : <i>PDF</i>}<span>{f.name}</span></div> : null}
-        <label className="bt s g_ph"><Icon n="cam" /><span>{t(f ? "Заменить" : k === "paper" ? "Фото или PDF" : "Сделать фото")}</span><input type="file" accept={`image/*${k === "paper" ? ",application/pdf" : ""}`} className="vh" onChange={(e) => { pick(k, e.target.files?.[0]); e.target.value = ""; }} /></label>
+        {f ? <div className="mp_f">{pic ? <img src={pic} alt="" /> : <i>PDF</i>}<span>{f.name}</span></div> : old?.[k] ? <p className="nt">{t("Документ добавлен")}</p> : null}
+        <label className="bt s g_ph"><Icon n="cam" /><span>{t(f || old?.[k] ? "Заменить" : k === "paper" ? "Фото или PDF" : "Сделать фото")}</span><input type="file" accept={`image/*${k === "paper" ? ",application/pdf" : ""}`} className="vh" onChange={(e) => { pick(k, e.target.files?.[0]); e.target.value = ""; }} /></label>
       </>
     );
   };
@@ -260,7 +285,7 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
   return (
     <div className="scr"><div className="in">
       <h2>{t("Заявка гида")}</h2>
-      <form className="nw_a" onSubmit={ai}>
+      {old ? null : <form className="nw_a" onSubmit={ai}>
         <label htmlFor="zsy">{t(filled ? "Помощник заполнил, проверьте ниже" : "Расскажите о себе своими словами")}</label>
         {filled && !again ? <button type="button" className="g_m" onClick={() => setAgain(true)}>{t("Рассказать иначе")}</button> : (
           <>
@@ -272,7 +297,7 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
             <button className="bt" disabled={!!busy}><Icon n="wand" />{t("Заполнить заявку")}</button>
           </>
         )}
-      </form>
+      </form>}
       {d.name || photo || filled ? (
         <div className="nw_p" ref={card}><small className="pv_n">{t("Так увидят туристы")}</small>
           <div className="nw_c mp_h">
@@ -323,10 +348,10 @@ function ApplyForm({ uid, email, full }: { uid: string; email: string; full: str
       ))}</div>
       <div className="nw_e">
         {all.length ? <p className="g_w">{t("Осталось: ¤", all.join(", "))}</p> : null}
-        <button type="button" className="bt" disabled={!!busy || !!checking || !!rec} onClick={() => void send()}>{t(busy === "send" ? "Отправляем…" : "Отправить на проверку")}<Icon n="go" /></button>
-        <p className="nt rz_c">{t("Отправляя заявку, вы принимаете")} <CabLink to={{ page: "terms" }}>{t("условия")}</CabLink>, <CabLink to={{ page: "privacy" }}>{t("обработку данных")}</CabLink></p>
+        <button type="button" className="bt" disabled={!!busy || !!checking || !!rec} onClick={() => void send()}>{t(busy === "send" ? "Отправляем…" : old ? "Сохранить" : "Отправить на проверку")}{old ? null : <Icon n="go" />}</button>
+        {old ? null : <p className="nt rz_c">{t("Отправляя заявку, вы принимаете")} <CabLink to={{ page: "terms" }}>{t("условия")}</CabLink>, <CabLink to={{ page: "privacy" }}>{t("обработку данных")}</CabLink></p>}
       </div>
-      <p className="nt rz_c">{t("Черновик сохраняется сам")}</p>
+      {old ? null : <p className="nt rz_c">{t("Черновик сохраняется сам")}</p>}
     </div></div>
   );
 }

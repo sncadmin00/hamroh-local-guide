@@ -26,6 +26,7 @@ const SignInPage = lazy(() => import("./SignIn").then((m) => ({ default: m.SignI
 const NewPasswordPage = lazy(() => import("./SignIn").then((m) => ({ default: m.NewPasswordPage })));
 const BecomePage = lazy(() => import("./Apply").then((m) => ({ default: m.BecomePage })));
 const ApplyPage = lazy(() => import("./Apply").then((m) => ({ default: m.ApplyPage })));
+const EditPage = lazy(() => import("./Apply").then((m) => ({ default: m.EditPage })));
 const PaperPage = lazy(() => import("./Apply").then((m) => ({ default: m.PaperPage })));
 
 /** The look of an information window. */
@@ -82,7 +83,7 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   else if (cab.page === "me") body = <ProfilePage {...room} />;
   else if (cab.page === "login") body = <SignInPage redirect={cab.b} />;
   else if (cab.page === "reset") body = <NewPasswordPage />;
-  else if (cab.page === "be") body = cab.b === "form" ? <ApplyPage {...room} /> : cab.b ? <PaperPage uid={uid} /> : <BecomePage uid={uid} />;
+  else if (cab.page === "be") body = cab.b === "form" ? <ApplyPage {...room} /> : cab.b === "edit" ? <EditPage {...room} /> : cab.b ? <PaperPage uid={uid} /> : <BecomePage uid={uid} />;
   else if (cab.page === "about") body = <AboutPage />;
   else if (cab.page === "faq") body = <FaqPage />;
   else if (cab.page === "use") body = <UsefulPage />;

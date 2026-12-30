@@ -182,6 +182,8 @@ const INFO = {
   "Новый пароль": ["New password", "Yangi parol"],
   "Повторите пароль": ["Repeat password", "Parolni takrorlang"],
   "Сохранить": ["Save", "Saqlaş"],
+  "Сохранено": ["Saved", "Saqlandi"],
+  "Изменить": ["Change", "Özgartiriş"],
   "Гид ответит вам в чате Hamroh. Ваш выбор сохранён.": ["Your guide will reply in the Hamroh chat. Your choice is saved.", "Gid Hamroh çatida javob beradi. Tanlovingiz saqlandi."],
   "Присылать новые туры и советы": ["Send me new tours and travel tips", "Yangi turlar va maslahatlarni yuborib turing"],
   "Напишите нам": ["Write to us", "Bizga yozing"],
