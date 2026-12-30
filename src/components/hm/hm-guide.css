@@ -2187,12 +2187,12 @@
     grid-row: 1/3;
     margin: 18px 0 0;
   }
-  .hm:where(.gv_) #g > .nK_ + .nH {
+  .hm:where(.gv_) #g > .nK_ + .nH:has(+ .nBs) {
     grid-column: 8/-1;
     grid-row: 1;
     margin: 18px 0 12px;
   }
-  .hm:where(.gv_) #g > .nK_ + .nH h2 {
+  .hm:where(.gv_) #g > .nK_ + .nH:has(+ .nBs) h2 {
     font-size: 30px;
   }
   .hm:where(.gv_) #g > .nK_ + .nH + .nBs {

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useContext, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,7 +25,8 @@ const Confetti = () => <div className="wn_c" aria-hidden="true">{Array.from({ le
 export function Win({ kind, title, close, children }: { kind: "ask" | "sent" | "yes" | "fd_"; title: string; close: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useLayer(true, close, box, true);
-  return <Over><div id="win" data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) close(); }}><div className={`wn_ ${kind}`} role="dialog" aria-modal="true" aria-label={title} ref={box}>{children}</div></div></Over>;
+  // Straight into the page: inside a moving window a fixed layer would cover only that window.
+  return createPortal(<Over><div id="win" data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) close(); }}><div className={`wn_ ${kind}`} role="dialog" aria-modal="true" aria-label={title} ref={box}>{children}</div></div></Over>, document.body);
 }
 const Lines = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="wn_d">{rows.filter((r) => r[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 
