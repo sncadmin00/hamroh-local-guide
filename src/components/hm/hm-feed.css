@@ -87,7 +87,6 @@
 .hm.hm .fN small { color:var(--mute); }
 .hm.hm .fN svg { width:20px; color:var(--teal); }
 .hm.hm .ftl h3 { font:400 24px/1 var(--disp); margin:28px 0 12px; }
-.hm.hm .ftl .fD { margin-top:16px; }
 .hm.hm .ftl .fC { padding:0; }
 .hm.hm .fP { list-style:none; padding:0; margin:0; }
 .hm.hm .fP li { padding:11px 0; border-top:1px solid var(--line); }
@@ -127,7 +126,6 @@
 .hm.hm .hm-favs { display: grid; gap: 16px; }
 .hm.hm .fM { width: 100%; }
 .hm.hm .fH [role="group"] button { padding: 0; }
-.hm.hm .ftl .fD { grid-template-columns: 1fr 1fr; }
 .hm.hm .ftl .cx { padding: 0 !important; }
 .hm.hm .ftl .cx output { font-size: 34px; }
 .hm.hm .hm-qi > svg { color: var(--teal); width: 24px; height: 24px; }

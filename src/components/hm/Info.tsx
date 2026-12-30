@@ -119,7 +119,6 @@ export function ToolsPage() {
   const { w } = useWords();
   return (
     <Page title={w("tools")}>
-      <div className="nD fD"><CabLink to={{ page: "diary" }}><Obj n="dnevnik" />{w("diary")}</CabLink><CabLink to={{ page: "wallet" }}><Obj n="koshelek" />{w("wallet")}</CabLink></div>
       <Rate title={t("Курс валют")} />
       {lang === "uz" ? null : <><h3>{t("Разговорник")}</h3><ul className="fP">{PHRASES.map((x) => <li key={x[2]}><small>{x[lang === "en" ? 1 : 0]}</small><b lang="uz">{x[2]}</b></li>)}</ul></>}
       <h3>{t("Экстренные номера")}</h3>
