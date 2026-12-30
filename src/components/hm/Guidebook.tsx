@@ -225,10 +225,22 @@ function StoryCard({ story: s, tours, open }: { story: Story; tours: Tour[]; ope
 /** An article written by the team: paragraphs in plain text. */
 function ArticleCard({ slug }: { slug: string }) {
   const { lang, w } = useWords();
+  const [broken, setBroken] = useState(false);
   const q = useArticle(slug), a = q.data;
   if (q.isPending) return <div className="hm-wait" aria-busy="true" />;
   if (!a) return <div className="tr0 hm-gone"><Obj n="aist" /><p>{q.isError ? w("loadError") : t(lang, "lost")}</p>{q.isError ? <button type="button" className="nB" onClick={() => void q.refetch()}>{w("retry")}</button> : null}</div>;
-  return <><Top src={a.cover_url} pos={null} /><div className="tci xpb"><h2>{a.title}</h2>{a.published_at ? <small className="nt">{longDate(a.published_at.slice(0, 10), lang)} {a.published_at.slice(0, 4)}</small> : null}{a.body_md.split(/\n{2,}/).map((p, i) => <p key={i} className="hm-pre">{p}</p>)}</div></>;
+  const rich = (x: string) => x.split(/\*{1,2}([^*]+)\*{1,2}/).map((y, i) => (i % 2 ? <b key={i}>{y}</b> : y));
+  const lines = a.body_md.replace(/^#\s.*\n+/, "").split("\n").filter((l) => l.trim());
+  return (
+    <>
+      {a.cover_url && !broken ? <div className="xpi"><img src={a.cover_url} alt="" onError={() => setBroken(true)} /></div> : null}
+      <div className="tci xpb hm-read">
+        <h2>{a.title}</h2>
+        {a.published_at ? <small className="nt">{longDate(a.published_at.slice(0, 10), lang)} {a.published_at.slice(0, 4)}</small> : null}
+        {lines.map((l, i) => (/^#+\s/.test(l) ? <h3 key={i}>{l.replace(/^#+\s*/, "")}</h3> : <p key={i}>{rich(l)}</p>))}
+      </div>
+    </>
+  );
 }
 /** The places of the list one after another, like the tours. From a tour or a link: one place. */
 function PlaceRun({ slug, data, open, go, back, home, box }: { slug: string; data: HomeData; open: Open; go: OpenCab; back: (() => void) | null; home: () => void; box: RefObject<HTMLElement | null> }) {

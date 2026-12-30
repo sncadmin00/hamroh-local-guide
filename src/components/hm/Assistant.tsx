@@ -50,7 +50,7 @@ function Talk({ id, ask, catalog, open }: { id?: string; ask?: string; catalog: 
     queryKey: ["ai-talk", id ?? ask], staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false,
     queryFn: async () => {
       const was = id ?? kept(ask!);
-      if (was) { const messages = await load({ data: { threadId: was } }); if (id || messages.length) return { id: was, messages: messages as UIMessage[] }; }
+      if (was) { const messages = ((await load({ data: { threadId: was } })) as UIMessage[]).filter((m) => textOf(m).trim()); if (id || messages.length) return { id: was, messages }; }
       const { id: made } = await create();
       keep(ask!, made);
       return { id: made, messages: [] as UIMessage[] };
@@ -80,7 +80,7 @@ function Chat({ id, start, ask, catalog, open }: { id: string; start: UIMessage[
   const n = messages.length, first = n < 3;
   useEffect(() => { if (!first) mine.current?.scrollIntoView({ block: "start", behavior: smooth() }); }, [n, first]);
   const last = messages.reduce((at, m, i) => (m.role === "user" ? i : at), -1);
-  const mute = !busy && !!n && messages[n - 1]!.role === "user";
+  const mute = !busy && !!n && (messages[n - 1]!.role === "user" || !textOf(messages[n - 1]!).trim());
   return (
     <>
       <div className="scr hm-chat"><div className="in c1 hm-ai">

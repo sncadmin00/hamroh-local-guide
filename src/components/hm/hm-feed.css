@@ -296,7 +296,9 @@
 @media (prefers-reduced-motion: reduce) { .hm.hm .aid i { animation: none; opacity: .6; } }
 
 /* An article and the memory of a tour, as windows. */
-.hm.hm .hm-pre { white-space: pre-line; line-height: 1.6; }
+.hm.hm .hm-read p { line-height: 1.6; }
+.hm.hm .hm-read h3 { margin-top: 12px; }
+.hm.hm .hm-read b { font-weight: 600; }
 .hm.hm .hm-mem h3 { margin-top: 10px; }
 .hm.hm .hm-mem .mmn { font-weight: 500; }
 .hm.hm .mmw { display: flex; gap: 14px; align-items: center; }
@@ -315,3 +317,4 @@
 .hm.hm .hm-chat > .hm-ai::after { content: ""; height: 64px; grid-column: 1 / -1; }
 .hm.hm .hm-mem .xpi + .tci { padding-top: 22px !important; }
 .hm.hm .aic .trh:not([href^="/explore"]) :is(img, .hm-letter) { border-radius: 18px; }
+.hm.hm #lay > .sheet:has(> .hm-chat > .hm-ai) { background-size: 260px !important; background-position: calc(100% + 124px) -150px !important; }
