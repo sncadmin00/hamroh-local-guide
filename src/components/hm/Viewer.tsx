@@ -12,7 +12,7 @@ import { plain } from "@/components/home/shared";
 import { mapUrl } from "@/components/home/share";
 import { MeetMap } from "@/components/home/MeetMap";
 import { useShareTour } from "@/components/home/ShareTour";
-import { addDays, categoryName, cap, cityName, count, dayChip, daysLeft, first, hm, Icon, languageName, languagesLong, money, ofTotal, Pic, Rating, shortDate, smooth, sortLangs, todayIso, useWords, Verified } from "./base";
+import { addDays, categoryName, cap, cityName, count, dayChip, daysLeft, first, hm, Icon, languageName, languagesLong, money, ofTotal, Pic, range, Rating, shortDate, smooth, sortLangs, todayIso, useWords, Verified } from "./base";
 import { GuideCard, Heart, MiniTour, Row, placeHours, priceText, soft, startsAt, type Open, type Wish } from "./Cards";
 import { BookWin } from "./BookWin";
 import { CabContext, loginFor } from "./cab";
@@ -23,13 +23,12 @@ import { Over } from "./Header";
 import type { HomeData } from "./Home";
 import { useLayer } from "./layers";
 import { get, sawIt, set, useStore, type GuideOrder, type TourOrder } from "./store";
-import { Month, monthsAhead } from "./Trip";
+import { AHEAD, dayMark, Month, monthsAhead } from "./Trip";
 import type { Word } from "./words";
 
 export type View = { kind: "tour" | "guide"; slug?: string; list?: boolean; day?: string; time?: string; guests?: number; tongue?: string; ask?: boolean; pick?: boolean; filter?: { city?: string; category?: string; lang?: string } };
 type Panel = "" | "order" | "city" | "category" | "day" | "lang" | "price" | "length";
 
-const AHEAD = 90; // the free days are known this far
 const tourOrders: [TourOrder, Word][] = [["", "recommended"], ["r", "bestRating"], ["s", "mostBooked"], ["d", "nearestDate"], ["p", "cheapest"]];
 const guideOrders: [GuideOrder, Word][] = [["", "recommended"], ["r", "bestRating"], ["s", "moreTours"]];
 
@@ -50,7 +49,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
   useLayer(true, close, box, true);
 
   /* ---------- what is in the window ---------- */
-  const [filter, setFilter] = useState<Filter>(() => ({ ...NO_FILTER, cities: s.cities, category: s.category, lang: view.filter?.lang ?? "" }));
+  const [filter, setFilter] = useState<Filter>(() => ({ ...NO_FILTER, cities: s.cities, category: s.category, day: s.when.a ?? "", to: s.when.b ?? "", lang: view.filter?.lang ?? "" }));
   const [trip, setTrip] = useState(() => !s.all && Object.keys(s.plan).length > 0);
   const change = (patch: Partial<Filter>) => { setFilter((f) => ({ ...f, ...patch })); if ("cities" in patch || "day" in patch) setTrip(false); setPanel(""); };
   // Links like /tours?city=samarkand name the city, the catalogue knows its id only after loading.
@@ -66,10 +65,10 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
   const tourBySlug = useMemo(() => new Map(catalog.tours.map((t) => [t.slug, t])), [catalog.tours]);
   const guideBySlug = useMemo(() => new Map(catalog.guides.map((g) => [g.slug, g])), [catalog.guides]);
   const list = useMemo((): (Tour | GuideItem)[] => {
-    const planned = trip && tripHasTours(catalog.tours, s.plan);
+    const planned = trip && tripHasTours(catalog.tours, s.plan), fit = (t: Tour) => (filter.day ? t.cityId in s.plan : inTrip(t, s.plan)); // chosen dates win over the dates of the trip
     return guides
-      ? orderGuides(catalog.guides.filter((g) => guideMatches(g, filter) && (!planned || g.cityId in s.plan || g.tours.some((t) => inTrip(t, s.plan)))), s.guideOrder)
-      : orderTours(catalog.tours.filter((t) => matches(t, filter) && (!planned || inTrip(t, s.plan))), s.tourOrder);
+      ? orderGuides(catalog.guides.filter((g) => guideMatches(g, filter) && (!planned || g.cityId in s.plan || g.tours.some(fit))), s.guideOrder)
+      : orderTours(catalog.tours.filter((t) => matches(t, filter) && (!planned || fit(t))), s.tourOrder);
   }, [guides, catalog.guides, catalog.tours, filter, trip, s.plan, s.guideOrder, s.tourOrder]);
 
   // A page that is not in the catalogue: hidden from lists, or opened by its owner before publishing.
@@ -139,12 +138,13 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
   const order = guides ? s.guideOrder : s.tourOrder, orders = guides ? guideOrders : tourOrders;
   const orderName = w((orders as [string, Word][]).find((o) => o[0] === order)![1]);
   const cityText = filter.cities.length ? filter.cities.map((id) => { const c = catalog.cities.find((x) => x.id === id); return c ? cityName(c.slug, c.name, lang) : ""; }).filter(Boolean).join(", ") : "";
+  const dayText = !filter.day ? w("date") : filter.to && filter.to !== filter.day ? range(filter.day, filter.to, lang) : dayChip(filter.day, lang);
   const panels: { key: Panel; text: string; on: boolean }[] = [
     { key: "city", text: cityText || w("city"), on: !!cityText },
     ...(guides || kinds.length < 2 ? [] : [{ key: "category" as const, text: filter.category ? categoryName(filter.category, kinds.find((k) => k.slug === filter.category)?.name ?? filter.category, lang) : w("category"), on: !!filter.category }]),
-    ...(guides ? [] : [{ key: "day" as const, text: filter.day ? dayChip(filter.day, lang) : w("date"), on: !!filter.day }]),
+    ...(guides ? [] : [{ key: "day" as const, text: dayText, on: !!filter.day }]),
     { key: "lang", text: filter.lang ? cap(languageName(filter.lang, lang)) : w("language"), on: !!filter.lang },
-    ...(guides ? [{ key: "day" as const, text: filter.day ? dayChip(filter.day, lang) : w("date"), on: !!filter.day }] : [
+    ...(guides ? [{ key: "day" as const, text: dayText, on: !!filter.day }] : [
       { key: "price" as const, text: filter.price ? w(({ a: "upTo400", b: "mid", c: "over600" } as const)[filter.price as "a"]) : w("price"), on: !!filter.price },
       { key: "length" as const, text: filter.length ? w(({ a: "upTo3", b: "halfDay", c: "fullDay" } as const)[filter.length as "a"]) : w("duration"), on: !!filter.length },
     ]),
@@ -154,7 +154,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
     order: (orders as [string, Word][]).map(([v, t]) => <button key={v} type="button" aria-pressed={order === v} onClick={() => { setTouched(true); mine.current = ""; set(guides ? { guideOrder: v as GuideOrder } : { tourOrder: v as TourOrder }); setPanel(""); }}>{w(t)}</button>),
     city: cities.map((c) => opt(c.id, cityName(c.slug, c.name, lang), filter.cities.includes(c.id), { cities: filter.cities.includes(c.id) ? filter.cities.filter((x) => x !== c.id) : [c.id] })),
     category: kinds.map((k) => opt(k.slug, categoryName(k.slug, k.name, lang), filter.category === k.slug, { category: filter.category === k.slug ? "" : k.slug })),
-    day: <><button type="button" aria-expanded={cal} onClick={() => setCal(!cal)}><Icon n="cal" />{w("calendar")}</button>{Array.from({ length: 10 }, (_, n) => addDays(from, n)).map((d) => opt(d, dayChip(d, lang), filter.day === d, { day: filter.day === d ? "" : d }))}</>,
+    day: <><button type="button" aria-expanded={cal} onClick={() => setCal(!cal)}><Icon n="cal" />{w("calendar")}</button>{Array.from({ length: 10 }, (_, n) => addDays(from, n)).map((d) => opt(d, dayChip(d, lang), filter.day === d && (!filter.to || filter.to === d), { day: filter.day === d ? "" : d, to: "" }))}</>,
     lang: langs.map((l) => opt(l, cap(languageName(l, lang)), filter.lang === l, { lang: filter.lang === l ? "" : l })),
     price: bands("price", [["a", "upTo400"], ["b", "mid"], ["c", "over600"]]),
     length: bands("length", [["a", "upTo3"], ["b", "halfDay"], ["c", "fullDay"]]),
@@ -181,7 +181,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
                   {panels.map((p) => <button key={p.key} type="button" className={p.on ? "on" : undefined} aria-expanded={panel === p.key} onClick={() => toggle(p.key)}>{p.text}<Icon n="dn" /></button>)}
                 </div>
                 {panel ? <div className={`tv3 ${panel === "day" ? "d_" : ""}`} role="group" aria-label={panel === "order" ? w("order") : panels.find((p) => p.key === panel)?.text}>{options[panel]}</div> : null}
-                {panel === "day" && cal ? <Month className="tcl" last={last} start={filter.day ? monthsAhead(filter.day) : 0} mark={(d) => (d === filter.day ? "e" : "")} allowed={(d) => fits({ ...filter, day: d })} pick={(d) => { setTouched(true); setCal(false); change({ day: d === filter.day ? "" : d }); }} /> : null}
+                {panel === "day" && cal ? <Month className="tcl" last={last} start={filter.day ? monthsAhead(filter.day) : 0} mark={(d) => dayMark(d, filter.day, filter.to || filter.day)} allowed={(d) => fits({ ...filter, day: d, to: "" })} pick={(d) => { setTouched(true); setCal(false); change({ day: d === filter.day ? "" : d, to: "" }); }} /> : null}
               </>
             )}
           </div>
@@ -200,7 +200,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
                   <div className="tvr" tabIndex={-1} ref={track} onScroll={slid}>
                     {items.map((x, n) => (
                       <article key={x.id} className={`tvs ${guides ? "gvs" : ""} ${n === i ? "cur" : ""}`} inert={n !== i} aria-label={x.name}>
-                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} more={!back} /> : <GuideSlide guide={x} wish={wish} open={open} others={back ? [] : catalog.guides} />}
+                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day && (freeDays(x, filter.day, filter.to || filter.day)[0] ?? filter.day)} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} more={!back} /> : <GuideSlide guide={x} wish={wish} open={open} others={back ? [] : catalog.guides} />}
                       </article>
                     ))}
                   </div>

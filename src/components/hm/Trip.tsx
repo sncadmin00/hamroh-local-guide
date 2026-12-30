@@ -1,12 +1,14 @@
 import { useContext, useRef, useState } from "react";
 import type { CityRow } from "@/lib/content-queries";
-import { Band, cap, CITY_PHOTO, cityDrawing, cityName, Icon, longDate, MONTHS, range, shortMonth, todayIso, useWords, WEEK } from "./base";
+import { addDays, Band, cap, CITY_PHOTO, cityDrawing, cityName, Icon, longDate, MONTHS, range, shortMonth, todayIso, useWords, WEEK } from "./base";
 import { Over } from "./Header";
 import { CabContext } from "./cab";
 import { useLayer } from "./layers";
 import { get, savePlan, set, useStore, type Dates, type Plan } from "./store";
 import type { Lang } from "@/lib/i18n";
 
+/** The free days are known this far. */
+export const AHEAD = 90;
 const MONTH_RU = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 const monthTitle = (y: number, m: number, lang: Lang) => `${lang === "ru" ? MONTH_RU[m] : cap(MONTHS[lang][m]!)} ${y}`;
 export const monthsAhead = (d: string) => { const t = todayIso(); return (Number(d.slice(0, 4)) - Number(t.slice(0, 4))) * 12 + Number(d.slice(5, 7)) - Number(t.slice(5, 7)); };
@@ -37,6 +39,32 @@ export function Month({ start = 0, last = 12, className, allowed, mark, pick }: 
         })}
       </div>
     </div>
+  );
+}
+
+/** Class of a day inside a chosen range. */
+export const dayMark = (d: string, a?: string, b?: string) => (!a || !b || d < a || d > b ? "" : a === b ? "e" : d === a ? "e e0" : d === b ? "e e1" : "in");
+
+/** Dates of the tour filter: one day or a range. The trip plan is not touched. */
+export function DatesSheet({ close }: { close: () => void }) {
+  const { w } = useWords(), end = addDays(todayIso(), AHEAD);
+  const [z, setZ] = useState<Partial<Dates>>(() => get().when);
+  const box = useRef<HTMLElement>(null);
+  useLayer(true, close, box, true);
+  return (
+    <Over>
+      <div id="ts" data-hm-modal>
+        <button type="button" className="dm" tabIndex={-1} aria-label={w("close")} onClick={close} />
+        <section className="sh_" role="dialog" aria-modal="true" aria-label={w("dates")} ref={box}>
+          <h2>{w("dates")}</h2>
+          <Month start={z.a ? Math.max(0, monthsAhead(z.a)) : 0} last={monthsAhead(end)} allowed={(d) => d <= end} mark={(d) => dayMark(d, z.a, z.b || z.a)} pick={(d) => setZ(z.a && !z.b && d >= z.a ? { a: z.a, b: d } : { a: d })} />
+          <div className="ac">
+            <button type="button" onClick={() => { set({ when: {} }); close(); }}>{w("clear")}</button>
+            <button type="button" className="nB t" onClick={() => { set({ when: z.a ? { a: z.a, b: z.b || z.a } : {} }); close(); }}>{w("done")}</button>
+          </div>
+        </section>
+      </div>
+    </Over>
   );
 }
 
@@ -132,10 +160,7 @@ export function TripSheet({ cities, photo, close }: { cities: CityRow[]; photo: 
                 <button type="button" className="rw" aria-expanded={on} onClick={() => { setOpen(on ? "" : c.id); setFrom(""); }}>
                   {one ? w("allCities") : cityName(c.slug, c.name, lang)}<em>{on && from ? `${range(from, from, lang)} –` : z.a && z.b ? range(z.a, z.b, lang) : w("dates")}</em>
                 </button>
-                {on ? <Month key={c.id} start={z.a ? Math.max(0, monthsAhead(z.a)) : 0} last={17} pick={(d) => pick(c.id, d)} mark={(d) => {
-                  const a = from || z.a, b = from || z.b;
-                  return !a || !b || d < a || d > b ? "" : a === b ? "e" : d === a ? "e e0" : d === b ? "e e1" : "in";
-                }} /> : null}
+                {on ? <Month key={c.id} start={z.a ? Math.max(0, monthsAhead(z.a)) : 0} last={17} pick={(d) => pick(c.id, d)} mark={(d) => dayMark(d, from || z.a, from || z.b)} /> : null}
               </div>
             );
           })}

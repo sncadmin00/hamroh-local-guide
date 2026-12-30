@@ -74,7 +74,7 @@ export function Stage({ view = null, cab, q }: { view?: View | null; cab?: Cab; 
       ) : null}
       {search ? (
         <Search catalog={data.catalog} start={q} open={open} close={() => { setSearch(false); if (q !== undefined) void router.navigate({ to: "/", search: {}, replace: true, resetScroll: false }); }}
-          cities={(done) => <CityArches data={data} picked={[]} toggle={(id) => { set({ all: true, cities: [], category: "", near: false }); toggleCity(id, data.catalog.tours); done(id); document.getElementById("tt")?.scrollIntoView({ block: "start" }); }} />} />
+          cities={(done) => <CityArches data={data} picked={[]} toggle={(id) => { set({ all: true, cities: [], category: "", when: {}, near: false }); toggleCity(id, data.catalog.tours); done(id); document.getElementById("tt")?.scrollIntoView({ block: "start" }); }} />} />
       ) : null}
       {cab?.page === "book" ? <Suspense fallback={null}><Guidebook at={cab.b} data={data} open={open} go={openCab} back={back} close={close} deep={deep} /></Suspense> : cab ? <Suspense fallback={null}><Cabinet cab={cab} data={data} open={open} go={openCab} back={back} close={close} deep={deep} /></Suspense> : null}
       <FolderHost catalog={data.catalog} />

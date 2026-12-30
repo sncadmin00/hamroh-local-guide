@@ -164,15 +164,15 @@ export function orderGuides(list: GuideItem[], o: GuideOrder): GuideItem[] {
   return out;
 }
 
-export type Filter = { cities: string[]; category: string; day: string; lang: string; price: string; length: string };
-export const NO_FILTER: Filter = { cities: [], category: "", day: "", lang: "", price: "", length: "" };
+export type Filter = { cities: string[]; category: string; day: string; /** Last day of a range; empty for one day. */ to: string; lang: string; price: string; length: string };
+export const NO_FILTER: Filter = { cities: [], category: "", day: "", to: "", lang: "", price: "", length: "" };
 const priceBand = (n: number) => (n <= 400_000 ? "a" : n < 600_000 ? "b" : "c");
 const lengthBand = (h: number) => (h <= 3 ? "a" : h <= 6 ? "b" : "c");
 export const matches = (t: Tour, f: Filter) =>
   (!f.cities.length || f.cities.includes(t.cityId)) && (!f.category || t.cats.some((c) => c.slug === f.category)) && (!f.lang || t.langs.includes(f.lang))
   && (!f.price || (t.price.from > 0 && priceBand(t.price.from) === f.price)) && (!f.length || (t.hours > 0 && lengthBand(t.hours) === f.length))
-  && (!f.day || freeDays(t, f.day, f.day).length > 0);
+  && (!f.day || freeDays(t, f.day, f.to || f.day).length > 0);
 /** A guide fits when they, or one of their tours, fit. */
 export const guideMatches = (g: GuideItem, f: Filter) =>
   (!f.cities.length || f.cities.includes(g.cityId) || g.tours.some((t) => f.cities.includes(t.cityId))) && (!f.lang || g.langs.includes(f.lang))
-  && (!f.day || g.tours.some((t) => freeDays(t, f.day, f.day).length > 0)) && (!f.category || g.tours.some((t) => matches(t, { ...NO_FILTER, category: f.category })));
+  && ((!f.day && !f.category) || g.tours.some((t) => matches(t, { ...NO_FILTER, category: f.category, day: f.day, to: f.to })));

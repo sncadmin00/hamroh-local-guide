@@ -195,3 +195,7 @@
 .hm.hm .xpr_ .two .bt { min-width: 0; padding: 0 6px; font-size: 14px; }
 /* A sideways row must not leave a hole before it. */
 @media (min-width: 740px) { .hm.hm .fL { grid-auto-flow: dense; } }
+.hm.hm .nK .dt { color: var(--ink); }
+.hm.hm .nK .dt svg { width: 20px; height: 20px; color: var(--teal); }
+.hm.hm .nK .dt[aria-pressed="true"], .hm.hm .nK .dt[aria-pressed="true"] svg { color: #fff; }
+.hm .cl_ .mo9 button.in { display: block; }

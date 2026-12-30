@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useCategories, type CityRow } from "@/lib/content-queries";
 import { useWishlist } from "@/hooks/useWishlist";
-import { addDays, categoryName, CITY_PHOTO, cityName, count, hm, Icon, moreIn, shortDate, smooth, Tick, todayIso, useWords } from "./base";
+import { addDays, categoryName, CITY_PHOTO, cityName, count, hm, Icon, moreIn, range, shortDate, smooth, Tick, todayIso, useWords } from "./base";
 import { BookingCards, LostCard, ReviewCard, useMyBookings } from "./Bookings";
 import { CabLink } from "./cab";
 import { GuideCard, MiniTour, Order, Row, soft, TourCard, type Open } from "./Cards";
@@ -11,7 +11,7 @@ import { Footer } from "./Footer";
 import { say, useGuidebook } from "./guidebook";
 import { Header, useUser } from "./Header";
 import { get, savePlan, set, start, useStore } from "./store";
-import { TripSheet, TripStrip } from "./Trip";
+import { DatesSheet, TripSheet, TripStrip } from "./Trip";
 import type { Word } from "./words";
 
 /** Tours on one page of the feed. */
@@ -90,27 +90,30 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
   const wish = useWishlist();
   const categories = useCategories();
   const [trip, setTrip] = useState(false);
+  const [dating, setDating] = useState(false);
   const [finding, setFinding] = useState(false);
   const [pages, setPages] = useState(0);
-  const chosen = [s.tab, s.category, s.near, s.all, s.tourOrder, s.guideOrder, ...s.cities].join();
+  const chosen = [s.tab, s.category, s.near, s.all, s.tourOrder, s.guideOrder, s.when.a, s.when.b, ...s.cities].join();
   useEffect(() => setPages(0), [chosen]);
 
   const planned = tripHasTours(catalog.tours, s.plan), narrowed = planned && !s.all;
-  const dated = narrowed && Object.values(s.plan).some((z) => z.a);
+  // Dates chosen in the filter win over the dates of the trip; the trip then narrows by its cities only.
+  const { a: day = "", b: to = "" } = s.when, fit = (t: Tour) => (day ? t.cityId in s.plan : inTrip(t, s.plan));
+  const dated = !!day || (narrowed && Object.values(s.plan).some((z) => z.a));
   const booked = new Set(mine.next.map((b) => b.tour?.slug));
   const free = catalog.tours.filter((t) => !booked.has(t.slug));
-  const base = narrowed ? free.filter((t) => inTrip(t, s.plan)) : free;
-  const filter = { ...NO_FILTER, cities: s.cities, category: s.category };
+  const base = narrowed ? free.filter(fit) : free;
+  const filter = { ...NO_FILTER, cities: s.cities, category: s.category, day, to };
   const list = orderTours(base.filter((t) => matches(t, filter)), s.tourOrder);
   const kinds = (categories.data ?? []).filter((k) => base.some((t) => (!s.cities.length || s.cities.includes(t.cityId)) && t.cats.some((c) => c.slug === k.slug)));
-  const people = orderGuides(catalog.guides.filter((g) => (!narrowed || g.cityId in s.plan || g.tours.some((t) => inTrip(t, s.plan))) && guideMatches(g, filter)), s.guideOrder);
-  const daysOf = (t: Tour) => { const d = narrowed && s.plan[t.cityId]?.a ? tripDays(t, s.plan) : null; return d?.length ? d : null; };
+  const people = orderGuides(catalog.guides.filter((g) => (!narrowed || g.cityId in s.plan || g.tours.some(fit)) && guideMatches(g, filter)), s.guideOrder);
+  const daysOf = (t: Tour) => { const d = day ? freeDays(t, day, to) : narrowed && s.plan[t.cityId]?.a ? tripDays(t, s.plan) : null; return d?.length ? d : null; };
 
-  // Free a day before or after the trip dates.
+  // Free a day before or after the chosen dates.
   const shown = new Set(list.map((t) => t.id));
   const close = dated && list.length < 3 ? free.flatMap((t) => {
-    const z = s.plan[t.cityId];
-    if (!z?.a || !z.b || shown.has(t.id) || !matches(t, filter)) return [];
+    const z = day ? s.when : s.plan[t.cityId];
+    if (!z?.a || !z.b || shown.has(t.id) || (narrowed && !(t.cityId in s.plan)) || !matches(t, { ...filter, day: "" })) return [];
     const from = addDays(z.a, -1) < todayIso() ? todayIso() : addDays(z.a, -1), days = freeDays(t, from, addDays(z.b, 1));
     return days.length ? [{ t, days }] : [];
   }).slice(0, 6) : [];
@@ -143,15 +146,18 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       <button type="button" aria-pressed={s.near} aria-busy={finding} onClick={findNear}><i><Icon n="pin" /></i><b>{w("near")}</b></button>
     } />
   );
-  const kindRow = kinds.length > 1 || s.category ? (
-    <div className="nK" role="group" aria-label={w("category")}>
-      <button type="button" aria-pressed={!s.category} onClick={() => set({ category: "" })}>{w("all")}</button>
-      {kinds.map((k) => <button key={k.id} type="button" aria-pressed={s.category === k.slug} onClick={() => set({ category: s.category === k.slug ? "" : k.slug })}>{categoryName(k.slug, k.name, lang)}</button>)}
+  const dayName = day ? range(day, to || day, lang) : "";
+  const kindRow = (
+    <div className="nK" role="group" aria-label={w("sortFilters")}>
+      <button type="button" className="dt" aria-haspopup="dialog" aria-pressed={!!day} onClick={() => setDating(true)}><Icon n="cal" />{dayName || w("dates")}</button>
+      {kinds.length > 1 || s.category ? <button type="button" aria-pressed={!s.category} onClick={() => set({ category: "" })}>{w("all")}</button> : null}
+      {kinds.length > 1 || s.category ? kinds.map((k) => <button key={k.id} type="button" aria-pressed={s.category === k.slug} onClick={() => set({ category: s.category === k.slug ? "" : k.slug })}>{categoryName(k.slug, k.name, lang)}</button>) : null}
     </div>
-  ) : null;
+  );
   const tags = [...(s.near ? [{ key: "near", text: w("near"), off: () => set({ near: false, cities: [] }) }] : cities.filter((c) => !planned && s.cities.includes(c.id)).map((c) => ({ key: c.id, text: cityName(c.slug, c.name, lang), off: () => toggleCity(c.id, free) }))),
-    ...(s.category ? [{ key: "k", text: categoryName(s.category, categories.data?.find((k) => k.slug === s.category)?.name ?? s.category, lang), off: () => set({ category: "" }) }] : [])];
-  const dropped = () => { setPages(0); set({ cities: [], category: "", near: false, tourOrder: "", guideOrder: "" }); };
+    ...(s.category ? [{ key: "k", text: categoryName(s.category, categories.data?.find((k) => k.slug === s.category)?.name ?? s.category, lang), off: () => set({ category: "" }) }] : []),
+    ...(day ? [{ key: "d", text: dayName, off: () => set({ when: {} }) }] : [])];
+  const dropped = () => { setPages(0); set({ cities: [], category: "", when: {}, near: false, tourOrder: "", guideOrder: "" }); };
   const guides = s.tab === "g";
   const tabs = (
     <>
@@ -162,7 +168,7 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       </div>
       {planned ? (
         <div className="sg fsg" role="group" aria-label={w("whichTours")}>
-          <button type="button" aria-pressed={!s.all} onClick={() => set({ all: false })}>{w(Object.values(s.plan).some((z) => z.a) ? "inMyDates" : "myCities")}</button>
+          <button type="button" aria-pressed={!s.all} onClick={() => set({ all: false })}>{w(!day && Object.values(s.plan).some((z) => z.a) ? "inMyDates" : "myCities")}</button>
           <button type="button" aria-pressed={s.all} onClick={() => set({ all: true, cities: [] })}>{w("all")}</button>
         </div>
       ) : null}
@@ -206,6 +212,7 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       <Footer credits />
       <Dock />
       {trip ? <TripSheet cities={tripCities.filter((c) => c.id in s.plan || cities.includes(c))} photo={data.photo} close={() => setTrip(false)} /> : null}
+      {dating ? <DatesSheet close={() => setDating(false)} /> : null}
     </div>
   );
 }
