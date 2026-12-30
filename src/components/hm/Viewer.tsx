@@ -1,3 +1,5 @@
+import { useTitle } from "./title";
+import { meetingPlace } from "@/lib/meeting-place";
 import { useFeeRate } from "@/hooks/useFeeRate";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
@@ -186,7 +188,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
             )}
           </div>
           <div className="tvg" ref={stage} onScrollCapture={arrows}>
-            {waiting ? <div className="tvr"><article className="tvs cur" aria-busy="true" aria-label={w("loading")} /></div>
+            {waiting ? <div className="tvr"><article className="tvs cur" aria-busy="true"><div className="n0" role="status"><p>{w("loading")}</p></div></article></div>
               : lone ? <Lone kind={view.kind} slug={view.slug!} data={data} wish={wish} open={open} view={view} home={close} more={!back} />
               : catalog.failed && !items.length ? <div className="tvr"><article className="tvs cur"><div className="n0"><p>{w("loadError")}</p><button type="button" className="nB" onClick={catalog.retry}>{w("retry")}</button></div></article></div>
               : !items.length ? <div className="tvr"><article className="tvs cur"><div className="n0"><p>{w(filter.day ? (guides ? "noGuidesDates" : "noToursDates") : guides ? "nothing" : "noSuchTours")}</p><button type="button" className="nB" onClick={() => { setTouched(true); setTrip(false); setFilter(NO_FILTER); }}>{w(guides ? "allGuides" : "allTours")}</button></div></article></div>
@@ -201,7 +203,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
                   <div className="tvr" tabIndex={-1} ref={track} onScroll={slid}>
                     {items.map((x, n) => (
                       <article key={x.id} className={`tvs ${guides ? "gvs" : ""} ${n === i ? "cur" : ""}`} inert={n !== i} aria-label={x.name}>
-                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day && (freeDays(x, filter.day, filter.to || filter.day)[0] ?? filter.day)} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} more={!back} /> : <GuideSlide guide={x} wish={wish} open={open} />}
+                        {Math.abs(n - i) > 1 ? null : "guide" in x ? <TourSlide tour={x} active={n === i} day={x.slug === view.slug ? view.day : undefined} time={x.slug === view.slug ? view.time : undefined} filterDay={filter.day && (freeDays(x, filter.day, filter.to || filter.day)[0] ?? filter.day)} wish={wish} open={open} data={data} from={x.slug === view.slug ? view : undefined} home={close} more={!back} /> : <GuideSlide guide={x} active={n === i} wish={wish} open={open} />}
                       </article>
                     ))}
                   </div>
@@ -223,11 +225,11 @@ function Lone({ kind, slug, data, wish, open, view, home, more }: { more: boolea
   const q = kind === "tour" ? tour : guide;
   const g = guide.data, city = g && data.catalog.cities.find((c) => c.id === g.cityId);
   const card = kind === "tour" ? tour.data && fee != null && <TourSlide tour={makeTour(tour.data, lang, fee)} active day={view.day} time={view.time} filterDay="" wish={wish} open={open} data={data} from={view} home={home} more={more} />
-    : g && <GuideSlide wish={wish} open={open} guide={{ id: g.dbId, slug: g.id, name: first(g.name), full: g.name, photo: g.photo || null, cityId: g.cityId, citySlug: city?.slug ?? "", city: cityName(city?.slug, city?.name ?? "", lang), langs: g.languages, rating: g.rating, reviews: g.reviews, done: g.completedToursCount, verified: g.verified, tours: [], row: g }} />;
+    : g && <GuideSlide active wish={wish} open={open} guide={{ id: g.dbId, slug: g.id, name: first(g.name), full: g.name, photo: g.photo || null, cityId: g.cityId, citySlug: city?.slug ?? "", city: cityName(city?.slug, city?.name ?? "", lang), langs: g.languages, rating: g.rating, reviews: g.reviews, done: g.completedToursCount, verified: g.verified, tours: [], row: g }} />;
   return (
     <div className="tvr">
       <article className={`tvs cur ${kind === "guide" ? "gvs" : ""}`} aria-busy={q.isLoading}>
-        {card || (q.isLoading ? null : (
+        {card || (q.isLoading || (kind === "tour" && tour.data) ? <div className="n0" role="status"><p>{w("loading")}</p></div> : (
           <div className="n0"><p>{w(q.isError ? "loadError" : kind === "tour" ? "notFoundTour" : "notFoundGuide")}</p>
             {q.isError ? <button type="button" className="nB" onClick={() => void q.refetch()}>{w("retry")}</button> : <Link className="nB" to={kind === "tour" ? "/tours" : "/guides"} replace>{w(kind === "tour" ? "allTours" : "allGuides")}</Link>}</div>
         ))}
@@ -239,6 +241,7 @@ function Lone({ kind, slug, data, wish, open, view, home, more }: { more: boolea
 const Long = ({ title, text }: { title: string; text: string[] }) => (text.length ? <div className="nN hm-long"><details><summary><span><b>{title}</b></span><Icon n="dn" /></summary>{text.map((p, i) => <p key={i}>{p}</p>)}</details></div> : null);
 
 function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, wish, open, data, from, home, more }: { more: boolean; /** What a link to the booking window has already chosen. */ from?: View; home: () => void; tour: Tour; active: boolean; day?: string; time?: string; filterDay: string; wish: Wish; open: Open; data: HomeData }) {
+  useTitle(active && t.name);
   const { lang, w } = useWords();
   const now = todayIso(), end = addDays(now, AHEAD);
   const days = useMemo(() => (t.free ? freeDays(t, now, end) : []), [t, now, end]);
@@ -309,9 +312,9 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
           </div>
           <div className="tw2">
             <Long title={w("aboutTour")} text={text} />
-            {t.row.meeting_point || map ? <div className="nN"><h3>{w("meeting")}</h3><MeetMap lat={t.row.meeting_lat} lng={t.row.meeting_lng} lang={lang} /><a className="bm nm" href={map ?? undefined} target="_blank" rel="noopener noreferrer"><span><Icon n="pin" /><b>{t.row.meeting_point || w("openMap")}</b></span></a></div> : null}
+            {t.row.meeting_point || map ? <div className="nN"><h3>{w("meeting")}</h3><MeetMap lat={t.row.meeting_lat} lng={t.row.meeting_lng} lang={lang} /><a className="bm nm" href={map ?? undefined} target="_blank" rel="noopener noreferrer"><span><Icon n="pin" /><b>{meetingPlace(t.row, lang) || w("openMap")}</b></span></a></div> : null}
             {yes.length || no.length ? <div className="nN"><h3>{w("included")}</h3><ul className="inc_">{yes.map((x) => <li key={x}><Icon n="ok" />{x}</li>)}{no.map((x) => <li key={x} className="no_"><Icon n="x" /><s className="vh">{w("notIncluded")}: </s>{x}</li>)}</ul></div> : null}
-            <Said list={spoken.slice(0, 6)} rating={t.rating} total={t.reviews} />
+            <Said list={spoken.slice(0, 6)} rating={t.rating} total={t.reviews} guide={t.guide.name} />
             <button type="button" className="nB" {...share}><Icon n="shr" />{w("share")}</button>
             {more && active ? <Row title={w("similar")}>{similarTours(t, data.catalog.tours).map((x) => <MiniTour key={x.id} tour={x} open={open} />)}</Row> : null}
           </div>
@@ -328,18 +331,19 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
 }
 
 /** What travellers said, the same under a tour and under a guide. */
-function Said({ list, rating, total }: { list: { id: string; rating: number; comment: string; authorName?: string }[]; rating: number; total: number }) {
+function Said({ list, rating, total, guide }: { list: { id: string; rating: number; comment: string; authorName?: string; reply?: string }[]; rating: number; total: number; guide: string }) {
   const { lang, w } = useWords();
   if (!list.length) return null;
   return (
     <div className="nN rvw9">
       <h3>{w("reviews")}{total >= 5 ? <small><Icon n="star" />{rating.toFixed(1).replace(".", lang === "en" ? "." : ",")}<i>{total}</i></small> : null}</h3>
-      {list.map((r) => <figure key={r.id}><figcaption><b>{r.authorName ?? ""}</b><span role="img" aria-label={w("outOf5", r.rating)}>{Array.from({ length: r.rating }, (_, k) => <Icon key={k} n="star" />)}</span></figcaption>{r.comment.trim() ? <p>{r.comment}</p> : null}</figure>)}
+      {list.map((r) => <figure key={r.id}><figcaption><b>{r.authorName || w("someGuest")}</b><span role="img" aria-label={w("outOf5", r.rating)}>{Array.from({ length: r.rating }, (_, k) => <Icon key={k} n="star" />)}</span></figcaption>{r.comment.trim() ? <p>{r.comment}</p> : null}{r.reply ? <blockquote><b>{guide}</b><p>{r.reply}</p></blockquote> : null}</figure>)}
     </div>
   );
 }
 
-function GuideSlide({ guide: g, wish, open }: { guide: GuideItem; wish: Wish; open: Open }) {
+function GuideSlide({ guide: g, active, wish, open }: { active: boolean; guide: GuideItem; wish: Wish; open: Open }) {
+  useTitle(active && g.full);
   const { lang, w } = useWords();
   const text = paragraphs(g.row.bio ?? "", plain);
   const fetchReviews = useServerFn(listGuideReviews);
@@ -362,7 +366,7 @@ function GuideSlide({ guide: g, wish, open }: { guide: GuideItem; wish: Wish; op
       <div className="tvt">
         {g.tours.length ? <h3>{w("tours")}</h3> : null}
         {g.tours.map((t) => <div className="gvt" key={t.id}><a href={`/tours/${t.slug}`} onClick={soft(() => open({ tour: t }))}><Pic src={t.cover} name={t.name} /><span><b>{t.name}</b><small>{placeHours(t, lang)}</small><em>{priceText(t, lang)}</em></span><Icon n="go" /></a>{startsAt(t, lang) ? <p className="tms_">{startsAt(t, lang)}</p> : null}</div>)}
-        <Said list={reviews.data ?? []} rating={g.rating} total={g.reviews} />
+        <Said list={reviews.data ?? []} rating={g.rating} total={g.reviews} guide={g.name} />
       </div>
     </div>
   );

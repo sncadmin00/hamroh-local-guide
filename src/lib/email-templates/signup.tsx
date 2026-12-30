@@ -13,11 +13,11 @@ interface SignupEmailProps {
 }
 
 const T = {
-  preview: { ru: (s: string) => `Подтвердите email для ${s}`, uz: (s: string) => `${s} uchun emailni tasdiqlang`, en: (s: string) => `Confirm your email for ${s}` },
+  preview: { ru: (s: string) => `Подтвердите email для ${s}`, uz: (s: string) => `${s} uçun emailni tasdiqlang`, en: (s: string) => `Confirm your email for ${s}` },
   heading: { ru: 'Подтвердите ваш email', uz: 'Emailingizni tasdiqlang', en: 'Confirm your email' },
   body: {
     ru: 'Добро пожаловать в',
-    uz: 'Xush kelibsiz —',
+    uz: 'Xuş kelibsiz —',
     en: 'Welcome to',
   },
   body2: {
@@ -30,8 +30,8 @@ const T = {
     uz: ', quyidagi tugmani bosing:',
     en: ' by clicking the button below:',
   },
-  cta: { ru: 'Подтвердить email', uz: 'Emailni tasdiqlash', en: 'Confirm email' },
-  footer: { ru: 'Если вы не регистрировались — просто проигнорируйте это письмо.', uz: 'Agar siz ro‘yxatdan o‘tmagan bo‘lsangiz — bu xatni e’tiborsiz qoldiring.', en: "If you didn't sign up — just ignore this email." },
+  cta: { ru: 'Подтвердить email', uz: 'Emailni tasdiqlaş', en: 'Confirm email' },
+  footer: { ru: 'Если вы не регистрировались — просто проигнорируйте это письмо.', uz: 'Agar siz röyxatdan ötmagan bölsangiz — bu xatni e’tiborsiz qoldiring.', en: "If you didn't sign up — just ignore this email." },
 }
 
 export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl, locale }: SignupEmailProps) => {

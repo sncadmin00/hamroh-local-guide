@@ -22,6 +22,10 @@ export async function answerProposal(id: string, userId: string, accept: boolean
     throw new Error("NOT_CHANGED");
   }
 
+  // Nothing is left to answer once the first time has passed too: the request closes.
+  const first = tashkent(booking.date, booking.start_time ?? "23:59");
+  const closed = !accept && booking.status === "pending" && first <= Date.now();
+
   if (accept) {
     if (tashkent(booking.proposed_date, booking.proposed_time) <= Date.now()) throw new Error("NOT_CHANGED");
     // bookings_prevent_time_conflict checks here, under a lock, the hour between tours and the time the guide has closed.
@@ -62,16 +66,17 @@ export async function answerProposal(id: string, userId: string, accept: boolean
         proposed_note: null,
         proposed_at: null,
         // The guide answers the original request again; a confirmed booking simply stays as it was.
-        ...(booking.status === "pending" ? { expires_at: new Date(Date.now() + 24 * 3600000).toISOString() } : {}),
+        ...(closed ? { status: "cancelled", cancelled_by: "client" } : booking.status === "pending" ? { expires_at: new Date(Math.min(Date.now() + 24 * 3600000, first)).toISOString() } : {}),
       })
       .eq("id", id)
       .eq("user_id", userId)
       .eq("proposed_date", booking.proposed_date)
       .eq("proposed_time", booking.proposed_time)
-      .in("status", ["pending", "confirmed"])
+      .eq("status", booking.status)
       .select("id");
     if (updErr) throw new Error(updErr.message);
     if (!changed?.length) throw new Error("NOT_CHANGED");
+    if (closed) await mirror(id);
   }
 
   // Notify guide
@@ -105,7 +110,9 @@ export async function answerProposal(id: string, userId: string, accept: boolean
       if (!accept) {
         const l = normalizeLocale(guide.locale);
         await emailGuide(guide.user_id, {
-          title: { ru: "Туристу не подошло новое время", uz: "Yangi vaqt turistga to‘g‘ri kelmadi", en: "The new time did not suit the traveller" }[l],
+          title: (closed
+            ? { ru: "Туристу не подошло новое время, заявка закрыта", uz: "Yangi vaqt turistga töğri kelmadi, sörov yopildi", en: "The new time did not suit the traveller, the request is closed" }
+            : { ru: "Туристу не подошло новое время", uz: "Yangi vaqt turistga töğri kelmadi", en: "The new time did not suit the traveller" })[l],
           lines: [booking.experience, dayTime(booking.date, booking.start_time), booking.customer_name],
           url: `${APP_BASE_URL}/guide`,
           locale: l,
@@ -118,7 +125,7 @@ export async function answerProposal(id: string, userId: string, accept: boolean
         type: "booking_proposal_response",
         entityId: booking.id,
         entityType: "booking",
-        title: accept ? "Client accepted proposed time" : "Client declined proposed time",
+        title: accept ? "Client accepted proposed time" : closed ? "Client declined proposed time, request closed" : "Client declined proposed time",
         body: `${booking.customer_name} — ${booking.experience}`,
         icon: accept ? "✅" : "❌",
         link: `/guide`,

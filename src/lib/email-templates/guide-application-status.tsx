@@ -23,19 +23,19 @@ const T = {
   },
   bodyCertificate: {
     ru: 'Без сертификата мы не можем принять вашу заявку. Добавьте фото или PDF, анкету заново заполнять не нужно.',
-    uz: 'Sertifikatsiz arizangizni qabul qila olmaymiz. Surat yoki PDF qo‘shing, anketani qayta to‘ldirish shart emas.',
+    uz: 'Sertifikatsiz arizangizni qabul qila olmaymiz. Surat yoki PDF qöşing, anketani qayta töldiriş şart emas.',
     en: 'We cannot accept your application without it. Add a photo or PDF, there is no need to fill in the form again.',
   },
-  ctaCertificate: { ru: 'Добавить сертификат', uz: 'Sertifikat qo‘shish', en: 'Add the certificate' },
+  ctaCertificate: { ru: 'Добавить сертификат', uz: 'Sertifikat qöşiş', en: 'Add the certificate' },
   reason: { ru: 'Причина', uz: 'Sababi', en: 'Reason' },
   previewApproved: {
     ru: 'Ваша заявка гида одобрена',
-    uz: 'Yo‘lboshchi arizangiz tasdiqlandi',
+    uz: 'Gid arizangiz tasdiqlandi',
     en: 'Your guide application is approved',
   },
   previewRejected: {
     ru: 'Решение по вашей заявке гида',
-    uz: 'Yo‘lboshchi arizangiz bo‘yicha qaror',
+    uz: 'Gid arizangiz böyiça qaror',
     en: 'Update on your guide application',
   },
   headingApproved: {
@@ -55,25 +55,25 @@ const T = {
   },
   bodyApproved: {
     ru: 'Ваша заявка успешно прошла модерацию. Войдите в кабинет гида, заполните профиль и опубликуйте свободные слоты — путешественники смогут забронировать вас.',
-    uz: 'Arizangiz muvaffaqiyatli moderatsiyadan o‘tdi. Yo‘lboshchi kabinetiga kiring, profilni to‘ldiring va bo‘sh vaqtlarni e’lon qiling — sayyohlar sizni band qila boshlaydi.',
+    uz: 'Arizangiz muvaffaqiyatli moderatsiyadan ötdi. Gid kabinetiga kiring, profilni töldiring va böş vaqtlarni e’lon qiling — sayyohlar sizni band qila boşlaydi.',
     en: 'Your application passed review. Sign in to the guide portal, complete your profile, and publish your available slots — travelers can start booking you.',
   },
   bodyRejected: {
     ru: 'Спасибо за интерес к Hamroh. К сожалению, на этом этапе мы не можем одобрить вашу заявку. Вы можете обновить анкету (опыт, портфолио) и отправить её повторно — мы будем рады пересмотреть.',
-    uz: 'Hamroh’ga qiziqqaningiz uchun rahmat. Afsuski, hozircha arizangizni tasdiqlay olmadik. Anketani (tajriba, portfolio) yangilab, qayta yuborishingiz mumkin — biz qayta ko‘rib chiqamiz.',
+    uz: 'Hamrohga qiziqqaningiz uçun rahmat. Afsuski, hozirça arizangizni tasdiqlay olmadik. Anketani (tajriba, portfolio) yangilab, qayta yuborişingiz mumkin — biz qayta körib çiqamiz.',
     en: 'Thanks for your interest in Hamroh. We’re unable to approve your application right now. Feel free to update your profile (experience, portfolio) and resubmit — we’ll happily review again.',
   },
-  ctaApproved: { ru: 'Открыть кабинет гида', uz: 'Yo‘lboshchi kabineti', en: 'Open guide portal' },
-  ctaRejected: { ru: 'Обновить заявку', uz: 'Arizani yangilash', en: 'Update application' },
+  ctaApproved: { ru: 'Открыть кабинет гида', uz: 'Gid kabineti', en: 'Open guide portal' },
+  ctaRejected: { ru: 'Обновить заявку', uz: 'Arizani yangilaş', en: 'Update application' },
   footer: { ru: 'Команда Hamroh', uz: 'Hamroh jamoasi', en: 'The Hamroh team' },
   subjectApproved: {
     ru: 'Ваша заявка гида одобрена — Hamroh',
-    uz: 'Yo‘lboshchi arizangiz tasdiqlandi — Hamroh',
+    uz: 'Gid arizangiz tasdiqlandi — Hamroh',
     en: 'Your guide application is approved — Hamroh',
   },
   subjectRejected: {
     ru: 'Решение по вашей заявке гида — Hamroh',
-    uz: 'Yo‘lboshchi arizangiz bo‘yicha qaror — Hamroh',
+    uz: 'Gid arizangiz böyiça qaror — Hamroh',
     en: 'Update on your guide application — Hamroh',
   },
 }

@@ -1,3 +1,4 @@
+import { useTitle } from "./title";
 import { lazy, Suspense, useRef, type ReactNode } from "react";
 import type { MyTrip } from "@/lib/my-bookings.functions";
 import { Icon, Obj, useWords } from "./base";
@@ -83,6 +84,7 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   const info = cab.page in LOOK ? (cab.page as InfoPage) : null, wide = !!user && (!info || info === "ask");
   const names: Record<InfoPage, string> = { login: t("Вход"), reset: t("Новый пароль"), be: t("Стать гидом"), about: t("О Hamroh"), faq: t("Вопросы"), tools: w("tools"), terms: w("terms"), privacy: w("privacy"), refund: w("refunds"), offer: w("offer"), ask: t("Поддержка"), erase: w("deleteAccount") };
   const title = info ? names[info] : w(NAMES[cab.page] ?? "help");
+  useTitle(title);
   const arrow = (inner || info || cab.page === "ai") && deep ? <button type="button" className="hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null;
   return (
     <Over guide={cab.page === "be" && !!cab.b}>

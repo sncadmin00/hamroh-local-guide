@@ -11,15 +11,15 @@ interface MagicLinkEmailProps {
 }
 
 const T = {
-  preview: { ru: (s: string) => `Ссылка для входа в ${s}`, uz: (s: string) => `${s} ga kirish havolasi`, en: (s: string) => `Sign-in link for ${s}` },
-  heading: { ru: 'Ссылка для входа', uz: 'Kirish havolasi', en: 'Sign-in link' },
+  preview: { ru: (s: string) => `Ссылка для входа в ${s}`, uz: (s: string) => `${s} ga kiriş havolasi`, en: (s: string) => `Sign-in link for ${s}` },
+  heading: { ru: 'Ссылка для входа', uz: 'Kiriş havolasi', en: 'Sign-in link' },
   body: {
     ru: (s: string) => `Нажмите кнопку ниже, чтобы войти в ${s}. Ссылка действует ограниченное время.`,
-    uz: (s: string) => `${s} ga kirish uchun quyidagi tugmani bosing. Havola cheklangan vaqt ichida amal qiladi.`,
+    uz: (s: string) => `${s} ga kiriş uçun quyidagi tugmani bosing. Havola çeklangan vaqt içida amal qiladi.`,
     en: (s: string) => `Click the button below to sign in to ${s}. The link is valid for a limited time.`,
   },
-  cta: { ru: 'Войти', uz: 'Kirish', en: 'Sign in' },
-  footer: { ru: 'Если вы не запрашивали вход — просто проигнорируйте это письмо.', uz: 'Agar siz kirishni so‘ramagan bo‘lsangiz — bu xatni e’tiborsiz qoldiring.', en: "If you didn't request a sign-in — just ignore this email." },
+  cta: { ru: 'Войти', uz: 'Kiriş', en: 'Sign in' },
+  footer: { ru: 'Если вы не запрашивали вход — просто проигнорируйте это письмо.', uz: 'Agar siz kirişni söramagan bölsangiz — bu xatni e’tiborsiz qoldiring.', en: "If you didn't request a sign-in — just ignore this email." },
 }
 
 export const MagicLinkEmail = ({ siteName, confirmationUrl, locale }: MagicLinkEmailProps) => {

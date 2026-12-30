@@ -7,8 +7,8 @@ import { approveRevision, ownPhotoName, rejectRevision, revisionsToCheck } from 
 import { emailGuide } from "@/lib/email/notice.server";
 
 const TOUR = {
-  live: { ru: "Тур опубликован", uz: "Tur saytga chiqdi", en: "Your tour is live" },
-  fix: { ru: "Тур нужно поправить", uz: "Turni tuzatish kerak", en: "Your tour needs a change" },
+  live: { ru: "Тур опубликован", uz: "Tur saytga çiqdi", en: "Your tour is live" },
+  fix: { ru: "Тур нужно поправить", uz: "Turni tuzatiş kerak", en: "Your tour needs a change" },
 };
 /** The guide learns the decision in the bell and by email. A failure here never blocks the decision. */
 async function tellGuideAboutTour(tourId: string, what: keyof typeof TOUR, reason?: string) {

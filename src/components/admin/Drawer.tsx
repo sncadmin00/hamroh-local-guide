@@ -27,7 +27,7 @@ export const D = {
   show: { ru: "Показывать туристам", uz: "Sayyohlarga körsatiş", en: "Show to travellers" }, sure: { ru: "Удалить навсегда?", uz: "Butunlay öçirilsinmi?", en: "Delete for good?" }, fill: { ru: "Заполните поле", uz: "Maydonni töldiring", en: "Fill in this field" },
   saved: { ru: "Сохранено", uz: "Saqlandi", en: "Saved" }, deleted: { ru: "Удалено", uz: "Öçirildi", en: "Deleted" }, preview: { ru: "Как в приложении", uz: "Ilovadagidek", en: "As in the app" },
 } satisfies Record<string, L>;
-const TONGUES: Array<[Lang, string]> = [["ru", "Русский"], ["en", "English"], ["uz", "Özbekcha"]];
+const TONGUES: Array<[Lang, string]> = [["ru", "Русский"], ["en", "English"], ["uz", "Özbekça"]];
 const OF: L = { ru: "из", uz: "/", en: "of" };
 
 /** A smaller copy for the site; anything the browser cannot draw goes up as it is. */

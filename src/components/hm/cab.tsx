@@ -57,12 +57,12 @@ export function CabLink({ to, className, children, onClick, label, current, repl
 }
 export const loginFor = (path: string) => `/login?redirect=${encodeURIComponent(path)}`;
 
-/** A guest on a page of their own goes to sign in and comes back. The session may still be restoring, so not at once. */
+/** A guest on a page of their own goes to sign in and comes back. A stored session may still be restoring: then not at once. */
 export function useSignIn(path: string | null, user: User | null | undefined) {
   const navigate = useNavigate();
   useEffect(() => {
     if (!path || user !== null) return;
-    const t = setTimeout(() => void navigate({ to: "/login", search: { redirect: path } as never, replace: true }), 1500);
+    const t = setTimeout(() => void navigate({ to: "/login", search: { redirect: path } as never, replace: true }), Object.keys(localStorage).some((k) => /^sb-.*-auth-token/.test(k)) ? 1500 : 0);
     return () => clearTimeout(t);
   }, [path, user, navigate]);
 }

@@ -15,12 +15,12 @@ interface Props {
 const T = {
   preview: {
     ru: 'Приглашаем вас стать гидом на Hamroh',
-    uz: 'Sizni Hamrohda hamroh bo‘lishga taklif qilamiz',
+    uz: 'Sizni Hamrohda gid bölişga taklif qilamiz',
     en: 'You are invited to become a guide on Hamroh',
   },
   heading: {
     ru: 'Приглашение присоединиться к Hamroh',
-    uz: 'Hamrohga qo‘shilish uchun taklif',
+    uz: 'Hamrohga qöşiliş uçun taklif',
     en: 'Invitation to join Hamroh',
   },
   hello: (n?: string) => ({
@@ -37,9 +37,9 @@ const T = {
     </>,
     uz: <>
       Biz — <Link href={site} style={styles.link}>Hamroh</Link>, sayyohlarni
-      O‘zbekistondagi ishonchli mahalliy gidlar bilan bog‘laydigan platforma.
-      Sizni tajribali hamroh sifatida topdik va platformaga bepul ro‘yxatdan
-      o‘tishga taklif qilmoqchimiz.
+      Özbekistondagi işonçli mahalliy gidlar bilan boğlaydigan platforma.
+      Sizni tajribali gid sifatida topdik va platformaga bepul röyxatdan
+      ötişga taklif qilmoqçimiz.
     </>,
     en: <>
       We are <Link href={site} style={styles.link}>Hamroh</Link>, a platform that
@@ -50,12 +50,12 @@ const T = {
   }),
   benefits: {
     ru: <>Что вы получите:<br />— Профиль с отзывами и портфолио<br />— Удобный календарь</>,
-    uz: <>Sizga nima beradi:<br />— Sharhlar va portfolioli profil<br />— Qulay kalendar</>,
+    uz: <>Sizga nima beradi:<br />— Şarhlar va portfolioli profil<br />— Qulay kalendar</>,
     en: <>What you get:<br />— Profile with reviews and portfolio<br />— Convenient calendar</>,
   },
   cta: {
     ru: 'Принять приглашение',
-    uz: 'Taklifni qabul qilish',
+    uz: 'Taklifni qabul qiliş',
     en: 'Accept invitation',
   },
   orCopy: (url: string) => ({
@@ -65,12 +65,12 @@ const T = {
   }),
   footer: {
     ru: 'Если вы получили это письмо по ошибке — просто проигнорируйте его. С вопросами пишите на hello@hamrohim.com.',
-    uz: 'Agar bu xat sizga noto‘g‘ri yuborilgan bo‘lsa, e’tibor bermang. Savollar bo‘lsa hello@hamrohim.com manziliga yozing.',
+    uz: 'Agar bu xat sizga notöğri yuborilgan bölsa, e’tibor bermang. Savollar bölsa hello@hamrohim.com manziliga yozing.',
     en: 'If you received this email by mistake, just ignore it. For questions write to hello@hamrohim.com.',
   },
   subject: {
     ru: 'Приглашение стать гидом на Hamroh',
-    uz: 'Hamrohda hamroh bo‘lishga taklif',
+    uz: 'Hamrohda gid bölişga taklif',
     en: 'Invitation to become a guide on Hamroh',
   },
 }

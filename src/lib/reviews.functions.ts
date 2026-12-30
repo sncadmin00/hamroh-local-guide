@@ -24,13 +24,13 @@ async function signPhotoBatch(paths: string[]): Promise<Map<string, string>> {
 async function attachAuthorNames<T extends { user_id: string }>(rows: T[]) {
   return Promise.all(
     rows.map(async (r) => {
-      let name = "Guest";
+      let name = "";
       try {
         const { data: u } = await supabaseAdmin.auth.admin.getUserById(r.user_id);
         name =
           (u?.user?.user_metadata?.full_name as string | undefined) ||
           (u?.user?.user_metadata?.name as string | undefined) ||
-          (u?.user?.email ? String(u.user.email).split("@")[0] : "Guest");
+          "";
       } catch {
         /* ignore */
       }
@@ -44,7 +44,7 @@ export const listGuideReviews = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { data: rows, error } = await supabaseAdmin
       .from("reviews")
-      .select("id, rating, comment, created_at, user_id, tour_id, photos, tours(slug, title)")
+      .select("id, rating, comment, created_at, user_id, tour_id, photos, guide_reply, tours(slug, title)")
       .eq("guide_id", data.guideId)
       .order("created_at", { ascending: false })
       .limit(500);
@@ -59,6 +59,7 @@ export const listGuideReviews = createServerFn({ method: "GET" })
         rating: r.rating as number,
         comment: (r.comment ?? "") as string,
         createdAt: r.created_at as string,
+        reply: ((r.guide_reply ?? "") as string).trim(),
         user_id: r.user_id as string,
         tourId: r.tour_id as string | null,
         tourSlug: (r.tours?.slug as string | undefined) ?? null,
@@ -77,7 +78,7 @@ export const listTourReviews = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { data: rows, error } = await supabaseAdmin
       .from("reviews")
-      .select("id, rating, comment, created_at, user_id, photos")
+      .select("id, rating, comment, created_at, user_id, photos, guide_reply")
       .eq("tour_id", data.tourId)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -92,6 +93,7 @@ export const listTourReviews = createServerFn({ method: "GET" })
         rating: r.rating as number,
         comment: r.comment as string,
         createdAt: r.created_at as string,
+        reply: ((r.guide_reply ?? "") as string).trim(),
         user_id: r.user_id as string,
         photoUrls: (Array.isArray(r.photos) ? r.photos : [])
           .map((p: string) => signedMap.get(p) || "")

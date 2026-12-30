@@ -28,7 +28,7 @@ const RATE_WINDOW_MS = 60 * 1000;
 
 const LETTER = {
   ru: { title: "Код подтверждения", details: "Вы меняете реквизиты для выплат.", payout: "Вы запрашиваете выплату.", till: "Код действует 10 минут.", alien: "Если это не вы, никому не говорите код и смените пароль." },
-  uz: { title: "Tasdiqlash kodi", details: "Siz to‘lov rekvizitlarini o‘zgartiryapsiz.", payout: "Siz to‘lov so‘rayapsiz.", till: "Kod 10 daqiqa amal qiladi.", alien: "Agar bu siz bo‘lmasangiz, kodni hech kimga aytmang va parolni almashtiring." },
+  uz: { title: "Tasdiqlaş kodi", details: "Siz tölov rekvizitlarini özgartiryapsiz.", payout: "Siz tölov sörayapsiz.", till: "Kod 10 daqiqa amal qiladi.", alien: "Agar bu siz bölmasangiz, kodni heç kimga aytmang va parolni almaştiring." },
   en: { title: "Confirmation code", details: "You are changing your payout details.", payout: "You are requesting a payout.", till: "The code works for 10 minutes.", alien: "If this was not you, do not share the code and change your password." },
 } as const;
 

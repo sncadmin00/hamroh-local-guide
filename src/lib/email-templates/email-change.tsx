@@ -14,17 +14,17 @@ interface EmailChangeEmailProps {
 }
 
 const T = {
-  preview: { ru: (s: string) => `Подтвердите смену email для ${s}`, uz: (s: string) => `${s} uchun email o‘zgarishini tasdiqlang`, en: (s: string) => `Confirm your email change for ${s}` },
-  heading: { ru: 'Подтвердите смену email', uz: 'Email o‘zgarishini tasdiqlang', en: 'Confirm email change' },
+  preview: { ru: (s: string) => `Подтвердите смену email для ${s}`, uz: (s: string) => `${s} uçun email özgarişini tasdiqlang`, en: (s: string) => `Confirm your email change for ${s}` },
+  heading: { ru: 'Подтвердите смену email', uz: 'Email özgarişini tasdiqlang', en: 'Confirm email change' },
   body1: {
     ru: (s: string) => `Вы запросили смену email для ${s} с`,
-    uz: (s: string) => `${s} uchun emailni o‘zgartirishni so‘radingiz:`,
+    uz: (s: string) => `${s} uçun emailni özgartirişni söradingiz:`,
     en: (s: string) => `You requested an email change for ${s} from`,
   },
   on: { ru: 'на', uz: '→', en: 'to' },
-  body2: { ru: 'Нажмите кнопку ниже, чтобы подтвердить смену:', uz: 'O‘zgarishni tasdiqlash uchun quyidagi tugmani bosing:', en: 'Click the button below to confirm the change:' },
-  cta: { ru: 'Подтвердить смену email', uz: 'Email o‘zgarishini tasdiqlash', en: 'Confirm email change' },
-  footer: { ru: 'Если вы не запрашивали смену — срочно защитите свой аккаунт.', uz: 'Agar siz o‘zgartirishni so‘ramagan bo‘lsangiz — zudlik bilan hisobingizni himoya qiling.', en: "If you didn't request this change, secure your account immediately." },
+  body2: { ru: 'Нажмите кнопку ниже, чтобы подтвердить смену:', uz: 'Özgarişni tasdiqlaş uçun quyidagi tugmani bosing:', en: 'Click the button below to confirm the change:' },
+  cta: { ru: 'Подтвердить смену email', uz: 'Email özgarişini tasdiqlaş', en: 'Confirm email change' },
+  footer: { ru: 'Если вы не запрашивали смену — срочно защитите свой аккаунт.', uz: 'Agar siz özgartirişni söramagan bölsangiz — zudlik bilan hisobingizni himoya qiling.', en: "If you didn't request this change, secure your account immediately." },
 }
 
 export const EmailChangeEmail = ({

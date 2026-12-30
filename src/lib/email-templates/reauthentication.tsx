@@ -10,10 +10,10 @@ interface ReauthenticationEmailProps {
 }
 
 const T = {
-  preview: { ru: 'Ваш код подтверждения', uz: 'Tasdiqlash kodingiz', en: 'Your verification code' },
-  heading: { ru: 'Подтверждение входа', uz: 'Kirishni tasdiqlash', en: 'Confirm sign-in' },
-  body: { ru: 'Используйте код ниже, чтобы подтвердить вашу личность:', uz: 'Shaxsingizni tasdiqlash uchun quyidagi koddan foydalaning:', en: 'Use the code below to verify your identity:' },
-  footer: { ru: 'Код действует ограниченное время. Если вы не запрашивали — проигнорируйте письмо.', uz: 'Kod cheklangan vaqt amal qiladi. Agar siz so‘ramagan bo‘lsangiz — xatni e’tiborsiz qoldiring.', en: "The code is valid for a limited time. If you didn't request it, ignore this email." },
+  preview: { ru: 'Ваш код подтверждения', uz: 'Tasdiqlaş kodingiz', en: 'Your verification code' },
+  heading: { ru: 'Подтверждение входа', uz: 'Kirişni tasdiqlaş', en: 'Confirm sign-in' },
+  body: { ru: 'Используйте код ниже, чтобы подтвердить вашу личность:', uz: 'Şaxsingizni tasdiqlaş uçun quyidagi koddan foydalaning:', en: 'Use the code below to verify your identity:' },
+  footer: { ru: 'Код действует ограниченное время. Если вы не запрашивали — проигнорируйте письмо.', uz: 'Kod çeklangan vaqt amal qiladi. Agar siz söramagan bölsangiz — xatni e’tiborsiz qoldiring.', en: "The code is valid for a limited time. If you didn't request it, ignore this email." },
 }
 
 export const ReauthenticationEmail = ({ token, locale }: ReauthenticationEmailProps) => {

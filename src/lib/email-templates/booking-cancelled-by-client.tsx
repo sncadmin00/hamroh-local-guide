@@ -20,14 +20,14 @@ const T = {
   preview: { ru: 'Клиент отменил бронирование', uz: 'Mijoz bronni bekor qildi', en: 'A client cancelled a booking' },
   heading: { ru: 'Бронирование отменено клиентом', uz: 'Mijoz bronni bekor qildi', en: 'Booking cancelled by client' },
   greet: { ru: (n?: string) => n ? `Здравствуйте, ${n}!` : 'Здравствуйте!', uz: (n?: string) => n ? `Assalomu alaykum, ${n}!` : 'Assalomu alaykum!', en: (n?: string) => n ? `Hi ${n},` : 'Hi,' },
-  intro: { ru: (c?: string) => `${c ?? 'Клиент'} отменил(а) бронирование. Слот снова свободен.`, uz: (c?: string) => `${c ?? 'Mijoz'} bronni bekor qildi. Vaqt yana bo‘sh.`, en: (c?: string) => `${c ?? 'The customer'} cancelled the booking. The slot is free again.` },
+  intro: { ru: (c?: string) => `${c ?? 'Клиент'} отменил(а) бронирование. Слот снова свободен.`, uz: (c?: string) => `${c ?? 'Mijoz'} bronni bekor qildi. Vaqt yana böş.`, en: (c?: string) => `${c ?? 'The customer'} cancelled the booking. The slot is free again.` },
   experience: { ru: 'Опыт', uz: 'Sayohat', en: 'Experience' },
   client: { ru: 'Клиент', uz: 'Mijoz', en: 'Customer' },
   date: { ru: 'Дата', uz: 'Sana', en: 'Date' },
-  at: { ru: 'в', uz: 'da', en: 'at' },
+  at: { ru: 'в', uz: 'soat', en: 'at' },
   reason: { ru: 'Причина', uz: 'Sabab', en: 'Reason' },
-  cta: { ru: 'Открыть кабинет гида', uz: 'Kabinetni ochish', en: 'Open guide dashboard' },
-  footer: { ru: 'Свободные слоты вновь видны клиентам.', uz: 'Bo‘sh vaqtlar mijozlarga yana ko‘rinadi.', en: 'Open slots are visible to customers again.' },
+  cta: { ru: 'Открыть кабинет гида', uz: 'Kabinetni oçiş', en: 'Open guide dashboard' },
+  footer: { ru: 'Свободные слоты вновь видны клиентам.', uz: 'Böş vaqtlar mijozlarga yana körinadi.', en: 'Open slots are visible to customers again.' },
   subject: { ru: 'Клиент отменил бронирование — Hamroh', uz: 'Mijoz bronni bekor qildi — Hamroh', en: 'A client cancelled — Hamroh' },
 }
 

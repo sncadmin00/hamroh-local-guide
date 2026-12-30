@@ -9,8 +9,8 @@ import "./detail.css";
 
 const T = {
   back: { en: "Back", ru: "Назад", uz: "Orqaga" },
-  error: { en: "Could not load the page. Please refresh.", ru: "Не удалось загрузить. Обновите страницу.", uz: "Yuklab bo'lmadi. Sahifani yangilang." },
-  reviews: { en: "Reviews", ru: "Отзывы", uz: "Sharhlar" },
+  error: { en: "Could not load the page. Please refresh.", ru: "Не удалось загрузить. Обновите страницу.", uz: "Yuklab bölmadi. Sahifani yangilang." },
+  reviews: { en: "Reviews", ru: "Отзывы", uz: "Şarhlar" },
   outOf: { en: "out of 5", ru: "из 5", uz: "5 dan" },
 } satisfies Record<string, L>;
 
@@ -104,7 +104,7 @@ export function opening(text: string, max: number) {
 const LANGUAGES: Record<string, L> = {
   English: { en: "English", ru: "английский", uz: "ingliz" },
   Russian: { en: "Russian", ru: "русский", uz: "rus" },
-  Uzbek: { en: "Uzbek", ru: "узбекский", uz: "o'zbek" },
+  Uzbek: { en: "Uzbek", ru: "узбекский", uz: "özbek" },
   Tajik: { en: "Tajik", ru: "таджикский", uz: "tojik" },
   French: { en: "French", ru: "французский", uz: "fransuz" },
   German: { en: "German", ru: "немецкий", uz: "nemis" },

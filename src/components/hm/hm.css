@@ -3499,6 +3499,14 @@
   line-height: 1.4;
   color: #3d4a60;
 }
+.hm .rvw9 blockquote {
+  margin: 10px 0 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.hm .rvw9 blockquote b {
+  font-weight: 600;
+}
 .hm .tvt > div > .nN h3,
 .hm .tvb > .nN h3 {
   margin-top: 10px;

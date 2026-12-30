@@ -14,18 +14,18 @@ interface Props {
 }
 
 const T = {
-  preview: { ru: 'Как прошёл ваш тур? Поделитесь впечатлениями', uz: 'Sayohatingiz qanday o‘tdi? Taassurotlaringiz bilan bo‘lishing', en: 'How was your tour? Share your impressions' },
-  heading: { ru: 'Как всё прошло?', uz: 'Hammasi qanday o‘tdi?', en: 'How did it go?' },
+  preview: { ru: 'Как прошёл ваш тур? Поделитесь впечатлениями', uz: 'Sayohatingiz qanday ötdi? Taassurotlaringiz bilan bölişing', en: 'How was your tour? Share your impressions' },
+  heading: { ru: 'Как всё прошло?', uz: 'Hammasi qanday ötdi?', en: 'How did it go?' },
   greet: { ru: (n?: string) => n ? `Здравствуйте, ${n}!` : 'Здравствуйте!', uz: (n?: string) => n ? `Assalomu alaykum, ${n}!` : 'Assalomu alaykum!', en: (n?: string) => n ? `Hi ${n},` : 'Hi,' },
   body1: {
     ru: (exp?: string, g?: string) => `Надеемся, ваш опыт${exp ? ` «${exp}»` : ''}${g ? ` с гидом ${g}` : ''} был незабываемым.`,
-    uz: (exp?: string, g?: string) => `Sayohatingiz${exp ? ` «${exp}»` : ''}${g ? ` ${g} bilan` : ''} unutilmas bo‘lganiga umid qilamiz.`,
+    uz: (exp?: string, g?: string) => `Sayohatingiz${exp ? ` «${exp}»` : ''}${g ? ` ${g} bilan` : ''} unutilmas bölganiga umid qilamiz.`,
     en: (exp?: string, g?: string) => `We hope your${exp ? ` "${exp}"` : ''} experience${g ? ` with ${g}` : ''} was unforgettable.`,
   },
-  body2: { ru: 'Поделитесь впечатлениями — ваш отзыв поможет другим путешественникам и поддержит гида.', uz: 'Taassurotlaringiz bilan bo‘lishing — sharhingiz boshqa sayyohlarga yordam beradi va yo‘lboshchini qo‘llab-quvvatlaydi.', en: 'Share your experience — your review helps other travelers and supports the guide.' },
-  cta: { ru: 'Оставить отзыв', uz: 'Sharh qoldirish', en: 'Leave a review' },
-  footer: { ru: 'Спасибо, что выбрали Hamroh.', uz: 'Hamroh’ni tanlaganingiz uchun rahmat.', en: 'Thanks for choosing Hamroh.' },
-  subject: { ru: 'Как прошёл ваш тур? — Hamroh', uz: 'Sayohatingiz qanday o‘tdi? — Hamroh', en: 'How was your tour? — Hamroh' },
+  body2: { ru: 'Поделитесь впечатлениями — ваш отзыв поможет другим путешественникам и поддержит гида.', uz: 'Taassurotlaringiz bilan bölişing — şarhingiz boşqa sayyohlarga yordam beradi va gidni qöllab-quvvatlaydi.', en: 'Share your experience — your review helps other travelers and supports the guide.' },
+  cta: { ru: 'Оставить отзыв', uz: 'Şarh qoldiriş', en: 'Leave a review' },
+  footer: { ru: 'Спасибо, что выбрали Hamroh.', uz: 'Hamrohni tanlaganingiz uçun rahmat.', en: 'Thanks for choosing Hamroh.' },
+  subject: { ru: 'Как прошёл ваш тур? — Hamroh', uz: 'Sayohatingiz qanday ötdi? — Hamroh', en: 'How was your tour? — Hamroh' },
 }
 
 const Email = ({ customerName, guideName, experience, reviewUrl, locale }: Props) => {

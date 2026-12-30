@@ -1,3 +1,4 @@
+import { meetingPlace } from "@/lib/meeting-place";
 import { NearTour } from "./Near";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -60,7 +61,7 @@ export function BookingCard({ b, catalog, unread, today }: { b: MyTrip; catalog:
   const { lang, w } = useWords();
   const left = daysLeft(b.date), t = tourOf(b, catalog), map = mapUrl(b.tour);
   const city = t ? placeHours(t, lang) : cityName(b.city, "", lang);
-  const small = b.proposed_date ? w("newTime") : b.status === "pending" ? w("waiting") : today && b.tour?.meeting_point ? b.tour.meeting_point : city;
+  const small = b.proposed_date ? w("newTime") : b.status === "pending" ? w("waiting") : today && b.tour?.meeting_point ? meetingPlace(b.tour, lang) : city;
   return (
     <article className={`nK_ ${today ? "td" : ""}`}>
       <CabLink className="hit" to={{ page: "trip", b: b.id }} label={w("bookingIs", `${nameOf(b, lang)}, ${whenOf(b, lang)}`)}>{null}</CabLink>

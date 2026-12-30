@@ -47,21 +47,23 @@ export interface NotificationInput {
 type Loc = "en" | "ru" | "uz";
 /** Callers write English; the recipient reads the language of the profile. */
 const TEXT: Record<string, { ru: string; uz: string }> = {
-  "Booking request sent": { ru: "Заявка отправлена гиду", uz: "So'rov hamrohga yuborildi" },
-  "Booking confirmed": { ru: "Гид подтвердил бронь", uz: "Hamroh bronni tasdiqladi" },
-  "Booking declined": { ru: "Гид не сможет провести тур", uz: "Hamroh turni o'tkaza olmaydi" },
+  "Booking request sent": { ru: "Заявка отправлена гиду", uz: "Sörov gidga yuborildi" },
+  "Booking confirmed": { ru: "Гид подтвердил бронь", uz: "Gid bronni tasdiqladi" },
+  "Booking declined": { ru: "Гид не сможет провести тур", uz: "Gid turni ötkaza olmaydi" },
   "Booking cancelled": { ru: "Бронь отменена", uz: "Bron bekor qilindi" },
   "New booking": { ru: "Новая бронь", uz: "Yangi bron" },
-  "New booking request": { ru: "Новая заявка", uz: "Yangi so'rov" },
-  "Guide proposed a new time": { ru: "Гид предлагает другое время", uz: "Hamroh boshqa vaqt taklif qilmoqda" },
+  "New booking request": { ru: "Новая заявка", uz: "Yangi sörov" },
+  "Guide proposed a new time": { ru: "Гид предлагает другое время", uz: "Gid boşqa vaqt taklif qilmoqda" },
   "Booking cancelled by client": { ru: "Турист отменил бронь", uz: "Turist bronni bekor qildi" },
-  "Client accepted proposed time": { ru: "Турист согласился на новое время", uz: "Turist yangi vaqtga rozi bo'ldi" },
-  "Client declined proposed time": { ru: "Туристу не подошло новое время", uz: "Yangi vaqt turistga to'g'ri kelmadi" },
+  "Client accepted proposed time": { ru: "Турист согласился на новое время", uz: "Turist yangi vaqtga rozi böldi" },
+  "Client declined proposed time": { ru: "Туристу не подошло новое время", uz: "Yangi vaqt turistga töğri kelmadi" },
+  "Client declined proposed time, request closed": { ru: "Туристу не подошло новое время, заявка закрыта", uz: "Yangi vaqt turistga töğri kelmadi, sörov yopildi" },
   "Your guide application was approved": { ru: "Ваша анкета принята", uz: "Arizangiz qabul qilindi" },
   "Your guide application was not approved": { ru: "Анкета не принята", uz: "Ariza qabul qilinmadi" },
-  "Welcome aboard — open the guide portal to finish your profile.": { ru: "Добро пожаловать. Откройте кабинет гида и добавьте первый тур.", uz: "Xush kelibsiz. Kabinetingizni ochib, birinchi turingizni qo'shing." },
+  "Welcome aboard — open the guide portal to finish your profile.": { ru: "Добро пожаловать. Откройте кабинет гида и добавьте первый тур.", uz: "Xuş kelibsiz. Kabinetingizni oçib, birinçi turingizni qöşing." },
+  "Thanks for applying. See details in your account.": { ru: "Спасибо за заявку. Подробности в вашем аккаунте.", uz: "Arizangiz uçun rahmat. Batafsil akkauntingizda." },
   "Tour tomorrow": { ru: "Завтра тур", uz: "Ertaga tur" },
-  "New guide application": { ru: "Новая анкета гида", uz: "Yangi hamroh arizasi" },
+  "New guide application": { ru: "Новая анкета гида", uz: "Yangi gid arizasi" },
 };
 
 async function localesOf(supabase: SupabaseClient, ids: string[]): Promise<Map<string, Loc>> {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createNotification } from "@/lib/notifications.server";
+import { bookingTitle } from "@/lib/booking-pdf-i18n";
 import { dayTime, emailGuide } from "@/lib/email/notice.server";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
 
@@ -19,6 +20,12 @@ const PUBLIC_BUCKET = "guide-photos";
 
 type Locale = "ru" | "uz" | "en";
 const localeOf = (l: string | null | undefined): Locale => (l === "uz" || l === "en" ? l : "ru");
+/** An application has no language of its own, the account does. */
+async function applicantLocale(userId: string | null): Promise<Locale> {
+  if (!userId) return "ru";
+  const { data } = await supabaseAdmin.from("profiles").select("locale").eq("id", userId).maybeSingle();
+  return localeOf(data?.locale);
+}
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
 const T = {
@@ -116,7 +123,7 @@ export const remindGuideAboutBooking = createServerFn({ method: "POST" })
       entity_id: b.id,
       entity_type: "booking",
       title,
-      body: `${b.experience}, ${b.customer_name}`,
+      body: `${bookingTitle(b.experience, localeOf(guide.locale))}, ${b.customer_name}`,
       link: "/guide?view=requests",
       category: "bookings",
     });
@@ -152,7 +159,7 @@ export const tellGuideBookingCancelled = createServerFn({ method: "POST" })
       entityId: b.id,
       entityType: "booking",
       title,
-      body: [b.experience, b.cancellation_reason].filter(Boolean).join(". "),
+      body: [bookingTitle(b.experience, localeOf(guide.locale)), b.cancellation_reason].filter(Boolean).join(". "),
       link: "/guide?view=requests",
     });
     await emailGuide(guide.user_id, {
@@ -316,7 +323,8 @@ export const declineGuideApplication = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!changed?.length) throw new Error("NOT_CHANGED");
 
-    const title = T.declined.ru;
+    const locale = await applicantLocale(app.user_id);
+    const title = T.declined[locale];
     if (app.user_id) {
       await createNotification(supabaseAdmin, {
         userId: app.user_id,
@@ -334,7 +342,7 @@ export const declineGuideApplication = createServerFn({ method: "POST" })
         supabase: supabaseAdmin,
         templateName: "guide-application-status",
         recipientEmail: app.email,
-        templateData: { fullName: app.full_name, status: "rejected", reason: data.reason, portalUrl: `${APP_BASE_URL}/become-a-guide`, locale: "ru" },
+        templateData: { fullName: app.full_name, status: "rejected", reason: data.reason, portalUrl: `${APP_BASE_URL}/become-a-guide`, locale },
         idempotencyKey: `guide-app-status-${app.id}-rejected-${Date.now()}`,
       });
     }
@@ -354,13 +362,14 @@ export const askGuideCertificate = createServerFn({ method: "POST" })
       .from("notifications").select("id").eq("type", "guide_application_status").eq("entity_id", app.id).eq("link", CERTIFICATE_LINK)
       .gt("created_at", ago(ASK_EVERY_MS)).limit(1);
     if (recent?.length) throw new Error("TOO_SOON");
+    const locale = await applicantLocale(app.user_id);
     const { error } = await supabaseAdmin.from("notifications").insert({
       user_id: app.user_id,
       type: "guide_application_status",
       entity_id: app.id,
       entity_type: "guide_application",
-      title: T.certificate.ru,
-      body: T.certificateText.ru,
+      title: T.certificate[locale],
+      body: T.certificateText[locale],
       link: CERTIFICATE_LINK,
       category: "system",
     });
@@ -371,7 +380,7 @@ export const askGuideCertificate = createServerFn({ method: "POST" })
         supabase: supabaseAdmin,
         templateName: "guide-application-status",
         recipientEmail: app.email,
-        templateData: { fullName: app.full_name, status: "certificate", portalUrl: `${APP_BASE_URL}${CERTIFICATE_LINK}`, locale: "ru" },
+        templateData: { fullName: app.full_name, status: "certificate", portalUrl: `${APP_BASE_URL}${CERTIFICATE_LINK}`, locale },
         idempotencyKey: `guide-app-certificate-${app.id}-${Date.now()}`,
       });
     }

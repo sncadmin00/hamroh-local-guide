@@ -9,12 +9,12 @@ const COPY = {
   title: { ru: "Приглашение — Hamroh", uz: "Taklif — Hamroh", en: "Invitation — Hamroh" },
   notFound: {
     ru: "Приглашение не найдено или истекло.",
-    uz: "Taklif topilmadi yoki muddati o‘tgan.",
+    uz: "Taklif topilmadi yoki muddati ötgan.",
     en: "Invitation not found or expired.",
   },
   opening: {
     ru: "Открываем ваше приглашение…",
-    uz: "Taklifingizni ochmoqdamiz…",
+    uz: "Taklifingizni oçmoqdamiz…",
     en: "Opening your invitation…",
   },
 } as const;

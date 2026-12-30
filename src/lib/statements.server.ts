@@ -218,7 +218,7 @@ export async function generateStatementsForPeriod(
 
 const NOTE = {
   ru: { head: "Расчёт с Hamroh за", pay: "К оплате", got: "Вы получите", till: "Срок до", none: "Оплачивать ничего не нужно." },
-  uz: { head: "Hamroh bilan hisob-kitob", pay: "To'lash kerak", got: "Siz olasiz", till: "Muddati", none: "Hech narsa to'lash kerak emas." },
+  uz: { head: "Hamroh bilan hisob-kitob", pay: "Tölaş kerak", got: "Siz olasiz", till: "Muddati", none: "Heç narsa tölaş kerak emas." },
   en: { head: "Your Hamroh statement for", pay: "To pay", got: "You will receive", till: "Due by", none: "Nothing to pay." },
 } as const;
 

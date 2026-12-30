@@ -28,6 +28,7 @@ export interface TourTranslationInput {
   included?: string[];
   not_included?: string[];
   wear?: string;
+  meeting_point?: string;
 }
 
 export interface TourTranslationFields {
@@ -38,6 +39,7 @@ export interface TourTranslationFields {
   included: string[];
   not_included: string[];
   wear?: string;
+  meeting_point?: string;
 }
 
 export type TourTranslationOutput = Record<TourLang, TourTranslationFields>;
@@ -75,6 +77,7 @@ highlights: ${JSON.stringify(input.highlights ?? [])}
 included: ${JSON.stringify(input.included ?? [])}
 not_included: ${JSON.stringify(input.not_included ?? [])}
 wear (what to wear or bring): ${JSON.stringify(input.wear ?? "")}
+meeting_point (where the guide meets the guests; keep street and place names): ${JSON.stringify(input.meeting_point ?? "")}
 
 Return one translations entry per target language (${targets.join(", ")}).`;
 }
@@ -91,6 +94,7 @@ const lenientTranslationsSchema = z.object({
       included: z.array(z.union([z.string(), z.number()]).transform(String)).optional().default([]),
       not_included: z.array(z.union([z.string(), z.number()]).transform(String)).optional().default([]),
       wear: z.string().optional().default(""),
+      meeting_point: z.string().optional().default(""),
     }),
   ),
 });
@@ -107,6 +111,7 @@ const strictTranslationsSchema = z.object({
       included: z.array(z.string()),
       not_included: z.array(z.string()),
       wear: z.string(),
+      meeting_point: z.string(),
     }),
   ),
 });
@@ -126,6 +131,7 @@ function collect(
         included: Array.isArray(t.included) ? t.included : [],
         not_included: Array.isArray(t.not_included) ? t.not_included : [],
         wear: t.wear ?? "",
+        meeting_point: t.meeting_point ?? "",
       };
     }
   }
@@ -175,7 +181,7 @@ export async function translateTourFields(
       prompt: `${prompt}
 
 Reply with ONLY a JSON object of the shape:
-{ "translations": [ { "lang": "ru"|"en"|"uz", "title": string, "short_description": string, "description_md": string, "highlights": string[], "included": string[], "not_included": string[], "wear": string } ] }
+{ "translations": [ { "lang": "ru"|"en"|"uz", "title": string, "short_description": string, "description_md": string, "highlights": string[], "included": string[], "not_included": string[], "wear": string, "meeting_point": string } ] }
 No markdown fences, no commentary.`,
     });
     const raw = extractJsonObject(result.text);

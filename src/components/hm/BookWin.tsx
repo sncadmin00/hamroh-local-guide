@@ -1,3 +1,4 @@
+import { meetingPlace } from "@/lib/meeting-place";
 import { createPortal } from "react-dom";
 import { useContext, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -60,7 +61,7 @@ export function BookWin({ tour: t, day, time, guests, language, close, home }: {
         <div className="wn_i c_">
           <h2>{c(yes ? "confirmed" : "hooray")}</h2>
           {inside}
-          {yes ? <Lines rows={[[w("day"), when], [w("time"), at], [c("meet"), t.row.meeting_point]]} /> : (
+          {yes ? <Lines rows={[[w("day"), when], [w("time"), at], [c("meet"), meetingPlace(t.row, lang)]]} /> : (
             <>
               <ol className="wn_s"><li className="ok_">{c("sent")}</li><li className="now_" aria-current="step">{c("waits", t.guide.name)}</li><li>{c("confirmed")}</li></ol>
               <p className="nt">{c("notConfirmed")}</p>
@@ -125,7 +126,7 @@ export function YesWin({ b, close }: { b: MyTrip; close: () => void }) {
       <div className="wn_i c_">
         <h2>{c("confirmed")}</h2>
         <p>{c("expects", first(b.guide.name), nameOf(b, lang))}</p>
-        <Lines rows={[[w("day"), daysLeft(b.date) < 2 ? dayTitle(b.date, lang) : `${longDate(b.date, lang)}, ${weekday(b.date, lang)}`], [w("time"), b.start_time ? hm(b.start_time) : ""], [c("meet"), b.tour?.meeting_point]]} />
+        <Lines rows={[[w("day"), daysLeft(b.date) < 2 ? dayTitle(b.date, lang) : `${longDate(b.date, lang)}, ${weekday(b.date, lang)}`], [w("time"), b.start_time ? hm(b.start_time) : ""], [c("meet"), meetingPlace(b.tour, lang)]]} />
         <button type="button" className="bt" onClick={() => { close(); cab?.open({ page: "trip", b: b.id }); }}>{c("openBooking")}</button>
         <button type="button" className="g_m" onClick={close}>{word(lang, "close")}</button>
       </div>

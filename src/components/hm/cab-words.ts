@@ -16,6 +16,7 @@ const CAB = {
   byHamroh: ["Отменена", "Bekor qilingan", "Cancelled"],
   declined: ["Гид не сможет", "Gid kela olmaydi", "The guide can't make it"],
   silent: ["Гид не ответил", "Gid javob bermadi", "The guide didn't reply"],
+  youSilent: ["Вы не ответили", "Siz javob bermadingiz", "You didn't reply"],
   programme: ["Программа тура", "Tur dasturi", "Tour programme"],
   withdraw: ["Отозвать заявку", "Sörovni qaytariş", "Withdraw request"],
   cancel: ["Отменить бронь", "Bronni bekor qiliş", "Cancel booking"],

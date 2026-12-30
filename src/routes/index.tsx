@@ -1,4 +1,4 @@
-import { OG_IMAGE } from "@/lib/og";
+import { pageHead } from "@/lib/head";
 import { NotFound } from "@/components/NotFound";
 import { createFileRoute } from "@tanstack/react-router";
 import { PAGES, WINDOWS, type Cab } from "@/components/hm/cab";
@@ -13,25 +13,8 @@ export const Route = createFileRoute("/")({
     tour: text(s.tour), guide: text(s.guide), list: s.list === "tours" || s.list === "guides" ? s.list : undefined, q: text(s.q),
     cab: PAGES.find((x) => x === s.cab), b: text(s.b), w: WINDOWS.find((x) => x === s.w), f: text(s.f),
   }),
-  head: () => ({
-    meta: [
-      { title: "Hamroh — Verified local guides & tours across Uzbekistan" },
-      { name: "description", content: "Book verified local guides and curated tours in Samarkand, Bukhara and Tashkent. Transparent pricing, direct chat with your guide." },
-      { property: "og:title", content: "Hamroh — Verified local guides & tours across Uzbekistan" },
-      { property: "og:description", content: "Book verified local guides and curated tours in Samarkand, Bukhara and Tashkent." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://hamrohim.com/" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Hamroh — Verified local guides & tours across Uzbekistan" },
-      { name: "twitter:description", content: "Local guides and tours in Uzbekistan." },
-      { property: "og:image", content: OG_IMAGE },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: OG_IMAGE },
-    ],
-    links: [
-      { rel: "canonical", href: "https://hamrohim.com/" },
-    ],
+  head: (ctx) => ({
+    ...pageHead("home")(ctx),
     scripts: [
       {
         type: "application/ld+json",

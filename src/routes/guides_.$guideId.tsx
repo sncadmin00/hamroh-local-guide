@@ -3,27 +3,27 @@ import { NotFound } from "@/components/NotFound";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Stage } from "@/components/hm/Stage";
 import { supabase } from "@/integrations/supabase/client";
+import { cityName } from "@/components/hm/base";
+import { headLinks, hlOf, pageUrl } from "@/lib/head";
 import { isGuideIndexable } from "@/lib/guide-seo";
-
-const SITE_URL = "https://hamrohim.com";
 
 export const Route = createFileRoute("/guides_/$guideId")({
   loader: async ({ params }) => {
     const { data, error } = await supabase
       .from("guides")
-      .select("name, tagline, bio, photo_url, languages, rating, reviews, cities(name)")
+      .select("name, tagline, bio, photo_url, languages, rating, reviews, cities(name, slug)")
       .eq("slug", params.guideId)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) throw notFound();
-    return { meta: data as { name: string; tagline: string; bio: string; photo_url: string | null; languages: string[] | null; rating: number | null; reviews: number | null; cities: { name: string } | null } | null };
+    return { meta: data as { name: string; tagline: string; bio: string; photo_url: string | null; languages: string[] | null; rating: number | null; reviews: number | null; cities: { name: string; slug: string } | null } | null };
   },
-  head: ({ params, loaderData }) => {
-    const m = loaderData?.meta;
-    const title = m ? `${m.name} — Local guide in ${m.cities?.name ?? ""} | Hamroh` : "Guide — Hamroh";
+  head: ({ params, loaderData, match }) => {
+    const m = loaderData?.meta, lang = hlOf(match.search), city = cityName(m?.cities?.slug, m?.cities?.name ?? "", lang);
+    const title = m ? `${m.name} — ${{ en: city ? `Local guide in ${city}` : "Local guide", ru: ["местный гид", city].filter(Boolean).join(", "), uz: ["mahalliy gid", city].filter(Boolean).join(", ") }[lang]} | Hamroh` : "Guide — Hamroh";
     const description = m ? (m.tagline || m.bio || `Book ${m.name}, a verified local guide.`).slice(0, 160) : "Book a verified local guide.";
     const image = m?.photo_url ? absoluteUrl(m.photo_url) : OG_IMAGE;
-    const url = `${SITE_URL}/guides/${params.guideId}`;
+    const path = `/guides/${params.guideId}`, url = pageUrl(path, lang);
     const scripts: Array<{ type: string; children: string }> = [];
     if (m) {
       const ld: Record<string, unknown> = {
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/guides_/$guideId")({
           ? { "@type": "PostalAddress", addressLocality: m.cities.name, addressCountry: "UZ" }
           : undefined,
       };
-      if (m.rating && m.reviews && m.reviews > 0) {
+      if (m.rating && (m.reviews ?? 0) >= 5) {
         ld.aggregateRating = {
           "@type": "AggregateRating",
           ratingValue: m.rating,
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/guides_/$guideId")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:image", content: image },
       ],
-      links: [{ rel: "canonical", href: url }],
+      links: headLinks(path, lang),
       scripts,
     };
   },

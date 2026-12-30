@@ -1,3 +1,4 @@
+import { uzText } from "@/lib/uz-letters";
 import { useQuery, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getSpotlights } from "@/lib/spotlights.functions";
@@ -421,6 +422,7 @@ export const GROUP_CATEGORY_LABEL: Record<GroupCategory, string> = {
 
 export type TourRow = {
   meeting_point: string | null;
+  meeting_point_i18n?: unknown;
   meeting_lat: number | null;
   meeting_lng: number | null;
   id: string;
@@ -479,7 +481,7 @@ export type TourRow = {
 };
 
 const TOUR_SELECT =
-  "id, slug, title, short_description, description_md, title_ru, title_uz, title_en, short_description_ru, short_description_uz, short_description_en, description_md_ru, description_md_uz, description_md_en, cover_url, meeting_point, meeting_lat, meeting_lng, city_id, duration_hours, price_from, highlights, highlights_ru, highlights_uz, highlights_en, included, included_ru, included_uz, included_en, not_included, not_included_ru, not_included_uz, not_included_en, published, sort_order, guide_id, price_by_language, pricing_mode, base_language, language_multipliers, group_prices, pricing_modes, fixed_price, fixed_max_guests, per_person_price, group_tiers, max_guests, children_free_under, transport_included, languages, rating, reviews_count, cities(name, slug), guides(id, slug, name, photo_url, rating, reviews, languages, user_id, verified, published), tour_categories(category_id, categories(slug, name, icon))";
+  "id, slug, title, short_description, description_md, title_ru, title_uz, title_en, short_description_ru, short_description_uz, short_description_en, description_md_ru, description_md_uz, description_md_en, cover_url, meeting_point, meeting_point_i18n, meeting_lat, meeting_lng, city_id, duration_hours, price_from, highlights, highlights_ru, highlights_uz, highlights_en, included, included_ru, included_uz, included_en, not_included, not_included_ru, not_included_uz, not_included_en, published, sort_order, guide_id, price_by_language, pricing_mode, base_language, language_multipliers, group_prices, pricing_modes, fixed_price, fixed_max_guests, per_person_price, group_tiers, max_guests, children_free_under, transport_included, languages, rating, reviews_count, cities(name, slug), guides(id, slug, name, photo_url, rating, reviews, languages, user_id, verified, published), tour_categories(category_id, categories(slug, name, icon))";
 
 
 
@@ -644,20 +646,23 @@ type LocalizableTourListKey = "highlights" | "included" | "not_included";
 
 function pickTourList(tour: Partial<TourRow>, key: LocalizableTourListKey, lang: "ru" | "uz" | "en"): string[] {
   const localized = (tour as any)[`${key}_${lang}`];
-  if (Array.isArray(localized) && localized.length > 0) return localized;
+  if (Array.isArray(localized) && localized.length > 0) return lang === "uz" ? localized.map((x) => uzText(x, [...((tour as any)[`${key}_en`] ?? []), ...((tour as any)[key] ?? [])])) : localized;
   const fallback = (tour as any)[key];
   return Array.isArray(fallback) ? fallback : [];
 }
 
 export function pickTourTitle(tour: Partial<LocalizableTour>, lang: "ru" | "uz" | "en"): string {
+  if (lang === "uz" && tour.title_uz) return uzText(tour.title_uz, [tour.title_en]);
   return (tour as any)[`title_${lang}`] || tour.title_en || tour.title_ru || tour.title_uz || tour.title || "";
 }
 
 export function pickTourShortDescription(tour: Partial<LocalizableTour>, lang: "ru" | "uz" | "en"): string {
+  if (lang === "uz" && tour.short_description_uz) return uzText(tour.short_description_uz, [tour.short_description_en]);
   return (tour as any)[`short_description_${lang}`] || tour.short_description_en || tour.short_description_ru || tour.short_description_uz || tour.short_description || "";
 }
 
 export function pickTourDescriptionMd(tour: Partial<LocalizableTour>, lang: "ru" | "uz" | "en"): string {
+  if (lang === "uz" && tour.description_md_uz) return uzText(tour.description_md_uz, [tour.description_md_en]);
   return (tour as any)[`description_md_${lang}`] || tour.description_md_en || tour.description_md_ru || tour.description_md_uz || tour.description_md || "";
 }
 

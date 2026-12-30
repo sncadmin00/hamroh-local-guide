@@ -15,7 +15,7 @@ interface Props {
 }
 
 const T = {
-  open: { ru: 'Открыть', uz: 'Ochish', en: 'Open' },
+  open: { ru: 'Открыть', uz: 'Oçiş', en: 'Open' },
   footer: { ru: 'Команда Hamroh', uz: 'Hamroh jamoasi', en: 'The Hamroh team' },
 }
 

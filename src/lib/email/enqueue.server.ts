@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendTemplateEmail } from '@/lib/email-templates/send-email'
+import { normalizeLocale } from '@/lib/email-templates/_i18n'
+import { bookingTitle } from '@/lib/booking-pdf-i18n'
 
 export interface EnqueueOptions {
   supabase: SupabaseClient
@@ -18,12 +20,23 @@ async function logSend(
   if (error) console.error('email_send_log insert failed', { code: error.code, message: error.message })
 }
 
+/** Bookings keep "10:00:00" and "Tour (Russian)": a letter says 10:00 and names the language in the reader's own. */
+function forReader(data: Record<string, any>): Record<string, any> {
+  const l = normalizeLocale(data.locale)
+  const out = { ...data }
+  for (const k of ['startTime', 'newStartTime']) if (typeof out[k] === 'string') out[k] = out[k].slice(0, 5)
+  for (const k of ['experience', 'bookingExperience']) if (typeof out[k] === 'string') out[k] = bookingTitle(out[k], l)
+  if (Array.isArray(out.lines)) out.lines = out.lines.map((x) => (typeof x === 'string' ? bookingTitle(x, l) : x))
+  return out
+}
+
 /**
  * Sends a registered app email through Lovable's managed delivery and records
  * the outcome in email_send_log. Returns true when the email was sent.
  */
 export async function enqueueTransactionalEmail(opts: EnqueueOptions): Promise<boolean> {
-  const { supabase, templateName, recipientEmail, templateData = {}, idempotencyKey, replyTo } = opts
+  const { supabase, templateName, recipientEmail, idempotencyKey, replyTo } = opts
+  const templateData = forReader(opts.templateData ?? {})
   try {
     const result = await sendTemplateEmail(templateName, recipientEmail, { templateData, idempotencyKey, ...(replyTo ? { replyTo } : {}) })
     if (!result.sent) {

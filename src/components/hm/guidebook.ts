@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Lang } from "@/lib/i18n";
+import { uzText } from "@/lib/uz-letters";
 
 /** The guidebook: everything comes from the database, and an empty table hides its block. */
 export type Words = Partial<Record<Lang, string>> | null;
@@ -17,9 +18,9 @@ export type Place = {
   /** Minutes of the day in Tashkent. Without hours the place is never offered next to a tour. */
   opens_at: number | null; closes_at: number | null; opens_at_sunset: boolean; closes_at_sunset: boolean; closed_weekdays: number[] | null;
 };
-export type Article = { slug: string; title: string; cover_url: string | null };
+export type Article = { slug: string; title: string; title_i18n: Words; cover_url: string | null };
 
-export const say = (v: Words | string | undefined, lang: Lang) => (!v ? "" : typeof v === "string" ? v : v[lang] || v.ru || v.en || v.uz || "");
+export const say = (v: Words | string | undefined, lang: Lang) => (!v ? "" : typeof v === "string" ? v : lang === "uz" && v.uz ? uzText(v.uz, [v.en]) : v[lang] || v.ru || v.en || v.uz || "");
 
 async function rows<T>(table: string, order: string, columns = "*"): Promise<T[]> {
   const { data, error } = await supabase.from(table as never).select(columns).order(order);
@@ -54,17 +55,17 @@ export const usePlaces = () => useQuery({
 export const useArticles = () => useQuery({
   queryKey: ["article-list"], staleTime: 10 * 60_000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("articles").select("slug, title, cover_url").eq("published", true).order("sort_order");
+    const { data, error } = await supabase.from("articles").select("slug, title, title_i18n, cover_url").eq("published", true).order("sort_order");
     if (error) throw new Error(error.message);
     return data as Article[];
   },
 });
 
-export type ArticleText = Article & { excerpt: string | null; body_md: string; published_at: string | null };
+export type ArticleText = Article & { body_md: string; body_i18n: Words; published_at: string | null };
 export const useArticle = (slug: string) => useQuery({
   queryKey: ["article", slug], staleTime: 10 * 60_000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("articles").select("slug, title, cover_url, excerpt, body_md, published_at").eq("slug", slug).eq("published", true).maybeSingle();
+    const { data, error } = await supabase.from("articles").select("slug, title, title_i18n, cover_url, body_md, body_i18n, published_at").eq("slug", slug).eq("published", true).maybeSingle();
     if (error) throw new Error(error.message);
     return data as ArticleText | null;
   },

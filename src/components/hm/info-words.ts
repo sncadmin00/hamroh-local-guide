@@ -18,7 +18,7 @@ const INFO = {
   "Вопросы": ["Questions", "Savollar"],
   "Возвраты": ["Refunds", "Pulni qaytariş"],
   "Конфиденциальность": ["Privacy", "Maxfiylik"],
-  "Оператор: Ark Labs MChJ": ["Operator: Ark Labs MChJ", "Operator: Ark Labs MÇJ"],
+  "Оператор: Ark Labs MChJ": ["Operator: Ark Labs MChJ", "Operator: Ark Labs MChJ"],
   "Бронирование": ["Booking", "Bron qiliş"],
   "День и время выбираются на странице тура. Заявка уходит гиду, он подтверждает её или предлагает другое время.": ["Choose the day and time on the tour page. The request goes to the guide, who confirms it or offers another time.", "Kun va vaqt tur sahifasida tanlanadi. Sörov gidga boradi, u tasdiqlaydi yoki boşqa vaqt taklif qiladi."],
   "Проверка гидов": ["How guides are verified", "Gidlarni tekşiriş"],
@@ -202,6 +202,4 @@ export function useInfoWords() {
   const { lang, w } = useWords();
   return { lang, w, t: (key: InfoWord, ...xs: (string | number)[]) => infoWord(lang, key, ...xs) };
 }
-/** Texts written with the old Uzbek letters, shown with the new ones. Addresses stay as they are. */
-export const newLetters = (s: string) => s.split(/(\S+@\S+|https?:\S+)/).map((p, i) => (i % 2 ? p : p
-  .replace(/o['ʻ’‘`]/g, "ö").replace(/O['ʻ’‘`]/g, "Ö").replace(/g['ʻ’‘`]/g, "ğ").replace(/G['ʻ’‘`]/g, "Ğ").replace(/sh/g, "ş").replace(/S[hH]/g, "Ş").replace(/ch/g, "ç").replace(/C[hH]/g, "Ç"))).join("");
+export { newLetters } from "@/lib/uz-letters";

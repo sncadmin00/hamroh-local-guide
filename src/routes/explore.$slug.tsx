@@ -1,5 +1,6 @@
 import { absoluteUrl } from "@/lib/og";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { headLinks, hlOf, pageUrl } from "@/lib/head";
 import { PaperLost } from "@/components/hm/Paper";
 import { supabase } from "@/integrations/supabase/client";
 import { useWords } from "@/components/hm/base";
@@ -10,19 +11,19 @@ export const Route = createFileRoute("/explore/$slug")({
   loader: async ({ params }) => {
     const { data, error } = await supabase
       .from("articles")
-      .select("title, excerpt, cover_url, published_at")
+      .select("title, title_i18n, excerpt, excerpt_i18n, cover_url, published_at")
       .eq("slug", params.slug)
       .eq("published", true)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) throw notFound();
-    return { meta: data as { title: string; excerpt: string; cover_url: string | null; published_at: string | null } | null };
+    return { meta: data as unknown as { title: string; title_i18n: Record<string, string> | null; excerpt: string; excerpt_i18n: Record<string, string> | null; cover_url: string | null; published_at: string | null } | null };
   },
-  head: ({ params, loaderData }) => {
-    const m = loaderData?.meta;
-    const title = m ? `${m.title} — Hamroh` : "Article — Hamroh";
-    const description = m?.excerpt?.slice(0, 160) || "Read a travel story from Hamroh.";
-    const url = `https://hamrohim.com/explore/${params.slug}`;
+  head: ({ params, loaderData, match }) => {
+    const m = loaderData?.meta, lang = hlOf(match.search), name = m?.title_i18n?.[lang] || m?.title;
+    const title = m ? `${name} — Hamroh` : "Article — Hamroh";
+    const description = (m?.excerpt_i18n?.[lang] || m?.excerpt)?.slice(0, 160) || "Read a travel story from Hamroh.";
+    const path = `/explore/${params.slug}`, url = pageUrl(path, lang);
     const meta: Array<Record<string, string>> = [
       { title },
       { name: "description", content: description },
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/explore/$slug")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Article",
-          headline: m.title,
+          headline: name,
           description,
           image: m.cover_url ? absoluteUrl(m.cover_url) : undefined,
           datePublished: m.published_at || undefined,
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/explore/$slug")({
     }
     return {
       meta,
-      links: [{ rel: "canonical", href: url }],
+      links: headLinks(path, lang),
       scripts,
     };
   },

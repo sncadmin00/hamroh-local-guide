@@ -18,7 +18,7 @@ export const LIVE = ["pending", "confirmed", "completed"];
 export const isOff = (b: MyTrip) => !LIVE.includes(b.status) || (b.status === "pending" && b.over);
 export const isPast = (b: MyTrip) => b.status === "completed" || (b.status === "confirmed" && b.over);
 export const offWord = (b: MyTrip): CabWord =>
-  b.status === "pending" || b.status === "expired" ? "silent" : b.status === "declined" ? "declined" : b.cancelled_by === "client" ? "byYou" : b.cancelled_by === "guide" ? "byGuide" : "byHamroh";
+  b.status === "pending" || b.status === "expired" ? (b.proposed_date ? "youSilent" : "silent") : b.status === "declined" ? "declined" : b.cancelled_by === "client" ? "byYou" : b.cancelled_by === "guide" ? "byGuide" : "byHamroh";
 
 function Row({ b, small }: { b: MyTrip; small?: string }) {
   const { lang } = useWords();

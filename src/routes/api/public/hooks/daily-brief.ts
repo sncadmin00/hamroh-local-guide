@@ -1,8 +1,13 @@
 import { isCron } from '@/lib/cron-auth.server'
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { normalizeLocale } from "@/lib/email-templates/_i18n";
 import { emailGuide } from "@/lib/email/notice.server";
 
+const DAY = {
+  title: { ru: "Ваш день", uz: "Bugungi kuningiz", en: "Your day" },
+  free: { ru: "Свободный день", uz: "Böş kun", en: "A free day" },
+};
 const TZ_OFFSET_HOURS = 5; // Asia/Tashkent (UTC+5, no DST)
 
 function tashkentDayRange(now = new Date()) {
@@ -57,7 +62,7 @@ export const Route = createFileRoute("/api/public/hooks/daily-brief")({
 
         const { data: guides, error: guidesError } = await admin
           .from("guides")
-          .select("id, name, user_id")
+          .select("id, name, user_id, locale")
           .not("user_id", "is", null);
 
         if (guidesError) {
@@ -82,10 +87,12 @@ export const Route = createFileRoute("/api/public/hooks/daily-brief")({
           // Private notes from the new calendar are not events.
           const events = (rows ?? []).filter((e) => !/^(note|bring|words)(:|$)/.test(e.color ?? ""));
 
+          const l = normalizeLocale(guide.locale);
           const ok = await emailGuide(guide.user_id!, {
-            title: "Ваш день",
-            lines: [date.split("-").reverse().join("."), ...(events.length ? events.map(formatEventLine) : ["Свободный день"])],
+            title: DAY.title[l],
+            lines: [date.split("-").reverse().join("."), ...(events.length ? events.map(formatEventLine) : [DAY.free[l]])],
             url: "https://hamrohim.com/guide?view=calendar",
+            locale: l,
             key: `daily-brief-${guide.id}-${date}`,
           });
           if (ok) sent++;

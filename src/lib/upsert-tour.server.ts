@@ -122,7 +122,7 @@ const TOUR_SELECT = `
   included, included_ru, included_en, included_uz,
   not_included, not_included_ru, not_included_en, not_included_uz,
   wear, wear_ru, wear_en, wear_uz,
-  meeting_point, end_point,
+  meeting_point, meeting_point_i18n, end_point,
   meeting_lat, meeting_lng, end_lat, end_lng, end_same_as_meeting,
   published, sort_order,
   moderation_status, rejection_reason, submitted_at, moderated_at,
@@ -431,6 +431,16 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string, { r
     }
   };
 
+  // The translation keeps the text it was made from: when the place changes and no translation comes, the guide's own words are shown.
+  const meetingWords = (source: "ru" | "en" | "uz", got: Partial<Record<"ru" | "en" | "uz", { meeting_point?: string }>>) => {
+    const words = Object.fromEntries((["ru", "uz", "en"] as const).map((l) => [l, l === source ? eff.meeting_point : got[l]?.meeting_point ?? ""]).filter(([, v]) => v));
+    if (eff.meeting_point && Object.keys(words).length > 1) payload.meeting_point_i18n = { src: eff.meeting_point.trim(), ...words };
+  };
+  if (!runTranslate && !skipTranslate && input.meeting_point && input.meeting_point !== current?.meeting_point) {
+    const sourceLang = mapBaseLanguage(eff.base_language);
+    meetingWords(sourceLang, (await translateTourFields({ sourceLang, title: "", short_description: "", meeting_point: eff.meeting_point })).translations);
+  }
+
   if (runTranslate) {
     const sourceLang = mapBaseLanguage(eff.base_language);
     const result = await translateTourFields({
@@ -442,7 +452,9 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string, { r
       included: eff.included,
       not_included: eff.not_included,
       wear: eff.wear,
+      meeting_point: eff.meeting_point,
     });
+    meetingWords(sourceLang, result.translations);
     if (!result.ok || result.error) {
       console.error(
         `[upsertTourCore] translation ${result.ok ? "partial" : "failed"} ` +

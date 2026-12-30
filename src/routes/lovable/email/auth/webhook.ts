@@ -18,11 +18,11 @@ const SITE_URL = `https://${ROOT_DOMAIN}`
 
 const EMAIL_SUBJECTS: Record<string, Record<Locale, string>> = {
   signup: { ru: 'Подтвердите ваш email — Hamroh', uz: 'Emailingizni tasdiqlang — Hamroh', en: 'Confirm your email — Hamroh' },
-  invite: { ru: 'Вас пригласили в Hamroh', uz: 'Sizni Hamroh ga taklif qilishdi', en: "You've been invited to Hamroh" },
-  magiclink: { ru: 'Ваша ссылка для входа — Hamroh', uz: 'Kirish havolangiz — Hamroh', en: 'Your sign-in link — Hamroh' },
-  recovery: { ru: 'Сброс пароля — Hamroh', uz: 'Parolni tiklash — Hamroh', en: 'Reset your password — Hamroh' },
-  email_change: { ru: 'Подтвердите смену email — Hamroh', uz: 'Email o‘zgarishini tasdiqlang — Hamroh', en: 'Confirm your new email — Hamroh' },
-  reauthentication: { ru: 'Ваш код подтверждения — Hamroh', uz: 'Tasdiqlash kodingiz — Hamroh', en: 'Your verification code — Hamroh' },
+  invite: { ru: 'Вас пригласили в Hamroh', uz: 'Sizni Hamrohga taklif qilişdi', en: "You've been invited to Hamroh" },
+  magiclink: { ru: 'Ваша ссылка для входа — Hamroh', uz: 'Kiriş havolangiz — Hamroh', en: 'Your sign-in link — Hamroh' },
+  recovery: { ru: 'Сброс пароля — Hamroh', uz: 'Parolni tiklaş — Hamroh', en: 'Reset your password — Hamroh' },
+  email_change: { ru: 'Подтвердите смену email — Hamroh', uz: 'Email özgarişini tasdiqlang — Hamroh', en: 'Confirm your new email — Hamroh' },
+  reauthentication: { ru: 'Ваш код подтверждения — Hamroh', uz: 'Tasdiqlaş kodingiz — Hamroh', en: 'Your verification code — Hamroh' },
 }
 
 function extractLocale(payloadData: any): Locale {

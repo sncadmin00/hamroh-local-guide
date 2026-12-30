@@ -10,13 +10,13 @@ import "./diary.css";
 
 const T = {
   none: { en: "This diary is private", ru: "Этот дневник закрыт", uz: "Bu kundalik yopiq" },
-  failed: { en: "The page did not load", ru: "Страница не загрузилась", uz: "Sahifa ochilmadi" },
-  again: { en: "Try again", ru: "Попробовать ещё раз", uz: "Qayta urinish" },
-  tours: { en: "See the tours", ru: "Посмотреть туры", uz: "Turlarni ko'rish" },
-  empty: { en: "The first entry will appear here soon.", ru: "Скоро здесь появится первая запись.", uz: "Tez orada bu yerda birinchi yozuv paydo bo'ladi." },
+  failed: { en: "The page did not load", ru: "Страница не загрузилась", uz: "Sahifa oçilmadi" },
+  again: { en: "Try again", ru: "Попробовать ещё раз", uz: "Qayta uriniş" },
+  tours: { en: "See the tours", ru: "Посмотреть туры", uz: "Turlarni köriş" },
+  empty: { en: "The first entry will appear here soon.", ru: "Скоро здесь появится первая запись.", uz: "Tez orada bu yerda birinçi yozuv paydo böladi." },
   day: { en: "Day", ru: "День", uz: "Kun" },
-  friends: { en: "Send to friends", ru: "Отправить друзьям", uz: "Do'stlarga yuborish" },
-  home: { en: "Local guides of Uzbekistan", ru: "Местные гиды Узбекистана", uz: "O'zbekistonning mahalliy gidlari" },
+  friends: { en: "Send to friends", ru: "Отправить друзьям", uz: "Döstlarga yuboriş" },
+  home: { en: "Local guides of Uzbekistan", ru: "Местные гиды Узбекистана", uz: "Özbekistonning mahalliy gidlari" },
 } satisfies Record<string, L>;
 
 const isDay = (s: string | null | undefined): s is string => /^\d{4}-\d{2}-\d{2}/.test(s ?? "");

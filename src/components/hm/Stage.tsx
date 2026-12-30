@@ -1,6 +1,9 @@
 import { FolderHost } from "./Folders";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/head";
+import { useWords } from "./base";
+import { useBaseTitle } from "./title";
 import { YesWin } from "./BookWin";
 import { CabContext, cabPath, needsUser, useSignIn, type Cab, type OpenCab } from "./cab";
 import type { Open } from "./Cards";
@@ -23,6 +26,9 @@ declare module "@tanstack/history" {
  */
 export function Stage({ view = null, cab, q }: { view?: View | null; cab?: Cab; q?: string }) {
   const data = useHome();
+  const { lang } = useWords();
+  // A card opened by its own link keeps the title it came with until its name is known.
+  useBaseTitle(view && !view.list ? "" : pageTitle(view ? (view.kind === "tour" ? "tours" : "guides") : "home", lang));
   const router = useRouter();
   const state = useRouterState({ select: (s) => s.location.state });
   const depth = state.hm ?? 0;

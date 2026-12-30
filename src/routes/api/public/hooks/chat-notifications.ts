@@ -12,7 +12,7 @@ const cut = (s: string) => (s.length > 180 ? s.slice(0, 180) + '…' : s)
 const telegramText = (from: string | undefined, body: string, url: string, locale: string) => {
   const l = locale.slice(0, 2)
   const title = l === 'en' ? 'New message' : l === 'uz' ? 'Yangi xabar' : 'Новое сообщение'
-  const answer = l === 'en' ? 'Reply' : l === 'uz' ? 'Javob berish' : 'Ответить'
+  const answer = l === 'en' ? 'Reply' : l === 'uz' ? 'Javob beriş' : 'Ответить'
   return `<b>${title}${from ? `: ${esc(from)}` : ''}</b>\n${esc(cut(body))}\n${answer}: ${url}`
 }
 

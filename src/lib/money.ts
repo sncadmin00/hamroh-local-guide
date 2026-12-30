@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n";
 
 /** Every price in Hamroh is stored and paid in Uzbek soum. Dollars are only a hint for visitors from abroad. */
-const UNIT: Record<Lang, string> = { ru: "сум", uz: "so'm", en: "UZS" };
+const UNIT: Record<Lang, string> = { ru: "сум", uz: "söm", en: "UZS" };
 const NB = "\u00a0";
 
 /** 1200000 -> "1 200 000". Fixed separators, so server and browser render the same text. */

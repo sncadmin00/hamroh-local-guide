@@ -103,6 +103,7 @@ const LANGS: Record<string, { ru: string; uz: string }> = {
   Russian: { ru: 'русский', uz: 'rus' },
   Uzbek: { ru: 'узбекский', uz: 'özbek' },
   Tajik: { ru: 'таджикский', uz: 'tojik' },
+  Persian: { ru: 'персидский', uz: 'fors' },
   French: { ru: 'французский', uz: 'fransuz' },
   German: { ru: 'немецкий', uz: 'nemis' },
   Spanish: { ru: 'испанский', uz: 'ispan' },
@@ -116,3 +117,5 @@ const LANGS: Record<string, { ru: string; uz: string }> = {
 /** Same spelling as on the site. */
 export const placeName = (n: string, l: PdfLocale) => (l === 'en' ? n : PLACES[n]?.[l] ?? n);
 export const langName = (n: string, l: PdfLocale) => (l === 'en' ? n : LANGS[n]?.[l] ?? n);
+/** "Tour (Russian)", as bookings keep it, for the reader. */
+export const bookingTitle = (s: string, l: PdfLocale) => s.replace(/\(([A-Z][a-z]+)\)/g, (all, n: string) => (LANGS[n] ? `(${langName(n, l)})` : all));

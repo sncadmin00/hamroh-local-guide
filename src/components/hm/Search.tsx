@@ -10,7 +10,7 @@ import { useLayer } from "./layers";
 import { Mic } from "./dictate";
 import { askedFor, useStore } from "./store";
 
-const flat = (s: string) => s.toLowerCase().replaceAll("ё", "е").replace(/[ʻʼ'’`]/g, "");
+const flat = (s: string) => s.toLowerCase().replaceAll("ё", "е").replace(/[ʻʼ'’‘`]/g, "").replaceAll("ö", "o").replaceAll("ğ", "g").replaceAll("ş", "sh").replaceAll("ç", "ch");
 /** Whole-word start, and Russian endings do not get in the way: "бухаре" finds "Бухара". */
 const hits = (word: string, ask: string) => word.startsWith(ask) || (ask.length > 4 && word.length > 3 && word.startsWith(ask.slice(0, -1)));
 const words = (s: string) => flat(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);

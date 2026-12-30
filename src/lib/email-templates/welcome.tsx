@@ -14,12 +14,12 @@ interface Props {
 const T = {
   preview: {
     ru: 'Добро пожаловать в Hamroh — найдите своего гида',
-    uz: 'Hamroh’ga xush kelibsiz — o‘z yo‘lboshchingizni toping',
+    uz: 'Hamrohga xuş kelibsiz — öz gidingizni toping',
     en: 'Welcome to Hamroh — find your local guide',
   },
   heading: {
     ru: 'Добро пожаловать в Hamroh!',
-    uz: 'Hamroh’ga xush kelibsiz!',
+    uz: 'Hamrohga xuş kelibsiz!',
     en: 'Welcome to Hamroh!',
   },
   greet: {
@@ -29,18 +29,18 @@ const T = {
   },
   body1: {
     ru: 'Спасибо за регистрацию. Hamroh подбирает проверенных локальных гидов в Узбекистане — от прогулок по Старому городу до гастро-туров и фотосессий.',
-    uz: 'Ro‘yxatdan o‘tganingiz uchun rahmat. Hamroh O‘zbekistondagi tasdiqlangan mahalliy yo‘lboshchilarni tanlab beradi — Eski shaharda sayrlardan tortib gastro-turlar va fotosessiyalargacha.',
+    uz: 'Röyxatdan ötganingiz uçun rahmat. Hamroh Özbekistondagi tasdiqlangan mahalliy gidlarni tanlab beradi — Eski şaharda sayrlardan tortib gastro-turlar va fotosessiyalargaça.',
     en: 'Thanks for signing up. Hamroh matches you with verified local guides across Uzbekistan — from old-town walks to food tours and photoshoots.',
   },
-  cta: { ru: 'Найти гида', uz: 'Yo‘lboshchi topish', en: 'Find a guide' },
+  cta: { ru: 'Найти гида', uz: 'Gid topiş', en: 'Find a guide' },
   footer: {
     ru: 'Хорошего путешествия! — команда Hamroh',
-    uz: 'Yaxshi sayohat! — Hamroh jamoasi',
+    uz: 'Yaxşi sayohat! — Hamroh jamoasi',
     en: 'Safe travels! — The Hamroh team',
   },
   subject: {
     ru: 'Добро пожаловать в Hamroh',
-    uz: 'Hamroh’ga xush kelibsiz',
+    uz: 'Hamrohga xuş kelibsiz',
     en: 'Welcome to Hamroh',
   },
 }

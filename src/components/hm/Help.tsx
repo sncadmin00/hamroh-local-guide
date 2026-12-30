@@ -1,3 +1,4 @@
+import { meetingPlace } from "@/lib/meeting-place";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +25,7 @@ export function HelpPage({ data: { mine } }: Room) {
       <div className="cL"><div className="uT">{numbers.map((x) => <a key={x.phone} href={`tel:${x.phone.replace(/[^\d+]/g, "")}`}><span><b>{x.phone}</b><small>{x.text}</small></span><i><Icon n="tel" /></i></a>)}</div></div>
       <div className="cR">
         <CabLink className="uR" to={{ page: "sup" }}><i className="o_"><Obj n="pismo" /></i><span><b>{c("writeUs")}</b></span><Icon n="go" /></CabLink>
-        {b?.tour?.meeting_point ? <CabLink className="uR" to={{ page: "trip", b: b.id, w: "map" }}><i className="o_"><Obj n="metka" /></i><span><b>{w("meeting")}</b><small>{b.tour.meeting_point}</small></span><Icon n="go" /></CabLink> : null}
+        {b?.tour?.meeting_point ? <CabLink className="uR" to={{ page: "trip", b: b.id, w: "map" }}><i className="o_"><Obj n="metka" /></i><span><b>{w("meeting")}</b><small>{meetingPlace(b.tour, lang)}</small></span><Icon n="go" /></CabLink> : null}
       </div>
     </div></div>
   );

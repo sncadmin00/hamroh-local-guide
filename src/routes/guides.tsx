@@ -1,5 +1,6 @@
 import { NotFound } from "@/components/NotFound";
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/head";
 import { Stage } from "@/components/hm/Stage";
 
 export const Route = createFileRoute("/guides")({
@@ -8,14 +9,7 @@ export const Route = createFileRoute("/guides")({
     category: typeof search.category === "string" ? search.category : undefined,
     lang: typeof search.lang === "string" ? search.lang : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "All guides — Hamroh" },
-      { name: "description", content: "Browse verified local guides in Uzbekistan." },
-      { property: "og:url", content: "https://hamrohim.com/guides" },
-    ],
-    links: [{ rel: "canonical", href: "https://hamrohim.com/guides" }],
-  }),
+  head: pageHead("guides"),
   component: GuidesRoute,
   errorComponent: () => <NotFound failed />,
 });

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
+import { normalizeLocale } from "@/lib/email-templates/_i18n";
 import { createNotification } from "@/lib/notifications.server";
 
 const APP_BASE_URL = "https://hamrohim.com";
@@ -63,6 +64,9 @@ export const notifyGuideApplicationStatus = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!app?.email) return { ok: false };
 
+    const { data: profile } = app.user_id
+      ? await supabaseAdmin.from("profiles").select("locale").eq("id", app.user_id).maybeSingle()
+      : { data: null };
     const portalUrl =
       data.status === "approved"
         ? `${APP_BASE_URL}/guide`
@@ -77,7 +81,7 @@ export const notifyGuideApplicationStatus = createServerFn({ method: "POST" })
           fullName: app.full_name,
           status: data.status,
           portalUrl,
-          locale: "ru",
+          locale: normalizeLocale(profile?.locale),
         },
         idempotencyKey: `guide-app-status-${app.id}-${data.status}`,
       });

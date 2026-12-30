@@ -20,11 +20,11 @@ const T = {
   greet: { ru: (n?: string) => n ? `Здравствуйте, ${n}!` : 'Здравствуйте!', uz: (n?: string) => n ? `Assalomu alaykum, ${n}!` : 'Assalomu alaykum!', en: (n?: string) => n ? `Hi ${n},` : 'Hi,' },
   body: {
     ru: (sender?: string, exp?: string) => `У вас непрочитанное сообщение${sender ? ` от ${sender}` : ''}${exp ? ` по бронированию «${exp}»` : ''}.`,
-    uz: (sender?: string, exp?: string) => `Sizda o‘qilmagan xabar bor${sender ? `, ${sender} dan` : ''}${exp ? ` («${exp}» bron bo‘yicha)` : ''}.`,
+    uz: (sender?: string, exp?: string) => `Sizda öqilmagan xabar bor${sender ? `, ${sender} dan` : ''}${exp ? ` («${exp}» bron böyiça)` : ''}.`,
     en: (sender?: string, exp?: string) => `You have an unread message${sender ? ` from ${sender}` : ''}${exp ? ` about "${exp}"` : ''}.`,
   },
-  cta: { ru: 'Открыть переписку', uz: 'Suhbatni ochish', en: 'Open conversation' },
-  footer: { ru: 'Вы получили это письмо, потому что в чате бронирования есть непрочитанное сообщение.', uz: 'Bu xatni oldingiz, chunki bron chatida o‘qilmagan xabar bor.', en: "You're receiving this because there's an unread message in your booking chat." },
+  cta: { ru: 'Открыть переписку', uz: 'Suhbatni oçiş', en: 'Open conversation' },
+  footer: { ru: 'Вы получили это письмо, потому что в чате бронирования есть непрочитанное сообщение.', uz: 'Bu xatni oldingiz, çunki bron çatida öqilmagan xabar bor.', en: "You're receiving this because there's an unread message in your booking chat." },
   subjectWith: { ru: (s: string) => `Новое сообщение от ${s} — Hamroh`, uz: (s: string) => `${s} dan yangi xabar — Hamroh`, en: (s: string) => `New message from ${s} — Hamroh` },
   subjectNo: { ru: 'У вас новое сообщение — Hamroh', uz: 'Sizda yangi xabar bor — Hamroh', en: 'You have a new message — Hamroh' },
 }

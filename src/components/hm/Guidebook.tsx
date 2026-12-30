@@ -1,3 +1,4 @@
+import { Title, useTitle } from "./title";
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -46,6 +47,7 @@ export function Guidebook({ at, data, open, go, back, close, deep }: { at?: stri
   const shut = <Icon n="x" />;
   return (
     <Over>
+      <Title text={title} />
       <div id="lay" data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) home(); }}>
         <section key={inside ? "card" : listed ? "places" : "book"} className={`sheet ${inside ? `tv tc_ xpc ${kind === "fact" ? "xpf_" : ""}` : "tr_ xp_"}`} role="dialog" aria-modal="true" aria-label={title} aria-busy={wait} ref={box}>
           {inside ? (
@@ -77,7 +79,7 @@ function Main({ book, data, open, home }: { book: Book; data: HomeData; open: Op
         {book.cities.length ? <GuideMap book={book} openCity={(slug) => cab?.open({ page: "book", b: `city.${slug}` })} home={home} /> : null}
         <Mosaic facts={book.facts} />
         {book.questions.length ? <Questions book={book} tours={data.catalog.tours} open={open} scr={scr} /> : null}
-        {articles.length ? <div className="xq xpb hm-art"><h3>{t(lang, "articles")}</h3>{articles.map((a) => <CabLink key={a.slug} className="trh" to={{ page: "book", b: `art.${a.slug}` }}><Pic src={a.cover_url} name={a.title} lazy /><span><b>{a.title}</b></span><Icon n="go" /></CabLink>)}</div> : null}
+        {articles.length ? <div className="xq xpb hm-art"><h3>{t(lang, "articles")}</h3>{articles.map((a) => <CabLink key={a.slug} className="trh" to={{ page: "book", b: `art.${a.slug}` }}><Pic src={a.cover_url} name={say(a.title_i18n, lang) || a.title} lazy /><span><b>{say(a.title_i18n, lang) || a.title}</b></span><Icon n="go" /></CabLink>)}</div> : null}
       </div>
     </div>
   );
@@ -226,16 +228,17 @@ function StoryCard({ story: s, tours, open }: { story: Story; tours: Tour[]; ope
 function ArticleCard({ slug }: { slug: string }) {
   const { lang, w } = useWords();
   const [broken, setBroken] = useState(false);
-  const q = useArticle(slug), a = q.data;
+  const q = useArticle(slug), a = q.data, title = a ? say(a.title_i18n, lang) || a.title : "";
+  useTitle(title, 2);
   if (q.isPending) return <div className="hm-wait" aria-busy="true" />;
   if (!a) return <div className="tr0 hm-gone"><Obj n="aist" /><p>{q.isError ? w("loadError") : t(lang, "lost")}</p>{q.isError ? <button type="button" className="nB" onClick={() => void q.refetch()}>{w("retry")}</button> : null}</div>;
   const rich = (x: string) => x.split(/\*{1,2}([^*]+)\*{1,2}/).map((y, i) => (i % 2 ? <b key={i}>{y}</b> : y));
-  const lines = a.body_md.replace(/^#\s.*\n+/, "").split("\n").filter((l) => l.trim());
+  const lines = (say(a.body_i18n, lang) || a.body_md).replace(/^#\s.*\n+/, "").split("\n").filter((l) => l.trim());
   return (
     <>
       {a.cover_url && !broken ? <div className="xpi"><img src={a.cover_url} alt="" onError={() => setBroken(true)} /></div> : null}
       <div className="tci xpb hm-read">
-        <h2>{a.title}</h2>
+        <h2>{title}</h2>
         {a.published_at ? <small className="nt">{longDate(a.published_at.slice(0, 10), lang)} {a.published_at.slice(0, 4)}</small> : null}
         {lines.map((l, i) => (/^#+\s/.test(l) ? <h3 key={i}>{l.replace(/^#+\s*/, "")}</h3> : <p key={i}>{rich(l)}</p>))}
       </div>
@@ -250,6 +253,7 @@ function PlaceRun({ slug, data, open, go, back, home, box }: { slug: string; dat
   const items = run.map((x) => catalog.places.find((p) => p.slug === x)).filter((x) => x != null);
   const track = useRef<HTMLDivElement>(null), mine = useRef(""), settle = useRef(0);
   const [i, setCur] = useState(Math.max(0, items.findIndex((p) => p.slug === slug)));
+  useTitle(items[i]?.label);
   const jump = (n: number, how: ScrollBehavior) => { const el = track.current, slide = el?.children[n] as HTMLElement | undefined; if (el && slide) el.scrollTo({ left: slide.offsetLeft - (el.clientWidth - slide.offsetWidth) / 2, behavior: how }); };
   useLayoutEffect(() => {
     if (slug === mine.current) return;

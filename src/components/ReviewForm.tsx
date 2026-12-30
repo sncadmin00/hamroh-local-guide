@@ -12,24 +12,24 @@ import { useI18n, type Lang } from "@/lib/i18n";
 const MAX_PHOTOS = 6;
 
 const R: Record<string, Record<Lang, string>> = {
-  thanks: { en: "Thanks for your review!", ru: "Спасибо за отзыв", uz: "Sharhingiz uchun rahmat" },
-  max: { en: "You can attach up to 6 photos.", ru: "Можно добавить до 6 фото.", uz: "6 tagacha surat qo'shish mumkin." },
-  sign: { en: "Please sign in to upload photos.", ru: "Войдите, чтобы добавить фото.", uz: "Surat qo'shish uchun kiring." },
+  thanks: { en: "Thanks for your review!", ru: "Спасибо за отзыв", uz: "Şarhingiz uçun rahmat" },
+  max: { en: "You can attach up to 6 photos.", ru: "Можно добавить до 6 фото.", uz: "6 tagaça surat qöşiş mumkin." },
+  sign: { en: "Please sign in to upload photos.", ru: "Войдите, чтобы добавить фото.", uz: "Surat qöşiş uçun kiring." },
   notImage: { en: "not an image", ru: "это не фото", uz: "bu surat emas" },
-  big: { en: "max 15 MB", ru: "не больше 15 МБ", uz: "15 MB dan oshmasin" },
-  preview: { en: "could not open the photo", ru: "не удалось открыть фото", uz: "suratni ochib bo'lmadi" },
-  done: { en: "Review submitted", ru: "Отзыв отправлен", uz: "Sharh yuborildi" },
-  edit: { en: "Edit", ru: "Изменить", uz: "O'zgartirish" },
-  leave: { en: "Leave a review", ru: "Оставить отзыв", uz: "Sharh qoldirish" },
+  big: { en: "max 15 MB", ru: "не больше 15 МБ", uz: "15 MB dan oşmasin" },
+  preview: { en: "could not open the photo", ru: "не удалось открыть фото", uz: "suratni oçib bölmadi" },
+  done: { en: "Review submitted", ru: "Отзыв отправлен", uz: "Şarh yuborildi" },
+  edit: { en: "Edit", ru: "Изменить", uz: "Özgartiriş" },
+  leave: { en: "Leave a review", ru: "Оставить отзыв", uz: "Şarh qoldiriş" },
   rate: { en: "Rate your trip", ru: "Оцените тур", uz: "Turni baholang" },
   text: { en: "Share what made the experience great (optional)…", ru: "Что понравилось (необязательно)", uz: "Nima yoqdi (ixtiyoriy)" },
-  add: { en: "Add photos", ru: "Добавить фото", uz: "Surat qo'shish" },
-  remove: { en: "Remove photo", ru: "Убрать фото", uz: "Suratni olib tashlash" },
+  add: { en: "Add photos", ru: "Добавить фото", uz: "Surat qöşiş" },
+  remove: { en: "Remove photo", ru: "Убрать фото", uz: "Suratni olib taşlaş" },
   up: { en: "Uploading…", ru: "Загружаем…", uz: "Yuklanmoqda…" },
-  cancel: { en: "Cancel", ru: "Отмена", uz: "Bekor qilish" },
+  cancel: { en: "Cancel", ru: "Отмена", uz: "Bekor qiliş" },
   saving: { en: "Saving…", ru: "Сохраняем…", uz: "Saqlanmoqda…" },
-  update: { en: "Update review", ru: "Обновить отзыв", uz: "Sharhni yangilash" },
-  submit: { en: "Submit review", ru: "Отправить отзыв", uz: "Sharhni yuborish" },
+  update: { en: "Update review", ru: "Обновить отзыв", uz: "Şarhni yangilaş" },
+  submit: { en: "Submit review", ru: "Отправить отзыв", uz: "Şarhni yuboriş" },
 };
 
 type PhotoItem = {

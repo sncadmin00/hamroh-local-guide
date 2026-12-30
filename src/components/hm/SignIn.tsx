@@ -19,7 +19,7 @@ const T = {
   eBad: { en: "Wrong email or password.", ru: "Неверная почта или пароль.", uz: "Email yoki parol notöğri." },
   eTaken: { en: "This email already has an account. Sign in instead.", ru: "Эта почта уже зарегистрирована. Войдите.", uz: "Bu email allaqaçon röyxatdan ötgan. Kiring." },
   eConfirm: { en: "Confirm your email first: open the link we sent.", ru: "Сначала подтвердите почту: откройте ссылку из письма.", uz: "Avval emailni tasdiqlang: xatdagi havolani oçing." },
-  eShort: { en: "The password needs at least 6 characters, better a longer one.", ru: "Пароль слишком простой. Нужно не меньше 6 символов.", uz: "Parol juda oddiy. Kamida 6 ta belgi kerak." },
+  eShort: { en: "The password needs at least 8 characters, better a longer one.", ru: "Пароль слишком простой. Нужно не меньше 8 символов.", uz: "Parol juda oddiy. Kamida 8 ta belgi kerak." },
   eMany: { en: "Too many attempts. Try again in a few minutes.", ru: "Слишком много попыток. Попробуйте через несколько минут.", uz: "Urinişlar juda köp. Bir neça daqiqadan keyin urinib köring." },
   eAny: { en: "Could not sign in. Please try again.", ru: "Не получилось войти. Попробуйте ещё раз.", uz: "Kirib bölmadi. Qayta urinib köring." },
   eSame: { en: "Passwords do not match.", ru: "Пароли не совпадают.", uz: "Parollar mos emas." },
@@ -119,7 +119,7 @@ export function SignInPage({ redirect }: { redirect?: string }) {
       {form ? (
         <form className="fm uF" onSubmit={submit}>
           <input type="email" name="email" required autoFocus autoComplete="email" aria-label="Email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input type="password" name="password" required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} aria-label={t("Пароль")} placeholder={t("Пароль")} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input type="password" name="password" required minLength={mode === "up" ? 8 : undefined} autoComplete={mode === "in" ? "current-password" : "new-password"} aria-label={t("Пароль")} placeholder={t("Пароль")} value={password} onChange={(e) => setPassword(e.target.value)} />
           {mode === "up" ? <label className="hm-ck"><input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} /><span>{t("Присылать новые туры и советы")}</span></label> : null}
           {info ? <p className="nt" role="status">{info[lang]}</p> : null}
           {error ? <p className="g_w" role="alert">{error[lang]}</p> : null}
@@ -171,8 +171,8 @@ export function NewPasswordPage() {
       {ready === false ? <><p className="nt" role="alert">{T.eLink[lang]}</p><CabLink className="bt" to={{ page: "login" }} replace>{t("Вход")}</CabLink></>
         : done ? <p className="nt" role="status">{T.done[lang]}</p> : (
           <form className="fm uF" onSubmit={submit}>
-            <input type="password" required minLength={6} autoComplete="new-password" aria-label={t("Новый пароль")} placeholder={t("Новый пароль")} value={pw} onChange={(e) => setPw(e.target.value)} />
-            <input type="password" required minLength={6} autoComplete="new-password" aria-label={t("Повторите пароль")} placeholder={t("Повторите пароль")} value={pw2} onChange={(e) => setPw2(e.target.value)} />
+            <input type="password" required minLength={8} autoComplete="new-password" aria-label={t("Новый пароль")} placeholder={t("Новый пароль")} value={pw} onChange={(e) => setPw(e.target.value)} />
+            <input type="password" required minLength={8} autoComplete="new-password" aria-label={t("Повторите пароль")} placeholder={t("Повторите пароль")} value={pw2} onChange={(e) => setPw2(e.target.value)} />
             {error ? <p className="g_w" role="alert">{error[lang]}</p> : null}
             <button className="bt" disabled={busy || !ready}>{t("Сохранить")}</button>
           </form>

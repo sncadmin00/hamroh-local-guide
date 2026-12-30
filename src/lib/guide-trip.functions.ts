@@ -14,7 +14,7 @@ import { TRIP_BUCKET, readTripCode, tashkent, tripCode, tripPhotoPath } from "@/
 const UUID = z.string().uuid();
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const CODE = z.string().min(10).max(80);
-const TOUR = "slug, title, title_ru, title_uz, title_en, cover_url, meeting_point, meeting_lat, meeting_lng, highlights, highlights_ru, highlights_uz, highlights_en, wear, wear_ru, wear_uz, wear_en";
+const TOUR = "slug, title, title_ru, title_uz, title_en, cover_url, meeting_point, meeting_point_i18n, meeting_lat, meeting_lng, highlights, highlights_ru, highlights_uz, highlights_en, wear, wear_ru, wear_uz, wear_en";
 
 export type GuideText = { kind: "note" | "bring" | "words"; key: string; text: string };
 
@@ -133,7 +133,7 @@ async function photoUrl(bookingId: string): Promise<string | null> {
   return data?.signedUrl ?? null;
 }
 
-type TourText = { slug: string; title: string; title_ru: string | null; title_uz: string | null; title_en: string | null; cover_url: string | null; meeting_point: string | null; meeting_lat: number | null; meeting_lng: number | null; highlights: string[] | null; highlights_ru: string[] | null; highlights_uz: string[] | null; highlights_en: string[] | null; wear: string; wear_ru: string | null; wear_uz: string | null; wear_en: string | null };
+type TourText = { slug: string; title: string; title_ru: string | null; title_uz: string | null; title_en: string | null; cover_url: string | null; meeting_point: string | null; meeting_point_i18n: { [k: string]: string } | null; meeting_lat: number | null; meeting_lng: number | null; highlights: string[] | null; highlights_ru: string[] | null; highlights_uz: string[] | null; highlights_en: string[] | null; wear: string; wear_ru: string | null; wear_uz: string | null; wear_en: string | null };
 export type Trip = {
   id: string; state: "before" | "after" | "cancelled" | "moving"; guest: string; account: boolean; guests: number; language: string | null;
   date: string; time: string | null; minutes: number; experience: string; tour: TourText | null;

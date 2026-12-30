@@ -378,6 +378,12 @@ const S = {
   mapFind: ["Адрес или место", "Manzil yoki joy", "Address or place"], mapGo: ["Найти", "Topiş", "Find"], mapNone: ["Ничего не найдено", "Heç narsa topilmadi", "Nothing found"], mapClear: ["Убрать точку", "Nuqtani olib taşlaş", "Remove the point"],
 } as const;
 export type GuideWord = keyof typeof S;
+
+/** A reason picked from the list, in the traveller's language. The guide's own words stay as written. */
+export function presetReason(text: string, lang: "ru" | "uz" | "en"): string {
+  const hit = ([S.no1, S.no2, S.no3, S.cant1, S.cant2, S.cant3] as readonly (readonly string[])[]).find((w) => w.includes(text.trim()));
+  return hit?.[["ru", "uz", "en"].indexOf(lang)] ?? text;
+}
 const IX = { ru: 0, uz: 1, en: 2 } as const;
 export type Say = (key: GuideWord, x?: Record<string, string | number>) => string;
 export function useSay(): Say {

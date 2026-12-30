@@ -12,16 +12,16 @@ interface InviteEmailProps {
 }
 
 const T = {
-  preview: { ru: (s: string) => `Вас приглашают присоединиться к ${s}`, uz: (s: string) => `Sizni ${s} ga taklif qilishyapti`, en: (s: string) => `You're invited to join ${s}` },
-  heading: { ru: 'Вас пригласили', uz: 'Sizni taklif qilishdi', en: "You're invited" },
+  preview: { ru: (s: string) => `Вас приглашают присоединиться к ${s}`, uz: (s: string) => `Sizni ${s} ga taklif qilişyapti`, en: (s: string) => `You're invited to join ${s}` },
+  heading: { ru: 'Вас пригласили', uz: 'Sizni taklif qilişdi', en: "You're invited" },
   body: {
     ru: 'Вас приглашают присоединиться к',
-    uz: 'Sizni quyidagiga qo‘shilishga taklif qilishyapti:',
+    uz: 'Sizni quyidagiga qöşilişga taklif qilişyapti:',
     en: "You're invited to join",
   },
-  body2: { ru: '. Нажмите кнопку ниже, чтобы принять приглашение и создать аккаунт.', uz: '. Taklifni qabul qilish va hisob yaratish uchun quyidagi tugmani bosing.', en: '. Click the button below to accept the invitation and create an account.' },
-  cta: { ru: 'Принять приглашение', uz: 'Taklifni qabul qilish', en: 'Accept invitation' },
-  footer: { ru: 'Если вы не ожидали этого приглашения — можете проигнорировать письмо.', uz: 'Agar siz bu taklifni kutmagan bo‘lsangiz — xatni e’tiborsiz qoldirishingiz mumkin.', en: "If you weren't expecting this invitation, you can ignore this email." },
+  body2: { ru: '. Нажмите кнопку ниже, чтобы принять приглашение и создать аккаунт.', uz: '. Taklifni qabul qiliş va hisob yaratiş uçun quyidagi tugmani bosing.', en: '. Click the button below to accept the invitation and create an account.' },
+  cta: { ru: 'Принять приглашение', uz: 'Taklifni qabul qiliş', en: 'Accept invitation' },
+  footer: { ru: 'Если вы не ожидали этого приглашения — можете проигнорировать письмо.', uz: 'Agar siz bu taklifni kutmagan bölsangiz — xatni e’tiborsiz qoldirişingiz mumkin.', en: "If you weren't expecting this invitation, you can ignore this email." },
 }
 
 export const InviteEmail = ({ siteName, siteUrl, confirmationUrl, locale }: InviteEmailProps) => {

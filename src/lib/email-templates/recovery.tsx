@@ -11,15 +11,15 @@ interface RecoveryEmailProps {
 }
 
 const T = {
-  preview: { ru: (s: string) => `Сброс пароля для ${s}`, uz: (s: string) => `${s} uchun parolni tiklash`, en: (s: string) => `Reset your password for ${s}` },
-  heading: { ru: 'Сброс пароля', uz: 'Parolni tiklash', en: 'Reset password' },
+  preview: { ru: (s: string) => `Сброс пароля для ${s}`, uz: (s: string) => `${s} uçun parolni tiklaş`, en: (s: string) => `Reset your password for ${s}` },
+  heading: { ru: 'Сброс пароля', uz: 'Parolni tiklaş', en: 'Reset password' },
   body: {
     ru: (s: string) => `Мы получили запрос на сброс пароля для ${s}. Нажмите кнопку ниже, чтобы задать новый пароль.`,
-    uz: (s: string) => `${s} uchun parolni tiklash so‘rovini oldik. Yangi parol o‘rnatish uchun quyidagi tugmani bosing.`,
+    uz: (s: string) => `${s} uçun parolni tiklaş sörovini oldik. Yangi parol örnatiş uçun quyidagi tugmani bosing.`,
     en: (s: string) => `We received a password reset request for ${s}. Click the button below to set a new password.`,
   },
-  cta: { ru: 'Сбросить пароль', uz: 'Parolni tiklash', en: 'Reset password' },
-  footer: { ru: 'Если вы не запрашивали сброс пароля — проигнорируйте это письмо. Пароль останется прежним.', uz: 'Agar siz parolni tiklashni so‘ramagan bo‘lsangiz — bu xatni e’tiborsiz qoldiring. Parol o‘zgarmaydi.', en: "If you didn't request a password reset, ignore this email. Your password will stay the same." },
+  cta: { ru: 'Сбросить пароль', uz: 'Parolni tiklaş', en: 'Reset password' },
+  footer: { ru: 'Если вы не запрашивали сброс пароля — проигнорируйте это письмо. Пароль останется прежним.', uz: 'Agar siz parolni tiklaşni söramagan bölsangiz — bu xatni e’tiborsiz qoldiring. Parol özgarmaydi.', en: "If you didn't request a password reset, ignore this email. Your password will stay the same." },
 }
 
 export const RecoveryEmail = ({ siteName, confirmationUrl, locale }: RecoveryEmailProps) => {

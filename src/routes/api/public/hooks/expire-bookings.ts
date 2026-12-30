@@ -8,9 +8,11 @@ const APP_BASE_URL = 'https://hamrohim.com'
 
 const GONE = {
   ru: { title: 'Гид не ответил вовремя', text: 'Можно выбрать другой тур.' },
-  uz: { title: 'Gid o‘z vaqtida javob bermadi', text: 'Boshqa turni tanlashingiz mumkin.' },
+  uz: { title: 'Gid öz vaqtida javob bermadi', text: 'Boşqa turni tanlaşingiz mumkin.' },
   en: { title: 'The guide did not answer in time', text: 'You can choose another tour.' },
 }
+/** The guide did answer, with another time. */
+const UNANSWERED = { ru: 'Вы не ответили на новое время', uz: 'Yangi vaqtga javob bermadingiz', en: 'You did not answer the new time' }
 
 export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
   server: {
@@ -53,7 +55,7 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
 
         const { data: bookings, error } = await supabase
           .from('bookings')
-          .select('id, guide_id, customer_name, customer_email, customer_telegram_chat_id, experience, date, start_time, locale, slot_id, user_id')
+          .select('id, guide_id, customer_name, customer_email, customer_telegram_chat_id, experience, date, start_time, locale, slot_id, user_id, proposed_date')
           .eq('status', 'pending')
           .not('expires_at', 'is', null)
           .lte('expires_at', nowIso)
@@ -73,7 +75,7 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
               .update({
                 status: 'expired',
                 expired_at: nowIso,
-                cancellation_reason: 'Guide did not respond in time',
+                cancellation_reason: b.proposed_date ? 'Traveller did not answer the new time' : 'Guide did not respond in time',
               })
               .eq('id', b.id)
               .eq('status', 'pending')
@@ -95,7 +97,7 @@ export const Route = createFileRoute('/api/public/hooks/expire-bookings')({
               try {
                 const l = normalizeLocale(b.locale)
                 await sendNotice(b.customer_email as string, {
-                  title: GONE[l].title,
+                  title: b.proposed_date ? UNANSWERED[l] : GONE[l].title,
                   lines: [b.experience as string, dayTime(b.date as string, b.start_time as string | null), GONE[l].text],
                   url: `${APP_BASE_URL}/tours`,
                   locale: l,

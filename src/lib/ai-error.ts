@@ -1,4 +1,4 @@
-const T = { en: "The AI limit for today is used up. Try again tomorrow.", ru: "Лимит ИИ на сегодня исчерпан. Попробуйте завтра.", uz: "Bugungi AI limiti tugadi. Ertaga urinib ko'ring." };
+const T = { en: "The AI limit for today is used up. Try again tomorrow.", ru: "Лимит ИИ на сегодня исчерпан. Попробуйте завтра.", uz: "Bugungi AI limiti tugadi. Ertaga urinib köring." };
 
 /** The limit code becomes a short text, everything else stays as it came. */
 export function aiError(e: unknown, lang: keyof typeof T, other = ""): string {

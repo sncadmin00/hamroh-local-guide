@@ -56,7 +56,7 @@ function readRow(s: Section, r: Rec | null): Rec {
       const w: Words = f.store === "json" ? { ...(r?.[f.k] ?? {}) } : Object.fromEntries(LANGUAGES.map((k) => [k, flat(r?.[`${f.k}_${k}`])]));
       if (r && !LANGUAGES.some((k) => w[k])) w.ru = flat(r[f.base ?? f.k]);
       d[f.k] = w;
-    } else if (f.type === "date") d[f.k] = r?.[f.k] ? String(r[f.k]).slice(0, 10) : "";
+    } else if (f.type === "date") d[f.k] = r?.[f.k] ? new Date(Date.parse(String(r[f.k])) + 5 * 3600000).toISOString().slice(0, 10) : "";
     else d[f.k] = r ? (f.type === "num" && r[f.k] != null ? String(r[f.k]) : lines ? flat(r[f.k]) : r[f.k] ?? (f.type === "many" ? [] : f.type === "per" ? {} : null)) : f.type === "many" ? [] : f.type === "per" ? {} : null;
   }
   return d;
@@ -75,7 +75,8 @@ function writeRow(s: Section, d: Rec, r: Rec | null): Rec {
       }
     } else if (f.type === "lines") out[f.k] = cut(d[f.k] ?? "");
     else if (f.type === "num") { if (d[f.k] != null || f.nil) out[f.k] = d[f.k]; }
-    else if (f.type === "one" || f.type === "date" || f.type === "time") out[f.k] = d[f.k] || (d[f.k] === 0 ? 0 : null);
+    else if (f.type === "date") out[f.k] = d[f.k] ? `${d[f.k]}T23:59:59+05:00` : null; // through the end of that day in Tashkent
+    else if (f.type === "one" || f.type === "time") out[f.k] = d[f.k] || (d[f.k] === 0 ? 0 : null);
     else if (typeof d[f.k] === "string" || d[f.k] == null) out[f.k] = String(d[f.k] ?? "").trim() || (f.nil ? null : "");
     else out[f.k] = d[f.k];
   }

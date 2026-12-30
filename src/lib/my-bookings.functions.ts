@@ -6,7 +6,7 @@ import { cancelAsClient } from "@/lib/cancel-booking.server";
 import { answerProposal } from "@/lib/proposal.server";
 import { TRIP_BUCKET, tashkent, tripCode, tripPhotoPath } from "@/lib/guide-trip.server";
 
-const TOUR = "slug, title, title_ru, title_uz, title_en, cover_url, meeting_point, meeting_lat, meeting_lng, cities(slug)";
+const TOUR = "slug, title, title_ru, title_uz, title_en, cover_url, meeting_point, meeting_point_i18n, meeting_lat, meeting_lng, cities(slug)";
 
 // Loaded with the admin client and filtered by the signed-in user, so a trip keeps its tour and guide even if they are hidden later.
 export const listMyBookings = createServerFn({ method: "GET" })
@@ -74,7 +74,7 @@ export const listMyBookings = createServerFn({ method: "GET" })
 
 type MyTripTour = {
   slug: string; title: string; title_ru: string | null; title_uz: string | null; title_en: string | null;
-  cover_url: string | null; meeting_point: string | null; meeting_lat: number | null; meeting_lng: number | null;
+  cover_url: string | null; meeting_point: string | null; meeting_point_i18n: { [k: string]: string } | null; meeting_lat: number | null; meeting_lng: number | null;
 };
 export type MyTrip = Awaited<ReturnType<typeof listMyBookings>>[number];
 

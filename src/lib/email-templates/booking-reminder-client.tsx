@@ -21,11 +21,11 @@ const T = {
   greet: { ru: (n?: string) => n ? `Здравствуйте, ${n}!` : 'Здравствуйте!', uz: (n?: string) => n ? `Assalomu alaykum, ${n}!` : 'Assalomu alaykum!', en: (n?: string) => n ? `Hi ${n},` : 'Hi,' },
   intro: { ru: 'Напоминаем о вашем туре с Hamroh.', uz: 'Hamroh bilan sayohatingizni eslatamiz.', en: 'A quick reminder about your Hamroh tour.' },
   experience: { ru: 'Опыт', uz: 'Sayohat', en: 'Experience' },
-  guide: { ru: 'Гид', uz: 'Yo‘lboshchi', en: 'Guide' },
-  when: { ru: 'Когда', uz: 'Qachon', en: 'When' },
-  at: { ru: 'в', uz: 'da', en: 'at' },
-  cta: { ru: 'Открыть бронирование', uz: 'Bronni ochish', en: 'Open booking' },
-  footer: { ru: 'Если планы изменились — свяжитесь с гидом через чат бронирования.', uz: 'Rejalar o‘zgargan bo‘lsa, yo‘lboshchi bilan bron chatida bog‘laning.', en: 'Plans changed? Reach out to your guide via the booking chat.' },
+  guide: { ru: 'Гид', uz: 'Gid', en: 'Guide' },
+  when: { ru: 'Когда', uz: 'Qaçon', en: 'When' },
+  at: { ru: 'в', uz: 'soat', en: 'at' },
+  cta: { ru: 'Открыть бронирование', uz: 'Bronni oçiş', en: 'Open booking' },
+  footer: { ru: 'Если планы изменились — свяжитесь с гидом через чат бронирования.', uz: 'Rejalar özgargan bölsa, gid bilan bron çatida boğlaning.', en: 'Plans changed? Reach out to your guide via the booking chat.' },
   subject: { ru: 'Напоминание: ваш тур завтра — Hamroh', uz: 'Eslatma: sayohatingiz ertaga — Hamroh', en: 'Reminder: your tour is tomorrow — Hamroh' },
 }
 

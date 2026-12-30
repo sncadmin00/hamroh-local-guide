@@ -4,7 +4,7 @@ import type { L } from "./shared";
 import "./meet-map.css";
 
 const T = {
-  open: { en: "Open the meeting place on a map", ru: "Открыть место встречи на карте", uz: "Uchrashuv joyini xaritada ochish" },
+  open: { en: "Open the meeting place on a map", ru: "Открыть место встречи на карте", uz: "Uçraşuv joyini xaritada oçiş" },
   google: { en: "Google Maps", ru: "Google Карты", uz: "Google Xarita" },
   yandex: { en: "Yandex Maps", ru: "Яндекс Карты", uz: "Yandex Xarita" },
 } satisfies Record<string, L>;

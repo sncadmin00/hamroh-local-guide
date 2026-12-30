@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
 import { normalizeLocale } from "@/lib/email-templates/_i18n";
+import { presetReason } from "@/components/hm/guide-words";
 import { bookingDetailsText, sendTelegramMessage } from "@/lib/telegram-notifications.server";
 import { createNotification } from "@/lib/notifications.server";
 import { mirrorBookingToGoogle } from "@/lib/google-calendar.server";
@@ -22,14 +23,16 @@ const APP_BASE_URL = "https://hamrohim.com";
 async function loadForAnswer(id: string, userId: string) {
   const [{ data, error }, { data: admin }] = await Promise.all([
     supabaseAdmin.from("bookings")
-      .select("id, status, customer_email, customer_telegram_chat_id, customer_name, experience, date, start_time, duration_minutes, locale, guide_id, user_id, guides(name, user_id)")
+      .select("id, status, customer_email, customer_telegram_chat_id, customer_name, experience, date, start_time, duration_minutes, locale, guide_id, user_id, expires_at, guides(name, user_id)")
       .eq("id", id).maybeSingle(),
     supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
   ]);
   if (error) throw new Error(error.message);
   const guide = data?.guides as unknown as { name: string; user_id: string | null } | null;
   if (!data || (guide?.user_id !== userId && !admin)) throw new Error("Booking not found");
-  return { ...data, guide, isAdmin: !!admin && guide?.user_id !== userId };
+  const isAdmin = !!admin && guide?.user_id !== userId;
+  // The deadline holds even while the expiry job has not closed the request yet.
+  return { ...data, guide, isAdmin, late: !isAdmin && data.status === "pending" && !!data.expires_at && Date.parse(data.expires_at) <= Date.now() };
 }
 
 
@@ -206,7 +209,11 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
     if ((data.status === "confirmed" ? prior.status === "pending" : prior.status === "confirmed") && !prior.isAdmin && tashkent(prior.date, prior.start_time ?? "23:59") <= Date.now()) {
       throw new Error("NOT_CHANGED");
     }
-    const reason = data.reason ? maskContacts(data.reason) : undefined;
+    if (data.status === "confirmed" && prior.late) throw new Error("NOT_CHANGED");
+    // An old page may still offer to decline a request that is confirmed by now.
+    if (!(data.status === "declined" ? ["pending"] : ["pending", "confirmed"]).includes(prior.status)) throw new Error("NOT_CHANGED");
+    const locale = normalizeLocale(prior.locale);
+    const reason = data.reason ? presetReason(maskContacts(data.reason), locale) : undefined;
 
     const update: { status: typeof data.status; cancellation_reason?: string | null; cancelled_by?: string } = {
       status: data.status,
@@ -218,7 +225,7 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
       .from("bookings")
       .update(update)
       .eq("id", data.id)
-      .in("status", ["pending", "confirmed"])
+      .eq("status", prior.status)
       .select("id");
     if (error) throw new Error(error.message);
     if (!changed?.length) throw new Error("NOT_CHANGED");
@@ -244,7 +251,8 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
               bookingUrl: `${APP_BASE_URL}/my-bookings`,
               pdfUrl,
               status: data.status,
-              locale: normalizeLocale(prior.locale),
+              byHamroh: prior.isAdmin,
+              locale,
             },
             idempotencyKey: `booking-status-${data.id}-${data.status}`,
           });
@@ -313,6 +321,7 @@ export const proposeBookingTime = createServerFn({ method: "POST" })
     if (!["pending", "confirmed"].includes(prior.status as string)) {
       throw new Error("Cannot propose new time for this booking");
     }
+    if (prior.late) throw new Error("NOT_CHANGED");
 
     if (tashkent(data.date, data.time) <= Date.now()) throw new Error("PAST_TIME");
     const own = await loadGuideTime(prior.guide_id, data.date, data.date, data.id);

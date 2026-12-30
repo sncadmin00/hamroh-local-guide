@@ -4,29 +4,29 @@ import { sum } from "@/lib/money";
 
 export type L = Record<Lang, string>;
 
-const VERIFIED: L = { en: "We checked every guide ourselves", ru: "Каждого гида мы проверили сами", uz: "Har bir hamrohni o'zimiz tekshirdik" };
+const VERIFIED: L = { en: "We checked every guide ourselves", ru: "Каждого гида мы проверили сами", uz: "Har bir hamrohni özimiz tekşirdik" };
 
 const CHECKS: L[] = [
-  { en: "Identity confirmed", ru: "Личность подтверждена", uz: "Shaxsi tasdiqlangan" },
-  { en: "Guide certificate checked in the registry", ru: "Сертификат гида проверен по реестру", uz: "Gid sertifikati reyestr bo'yicha tekshirilgan" },
-  { en: "Trial tour taken together with us", ru: "Пробный тур пройден вместе с нами", uz: "Sinov turi biz bilan birga o'tkazilgan" },
+  { en: "Identity confirmed", ru: "Личность подтверждена", uz: "Şaxsi tasdiqlangan" },
+  { en: "Guide certificate checked in the registry", ru: "Сертификат гида проверен по реестру", uz: "Gid sertifikati reyestr böyiça tekşirilgan" },
+  { en: "Trial tour taken together with us", ru: "Пробный тур пройден вместе с нами", uz: "Sinov turi biz bilan birga ötkazilgan" },
 ];
 
 // City names per language. `go` is the feed heading. New cities fall back to the DB name.
 export const CITY: Record<string, { name: L; go: L; img: string; d: string; m: string }> = {
   samarkand: {
     name: { en: "Samarkand", ru: "Самарканд", uz: "Samarqand" },
-    go: { en: "Where to go in Samarkand", ru: "Куда пойти в Самарканде", uz: "Samarqandda qayerga borish" },
+    go: { en: "Where to go in Samarkand", ru: "Куда пойти в Самарканде", uz: "Samarqandda qayerga boriş" },
     img: "/hm/gb/regday.webp", d: "50% 50%", m: "50% 50%",
   },
   bukhara: {
     name: { en: "Bukhara", ru: "Бухара", uz: "Buxoro" },
-    go: { en: "Where to go in Bukhara", ru: "Куда пойти в Бухаре", uz: "Buxoroda qayerga borish" },
+    go: { en: "Where to go in Bukhara", ru: "Куда пойти в Бухаре", uz: "Buxoroda qayerga boriş" },
     img: "/hm/gb/kalyan.webp", d: "50% 50%", m: "50% 50%",
   },
   tashkent: {
-    name: { en: "Tashkent", ru: "Ташкент", uz: "Toshkent" },
-    go: { en: "Where to go in Tashkent", ru: "Куда пойти в Ташкенте", uz: "Toshkentda qayerga borish" },
+    name: { en: "Tashkent", ru: "Ташкент", uz: "Toşkent" },
+    go: { en: "Where to go in Tashkent", ru: "Куда пойти в Ташкенте", uz: "Toşkentda qayerga boriş" },
     img: "/hm/gb/minor.webp", d: "50% 50%", m: "50% 50%",
   },
 };

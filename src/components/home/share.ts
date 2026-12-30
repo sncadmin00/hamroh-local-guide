@@ -2,9 +2,10 @@ import { toast } from "sonner";
 import type { Lang } from "@/lib/i18n";
 import { dayName, hm, people, type Booking } from "./cabinet-parts";
 import type { L } from "./shared";
+import { uzText } from "@/lib/uz-letters";
 
 const COPIED: L = { en: "Copied. Paste it into a chat", ru: "Скопировано. Вставьте в переписку", uz: "Nusxa olindi. Suhbatga joylang" };
-const COPY_FAILED: L = { en: "Could not copy", ru: "Не удалось скопировать", uz: "Nusxa olib bo'lmadi" };
+const COPY_FAILED: L = { en: "Could not copy", ru: "Не удалось скопировать", uz: "Nusxa olib bölmadi" };
 
 export const site = () => (typeof window === "undefined" ? "https://hamrohim.com" : window.location.origin);
 
@@ -40,7 +41,7 @@ export const langOf = (language: string | null | undefined): Lang => (/^(russian
 
 /** Bookings keep the tour name with its language, "Old city (English)". */
 export const plain = (experience: string) => experience.replace(/ \([A-Z][a-z]+\)$/, "");
-export const titleOf = (t: { title: string; title_ru?: string | null; title_uz?: string | null; title_en?: string | null } | null | undefined, lang: Lang, fallback = "") => t?.[`title_${lang}`] || t?.title || plain(fallback);
+export const titleOf = (t: { title: string; title_ru?: string | null; title_uz?: string | null; title_en?: string | null } | null | undefined, lang: Lang, fallback = "") => (lang === "uz" && t?.title_uz ? uzText(t.title_uz, [t.title_en]) : t?.[`title_${lang}`]) || t?.title || plain(fallback);
 
 export const mapUrl = (t: { meeting_point: string | null; meeting_lat: number | null; meeting_lng: number | null } | null | undefined) =>
   t?.meeting_lat != null && t.meeting_lng != null ? `https://www.google.com/maps/search/?api=1&query=${t.meeting_lat},${t.meeting_lng}`
@@ -48,10 +49,10 @@ export const mapUrl = (t: { meeting_point: string | null; meeting_lat: number | 
 
 export const inviteText = (b: Booking, lang: Lang) => {
   const when = `${dayName(b.date, lang)}${b.start_time ? `, ${hm(b.start_time)}` : ""}`, name = b.customer_name.trim().split(/\s+/)[0];
-  return { ru: `${name}, до встречи ${when}. Всё о нашем туре здесь:`, uz: `${name}, ${when} da ko'rishguncha. Tur haqida hammasi shu yerda:`, en: `${name}, see you on ${when}. Everything about our tour is here:` }[lang];
+  return { ru: `${name}, до встречи ${when}. Всё о нашем туре здесь:`, uz: `${name}, ${when} da körişgunça. Tur haqida hammasi şu yerda:`, en: `${name}, see you on ${when}. Everything about our tour is here:` }[lang];
 };
 /** For a driver or a restaurant: no price, no tourist name or contacts. */
 export const placeText = (b: Booking, lang: Lang) => {
-  const t = b.tours, meet = { ru: "Встреча", uz: "Uchrashuv", en: "Meeting point" }[lang];
+  const t = b.tours, meet = { ru: "Встреча", uz: "Uçraşuv", en: "Meeting point" }[lang];
   return [`${dayName(b.date, lang)}${b.start_time ? `, ${hm(b.start_time)}` : ""}`, people(b.guests, lang), t?.meeting_point ? `${meet}: ${t.meeting_point}` : "", (t && mapUrl(t)) ?? ""].filter(Boolean).join("\n");
 };

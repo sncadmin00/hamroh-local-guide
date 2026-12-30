@@ -13,6 +13,7 @@ import type {
 
 export const Route = createFileRoute("/spotlight/$id")({
   loader: async ({ params }) => {
+    if (!/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(params.id)) throw notFound();
     const res = (await getSpotlightById({ data: { id: params.id } })) as {
       spotlight: SpotlightRow | null;
       guide: SpotlightGuideRef | null;

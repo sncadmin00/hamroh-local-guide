@@ -37,7 +37,6 @@ export const startsAt = (t: Tour, lang: Lang) => (t.free?.times.length ? word(la
 /** `pick`: straight to choosing the day. */
 export type Open = (to: { tour?: Tour; guide?: { slug: string }; day?: string; time?: string; pick?: boolean }) => void;
 
-const OWN: Record<string, string> = { Russian: "Русский", English: "English", Uzbek: "Özbekça", German: "Deutsch", French: "Français", Spanish: "Español", Italian: "Italiano", Korean: "한국어", Japanese: "日本語", Chinese: "中文", Turkish: "Türkçe", Arabic: "العربية" };
 const score = (n: number, lang: Lang) => n.toFixed(1).replace(".", lang === "en" ? "." : ",");
 const WEEK2: Record<Lang, string[]> = { ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], uz: ["Du", "Se", "Ço", "Pa", "Ju", "Şa", "Ya"], en: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] };
 
@@ -46,7 +45,7 @@ export function TourCard({ tour: t, days, wish, open }: { tour: Tour; days?: str
   const { lang, w } = useWords();
   const share = useShareTour(t.row, t.row.guides ?? null);
   const go = soft(() => open({ tour: t })), who = soft(() => open({ guide: t.guide })), face = `/guides/${t.guide.slug}`;
-  const week = weekOf(t), times = t.free?.times ?? [], langs = sortLangs(t.langs).map((l) => OWN[l] ?? cap(languageName(l, lang)));
+  const week = weekOf(t), times = t.free?.times ?? [], langs = sortLangs(t.langs).map((l, i) => (i ? languageName(l, lang) : cap(languageName(l, lang))));
   const chip = (day: string, time: string | undefined, text: string) => (
     <button key={day + (time ?? "")} type="button" aria-label={w("freeAt", [shortDate(day, lang), time && hm(time)].filter(Boolean).join(", "))} onClick={() => open({ tour: t, day, time, pick: true })}>{text}</button>
   );

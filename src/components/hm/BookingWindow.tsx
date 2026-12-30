@@ -1,3 +1,4 @@
+import { meetingPlace } from "@/lib/meeting-place";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -103,7 +104,7 @@ export function BookingPage({ b, data: { catalog, mine }, open }: Room & { b: My
                 {b.code ? <CabLink className="nB" to={{ page: "trip", b: b.id, w: "memory" }}><Icon n="img" />{w("memory")}</CabLink> : null}
               </div>
             ) : !off && b.tour?.meeting_point ? (
-              <div className="bm"><div className="hm-map" inert><MeetMap lat={b.tour.meeting_lat} lng={b.tour.meeting_lng} lang={lang} /></div><span><Icon n="pin" /><b>{b.tour.meeting_point}</b></span><CabLink className="hit" to={{ page: "trip", b: b.id, w: "map" }} label={`${w("meeting")}: ${b.tour.meeting_point}`}>{null}</CabLink></div>
+              <div className="bm"><div className="hm-map" inert><MeetMap lat={b.tour.meeting_lat} lng={b.tour.meeting_lng} lang={lang} /></div><span><Icon n="pin" /><b>{meetingPlace(b.tour, lang)}</b></span><CabLink className="hit" to={{ page: "trip", b: b.id, w: "map" }} label={`${w("meeting")}: ${b.tour.meeting_point}`}>{null}</CabLink></div>
             ) : null}
             <div className="tcf">
               {line ? <p><Icon n="clk" />{line}</p> : null}
@@ -163,7 +164,7 @@ export function MapPage({ b }: { b: MyTrip }) {
       {pin ? <div className="tcm" aria-hidden="true" inert><MeetMap lat={t.meeting_lat} lng={t.meeting_lng} lang={lang} /></div> : null}
       <div className="tci">
         <small className="nt">{[whenOf(b, lang), first(b.guide.name)].join(", ")}</small>
-        <h2>{cap(t?.meeting_point || w("meeting"))}</h2>
+        <h2>{cap(meetingPlace(t, lang) || w("meeting"))}</h2>
         {google ? <a className="bt" href={google} target="_blank" rel="noopener noreferrer">{c("google")}</a> : null}
         {google ? <a className="bt s" href={yandex} target="_blank" rel="noopener noreferrer">{c("yandex")}</a> : null}
         {pin ? <p className="cr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></p> : null}

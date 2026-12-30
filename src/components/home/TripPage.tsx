@@ -1,3 +1,4 @@
+import { meetingPlace } from "@/lib/meeting-place";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -50,12 +51,12 @@ const left = (date: string, lang: Lang) => {
   return { ru, uz: `${n} kun qoldi`, en: `In ${n} days` }[lang];
 };
 
-const ics = (t: Trip, title: string) => {
+const ics = (t: Trip, title: string, lang: Lang) => {
   const esc = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n"), z = (ms: number) => `${new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, "")}Z`;
   const s = Date.parse(`${t.date}T${t.time ?? "00:00"}:00+05:00`), d = t.date.replace(/-/g, "");
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hamroh//Trip", "BEGIN:VEVENT", `UID:${t.id}@hamrohim.com`, `DTSTAMP:${z(Date.now())}`,
     ...(t.time ? [`DTSTART:${z(s)}`, `DTEND:${z(s + t.minutes * 60000)}`] : [`DTSTART;VALUE=DATE:${d}`]),
-    `SUMMARY:${esc(title)}`, ...(t.tour?.meeting_point ? [`LOCATION:${esc(t.tour.meeting_point)}`] : []), `DESCRIPTION:${esc(`${firstName(t.guide.name)}, Hamroh`)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    `SUMMARY:${esc(title)}`, ...(t.tour?.meeting_point ? [`LOCATION:${esc(meetingPlace(t.tour, lang))}`] : []), `DESCRIPTION:${esc(`${firstName(t.guide.name)}, Hamroh`)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 };
 
 /** White over a photo, teal on the light parts. */
@@ -91,11 +92,11 @@ function Before({ t, lang }: { t: Trip; lang: Lang }) {
       <main>
         <section className="tp-g"><Photo src={t.guide.photo_url} name={t.guide.name} /><div><h2>{T.iam[lang]} {name}</h2><p>{people(t.guests, lang)}{t.language ? `. ${T.speak[lang]} ${languageName(t.language, lang)}` : ""}</p></div></section>
         <div>
-          {t.tour?.meeting_point || t.tour?.meeting_lat ? <section className="tp-r"><h2>{T.meet[lang]}</h2>{t.tour.meeting_point ? <p>{t.tour.meeting_point}</p> : null}<MeetMap lat={t.tour?.meeting_lat} lng={t.tour?.meeting_lng} lang={lang} /></section> : null}
+          {t.tour?.meeting_point || t.tour?.meeting_lat ? <section className="tp-r"><h2>{T.meet[lang]}</h2>{t.tour.meeting_point ? <p>{meetingPlace(t.tour, lang)}</p> : null}<MeetMap lat={t.tour?.meeting_lat} lng={t.tour?.meeting_lng} lang={lang} /></section> : null}
           {wear ? <section className="tp-r"><h2>{T.wear[lang]}</h2><p>{wear}</p></section> : null}
           {t.bring ? <section className="tp-r"><h2>{T.bring[lang]}</h2><p>{t.bring}</p></section> : null}
           <div className="tp-b">
-            <button type="button" className="tp-btn" onClick={() => download(new Blob([ics(t, title)], { type: "text/calendar;charset=utf-8" }), "hamroh.ics")}>{T.ics[lang]}</button>
+            <button type="button" className="tp-btn" onClick={() => download(new Blob([ics(t, title, lang)], { type: "text/calendar;charset=utf-8" }), "hamroh.ics")}>{T.ics[lang]}</button>
             {t.account ? <Link to="/messages/$bookingId" params={{ bookingId: t.id }} className="tp-btn ln">{T.write[lang]}</Link> : null}
           </div>
         </div>

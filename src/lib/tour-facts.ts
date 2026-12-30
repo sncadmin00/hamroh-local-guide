@@ -278,8 +278,8 @@ type Lang = "ru" | "uz" | "en";
 export const langOf = (s: string): Lang | null => (/[а-яё]/i.test(s) ? "ru" : !/[a-z]{2}/i.test(s) ? null : /(?:^|[^\p{L}])(?:the|and|my|i|with|of|in|to|for|have|show|walks?|tours?)(?!\p{L}|['’ʻ‘`])/iu.test(s) ? "en" : "uz");
 /** A category in the three languages and the words it is recognised by. */
 const THEMES: [RegExp, RegExp, Record<Lang, string>][] = [
-  [/walk/i, /прогул|пеш|sayr|piyoda|walk/, { ru: "пешие прогулки", uz: "piyoda sayrlar", en: "city walks" }], [/craft|bazaar/i, /ремес|базар|hunarmand|bozor|craft|bazaar/, { ru: "ремёсла и базары", uz: "hunarmandchilik va bozorlar", en: "crafts and bazaars" }],
-  [/mountain|nature|hik/i, /гор[ыан]|природ|toğ|tabiat|mountain|nature/, { ru: "горы и природа", uz: "tog' va tabiat", en: "mountains and nature" }], [/histor|old/i, /истор|стар|tarix|eski|histor|old/, { ru: "старый город и история", uz: "eski shahar va tarix", en: "old city and history" }],
+  [/walk/i, /прогул|пеш|sayr|piyoda|walk/, { ru: "пешие прогулки", uz: "piyoda sayrlar", en: "city walks" }], [/craft|bazaar/i, /ремес|базар|hunarmand|bozor|craft|bazaar/, { ru: "ремёсла и базары", uz: "hunarmandçilik va bozorlar", en: "crafts and bazaars" }],
+  [/mountain|nature|hik/i, /гор[ыан]|природ|toğ|tabiat|mountain|nature/, { ru: "горы и природа", uz: "toğ va tabiat", en: "mountains and nature" }], [/histor|old/i, /истор|стар|tarix|eski|histor|old/, { ru: "старый город и история", uz: "eski şahar va tarix", en: "old city and history" }],
   [/gastro|food/i, /гастро|еда|еды|кухн|gastro|taom|ovqat|food/, { ru: "еда", uz: "gastronomik turlar", en: "food" }], [/photo/i, /фото|foto|photo/, { ru: "фототуры", uz: "fototurlar", en: "photo tours" }], [/cultur|art/i, /культур|искусств|madani|sanat|cultur|(?:^| )art/, { ru: "культура и искусство", uz: "madaniyat va san'at", en: "culture and art" }],
 ];
 const tongue = (l: string) => { const k = Object.keys(TONGUES).find((v) => v.toLowerCase() === l.trim().toLowerCase() || words(TONGUES[v]!).includes(norm(l.trim()))); return k ? { en: k, forms: TONGUES[k]!.split(" ") } : null; };
@@ -299,19 +299,19 @@ export function completeAbout(a: AboutAnswers, text: string, cities: string[] = 
   const latin = cities.filter((c) => !/[а-я]/i.test(c)), city = (L === "ru" ? cities.find((c) => /[а-я]/i.test(c)) : L === "uz" ? latin[latin.length - 1] : latin[0]) ?? a.city;
   const add: [number, string][] = [], name = a.name.trim();
   const noName = !!name && !words(name).some((w) => words(s).includes(w)), noCity = !!a.city && ![a.city, ...cities].some((c) => c && words(c).every((q) => words(s).some((w) => w.startsWith(q.length > 4 ? q.slice(0, -1) : q))));
-  const work = say({ ru: `аботаю в городе ${city}`, uz: `${city} shahrida ishlayman`, en: ` work in ${city}` });
+  const work = say({ ru: `аботаю в городе ${city}`, uz: `${city} şahrida işlayman`, en: ` work in ${city}` });
   if (noName) add.push([0, say({ ru: `Меня зовут ${name}`, uz: `Mening ismim ${name}`, en: `My name is ${name}` }) + (noCity ? say({ ru: `, р${work}`, uz: `, ${work}`, en: ` and I${work}` }) : "") + "."]);
   else if (noCity) add.push([1, say({ ru: `Р${work}.`, uz: `${work}.`, en: `I${work}.` })]);
   const y = String(a.years).trim(), n = Number(y.match(/\d+/)?.[0]);
   const told = kept.some((v) => numbersIn(v).some((q) => q.value === n) && /лет|год|стаж|опыт|yil|tajriba|year/.test(norm(v)));
   if (n > 0 && !told) {
     const bare = !/\p{L}/u.test(y);
-    add.push([2, say({ ru: `Опыт работы: ${y}${bare ? ` ${yearsWord(n)}` : ""}.`, uz: `Ish tajribam: ${y}${bare ? " yil" : ""}.`, en: bare ? `I have ${y} ${y === "1" ? "year" : "years"} of experience.` : `Experience: ${y}.` })]);
+    add.push([2, say({ ru: `Опыт работы: ${y}${bare ? ` ${yearsWord(n)}` : ""}.`, uz: `Iş tajribam: ${y}${bare ? " yil" : ""}.`, en: bare ? `I have ${y} ${y === "1" ? "year" : "years"} of experience.` : `Experience: ${y}.` })]);
   }
   const lost = a.languages.filter((l) => { const t = tongue(l); return ![l, ...(t ? [t.en, ...t.forms] : [])].some((f) => saidWord(facts, f)); });
   if (lost.length) {
     const t = lost.map(tongue), some = lost.length < a.languages.length;
-    add.push([3, t.every((v) => v) ? say({ ru: `Говорю ${some ? "также " : ""}на ${listed(t.map((v) => v!.forms[1]!), "и")}.`, uz: `${listed(t.map((v) => v!.forms[2]!), "va").replace(/^./, (c) => c.toUpperCase())} ${lost.length > 1 ? "tillarida" : "tilida"}${some ? " ham" : ""} gaplashaman.`, en: `I ${some ? "also " : ""}speak ${listed(t.map((v) => v!.en), "and")}.` }) : `${say({ ru: "Языки", uz: "Tillar", en: "Languages" })}: ${lost.join(", ")}.`]);
+    add.push([3, t.every((v) => v) ? say({ ru: `Говорю ${some ? "также " : ""}на ${listed(t.map((v) => v!.forms[1]!), "и")}.`, uz: `${listed(t.map((v) => v!.forms[2]!), "va").replace(/^./, (c) => c.toUpperCase())} ${lost.length > 1 ? "tillarida" : "tilida"}${some ? " ham" : ""} gaplaşaman.`, en: `I ${some ? "also " : ""}speak ${listed(t.map((v) => v!.en), "and")}.` }) : `${say({ ru: "Языки", uz: "Tillar", en: "Languages" })}: ${lost.join(", ")}.`]);
   }
   const themes = [...new Set(a.specializations.flatMap((c) => { const t = THEMES.find(([k]) => k.test(c)); return t ? (t[1].test(facts) ? [] : [t[2][L]]) : L === "en" && share(facts, c) < 0.6 ? [c] : []; }))];
   if (themes.length) add.push([4, `${say({ ru: "Темы туров", uz: "Turlar mavzusi", en: "Tour topics" })}: ${themes.join(", ")}.`]);

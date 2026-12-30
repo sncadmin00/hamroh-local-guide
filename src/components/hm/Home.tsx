@@ -183,7 +183,7 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       ) : null}
       {dayRow}
       {kindRow}
-      {tags.length || s.tourOrder || s.guideOrder ? <div className="fX"><div className="nTg" role="group" aria-label={w("filtersOn")}>{tags.map((t) => <button key={t.key} type="button" aria-label={w("removeFilter", t.text)} onClick={t.off}>#{t.text}<Icon n="x" /></button>)}</div><button type="button" onClick={dropped}>{w("reset")}</button></div> : null}
+      {tags.length || (guides ? s.guideOrder : s.tourOrder) ? <div className="fX"><div className="nTg" role="group" aria-label={w("filtersOn")}>{tags.map((t) => <button key={t.key} type="button" aria-label={w("removeFilter", t.text)} onClick={t.off}>#{t.text}<Icon n="x" /></button>)}</div><button type="button" onClick={dropped}>{w("reset")}</button></div> : null}
     </>
   );
   const next = (rest: number) => (rest > 0 ? <button type="button" className="nB fM" onClick={() => setPages(pages + 1)}>{w("moreCards")}<small>{rest}</small></button> : null);

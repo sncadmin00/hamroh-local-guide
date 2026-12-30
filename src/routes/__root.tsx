@@ -4,9 +4,11 @@ import {
   createRootRouteWithContext,
   HeadContent,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { hlOf } from "@/lib/head";
 import { OG_IMAGE } from "@/lib/og";
 import favicon from "@/assets/favicon.png.asset.json";
 import { NotFound } from "@/components/NotFound";
@@ -62,8 +64,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const lang = useRouterState({ select: (s) => hlOf(s.location.search) });
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

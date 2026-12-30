@@ -114,7 +114,7 @@ export const Route = createFileRoute('/api/public/hooks/notifications/push')({
                 sent++
               } else {
                 const err = ticket.details?.error
-                if (err === 'DeviceNotRegistered' || err === 'InvalidCredentials') {
+                if (err === 'DeviceNotRegistered') {
                   const tokenObj = expoTokens.find((t) => t.token === batch[idx]?.to)
                   if (tokenObj) deadTokenIds.push(tokenObj.id as string)
                 }

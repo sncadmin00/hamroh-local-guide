@@ -1,14 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/head";
 import { Stage } from "@/components/hm/Stage";
 
 export const Route = createFileRoute("/offer")({
-  head: () => ({
-    meta: [
-      { title: "Public Offer · Hamroh" },
-      { name: "description", content: "Hamroh public offer governing relations between guides, clients and the platform." },
-      { property: "og:url", content: "https://hamrohim.com/offer" },
-    ],
-    links: [{ rel: "canonical", href: "https://hamrohim.com/offer" }],
-  }),
+  head: pageHead("offer"),
   component: () => <Stage cab={{ page: "offer" }} />,
 });
