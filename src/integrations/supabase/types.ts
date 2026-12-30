@@ -266,43 +266,52 @@ export type Database = {
       }
       articles: {
         Row: {
+          body_i18n: Json | null
           body_md: string
           cover_url: string | null
           created_at: string
           excerpt: string
+          excerpt_i18n: Json | null
           id: string
           published: boolean
           published_at: string | null
           slug: string
           sort_order: number
           title: string
+          title_i18n: Json | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          body_i18n?: Json | null
           body_md?: string
           cover_url?: string | null
           created_at?: string
           excerpt?: string
+          excerpt_i18n?: Json | null
           id?: string
           published?: boolean
           published_at?: string | null
           slug: string
           sort_order?: number
           title: string
+          title_i18n?: Json | null
           updated_at?: string
         }
         Update: {
+          body_i18n?: Json | null
           body_md?: string
           cover_url?: string | null
           created_at?: string
           excerpt?: string
+          excerpt_i18n?: Json | null
           id?: string
           published?: boolean
           published_at?: string | null
           slug?: string
           sort_order?: number
           title?: string
+          title_i18n?: Json | null
           updated_at?: string
         }
         Relationships: []
@@ -3267,6 +3276,7 @@ export type Database = {
           meeting_lat: number | null
           meeting_lng: number | null
           meeting_point: string
+          meeting_point_i18n: Json | null
           moderated_at: string | null
           moderated_by: string | null
           moderation_status: string
@@ -3339,6 +3349,7 @@ export type Database = {
           meeting_lat?: number | null
           meeting_lng?: number | null
           meeting_point?: string
+          meeting_point_i18n?: Json | null
           moderated_at?: string | null
           moderated_by?: string | null
           moderation_status?: string
@@ -3410,6 +3421,7 @@ export type Database = {
           meeting_lat?: number | null
           meeting_lng?: number | null
           meeting_point?: string
+          meeting_point_i18n?: Json | null
           moderated_at?: string | null
           moderated_by?: string | null
           moderation_status?: string
