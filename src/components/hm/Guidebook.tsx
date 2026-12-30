@@ -1,14 +1,13 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useWishlist } from "@/hooks/useWishlist";
-import { cap, Icon, Obj, ofTotal, Pic, smooth, useWords } from "./base";
+import { cap, Icon, longDate, Obj, ofTotal, Pic, smooth, useWords } from "./base";
 import { bookWord as t } from "./book-words";
 import { CabContext, CabLink, cabPath, loginFor, type OpenCab } from "./cab";
 import { Heart, MiniTour, placeHours, priceText, Row, soft, type Open } from "./Cards";
 import type { Tour } from "./catalog";
 import { GuideMap, kept } from "./GuideMap";
-import { keepVisit, say, takeVisit, useArticles, useGuidebook, useVisits, type Block, type BookCity, type Fact, type Guidebook as Book, type PlaceItem, type Question, type Story } from "./guidebook";
+import { keepVisit, say, takeVisit, useArticle, useArticles, useGuidebook, useVisits, type Block, type BookCity, type Fact, type Guidebook as Book, type PlaceItem, type Question, type Story } from "./guidebook";
 import { Over } from "./Header";
 import type { HomeData } from "./Home";
 import { useLayer } from "./layers";
@@ -34,7 +33,8 @@ export function Guidebook({ at, data, open, go, back, close, deep }: { at?: stri
     wait = catalog.placesLoading;
     if (p) title = p.label;
     if (p) return <PlaceRun slug={p.slug} data={data} open={open} go={go} back={inside || deep ? back : null} home={home} box={box} />;
-  } else if (kind && book) {
+  } else if (kind === "art") { title = t(lang, "articles"); card = <ArticleCard slug={key!} />; }
+  else if (kind && book) {
     const city = kind === "city" && book.cities.find((x) => x.slug === key), story = kind === "story" && book.stories.find((x) => x.slug === key), n = kind === "fact" ? book.facts.findIndex((x) => x.key === key) : -1;
     if (city) { title = say(city.name, lang); card = <CityCard city={city} tours={catalog.tours.filter((x) => x.cityId === city.city_id).slice(0, 3)} open={open} />; }
     else if (story) { title = say(story.title, lang); card = <StoryCard story={story} tours={catalog.tours.filter((x) => story.tour_ids?.includes(x.id))} open={open} />; }
@@ -77,7 +77,7 @@ function Main({ book, data, open, home }: { book: Book; data: HomeData; open: Op
         {book.cities.length ? <GuideMap book={book} openCity={(slug) => cab?.open({ page: "book", b: `city.${slug}` })} home={home} /> : null}
         <Mosaic facts={book.facts} />
         {book.questions.length ? <Questions book={book} tours={data.catalog.tours} open={open} scr={scr} /> : null}
-        {articles.length ? <div className="xq xpb hm-art"><h3>{t(lang, "articles")}</h3>{articles.map((a) => <Link key={a.slug} className="trh" to="/explore/$slug" params={{ slug: a.slug }}><Pic src={a.cover_url} name={a.title} lazy /><span><b>{a.title}</b></span><Icon n="go" /></Link>)}</div> : null}
+        {articles.length ? <div className="xq xpb hm-art"><h3>{t(lang, "articles")}</h3>{articles.map((a) => <CabLink key={a.slug} className="trh" to={{ page: "book", b: `art.${a.slug}` }}><Pic src={a.cover_url} name={a.title} lazy /><span><b>{a.title}</b></span><Icon n="go" /></CabLink>)}</div> : null}
       </div>
     </div>
   );
@@ -221,6 +221,14 @@ function CityCard({ city: c, tours, open }: { city: BookCity; tours: Tour[]; ope
 function StoryCard({ story: s, tours, open }: { story: Story; tours: Tour[]; open: Open }) {
   const { lang } = useWords();
   return <><Top src={s.photo} pos={s.photo_pos} /><div className="tci xpb"><h2>{say(s.title, lang)}</h2><p>{say(s.text, lang)}</p><Tours tours={tours} open={open} /><Credit text={say(s.credit, lang)} /></div></>;
+}
+/** An article written by the team: paragraphs in plain text. */
+function ArticleCard({ slug }: { slug: string }) {
+  const { lang, w } = useWords();
+  const q = useArticle(slug), a = q.data;
+  if (q.isPending) return <div className="hm-wait" aria-busy="true" />;
+  if (!a) return <div className="tr0 hm-gone"><Obj n="aist" /><p>{q.isError ? w("loadError") : t(lang, "lost")}</p>{q.isError ? <button type="button" className="nB" onClick={() => void q.refetch()}>{w("retry")}</button> : null}</div>;
+  return <><Top src={a.cover_url} pos={null} /><div className="tci xpb"><h2>{a.title}</h2>{a.published_at ? <small className="nt">{longDate(a.published_at.slice(0, 10), lang)} {a.published_at.slice(0, 4)}</small> : null}{a.body_md.split(/\n{2,}/).map((p, i) => <p key={i} className="hm-pre">{p}</p>)}</div></>;
 }
 /** The places of the list one after another, like the tours. From a tour or a link: one place. */
 function PlaceRun({ slug, data, open, go, back, home, box }: { slug: string; data: HomeData; open: Open; go: OpenCab; back: (() => void) | null; home: () => void; box: RefObject<HTMLElement | null> }) {

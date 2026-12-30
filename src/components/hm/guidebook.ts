@@ -60,6 +60,16 @@ export const useArticles = () => useQuery({
   },
 });
 
+export type ArticleText = Article & { excerpt: string | null; body_md: string; published_at: string | null };
+export const useArticle = (slug: string) => useQuery({
+  queryKey: ["article", slug], staleTime: 10 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("articles").select("slug, title, cover_url, excerpt, body_md, published_at").eq("slug", slug).eq("published", true).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data as ArticleText | null;
+  },
+});
+
 /** "I've been here": the visitor's own list. */
 export function useVisits(user: string | null | undefined) {
   const client = useQueryClient();

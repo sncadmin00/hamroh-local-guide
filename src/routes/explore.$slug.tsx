@@ -1,9 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Paper, PaperLost } from "@/components/hm/Paper";
+import { PaperLost } from "@/components/hm/Paper";
 import { supabase } from "@/integrations/supabase/client";
-import { longDate, useWords } from "@/components/hm/base";
+import { useWords } from "@/components/hm/base";
 import { bookWord } from "@/components/hm/book-words";
+import { Stage } from "@/components/hm/Stage";
 
 export const Route = createFileRoute("/explore/$slug")({
   loader: async ({ params }) => {
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/explore/$slug")({
       scripts,
     };
   },
-  component: ArticlePage,
+  component: function Page() { return <Stage cab={{ page: "book", b: `art.${Route.useParams().slug}` }} />; },
   notFoundComponent: () => <Lost />,
   errorComponent: () => <Lost error />,
 });
@@ -70,56 +70,4 @@ export const Route = createFileRoute("/explore/$slug")({
 function Lost({ error }: { error?: boolean }) {
   const { lang, w } = useWords();
   return <PaperLost text={error ? w("loadError") : bookWord(lang, "lost")} back={{ to: "/explore", text: bookWord(lang, "title") }} />;
-}
-
-type Article = {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  cover_url: string | null;
-  body_md: string;
-  published_at: string | null;
-};
-
-function renderMarkdown(md: string): string {
-  // Lightweight markdown: paragraphs + line breaks. Escapes HTML.
-  const escaped = md.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
-  return escaped
-    .split(/\n{2,}/)
-    .map((p) => `<p>${p.replace(/\n/g, "<br/>")}</p>`)
-    .join("");
-}
-
-function ArticlePage() {
-  const { slug } = Route.useParams();
-  const { lang } = useWords();
-  const [article, setArticle] = useState<Article | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("articles")
-        .select("*")
-        .eq("slug", slug)
-        .eq("published", true)
-        .maybeSingle();
-      setArticle((data as Article) ?? null);
-      setLoading(false);
-    })();
-  }, [slug]);
-
-  const back = { to: "/explore", text: bookWord(lang, "title") } as const;
-  if (loading) return <Paper back={back}><div className="hm-wait" aria-busy="true" /></Paper>;
-  if (!article) throw notFound();
-  return (
-    <Paper back={back}>
-      <h1>{article.title}</h1>
-      {article.published_at ? <small>{longDate(article.published_at.slice(0, 10), lang)} {article.published_at.slice(0, 4)}</small> : null}
-      {article.cover_url ? <img className="fAi" src={article.cover_url} alt="" /> : null}
-      {article.excerpt ? <p className="ld">{article.excerpt}</p> : null}
-      <div className="tx" dangerouslySetInnerHTML={{ __html: renderMarkdown(article.body_md) }} />
-    </Paper>
-  );
 }

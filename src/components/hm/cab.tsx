@@ -2,16 +2,16 @@ import { createContext, useContext, useEffect, type MouseEvent, type ReactNode }
 import { useNavigate } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 
-export type CabPage = "trip" | "fav" | "diary" | "wallet" | "bell" | "me" | "help" | "sup" | "book" | InfoPage;
+export type CabPage = "trip" | "fav" | "diary" | "wallet" | "bell" | "me" | "help" | "sup" | "book" | "ai" | InfoPage;
 /** Open to everybody: signing in, becoming a guide and the information. */
 export type InfoPage = "login" | "reset" | "be" | "about" | "faq" | "tools" | "terms" | "privacy" | "refund" | "offer" | "ask" | "erase";
-/** One page of the cabinet: `b` is the booking opened in "My bookings" or what is open in the guidebook (`city.samarkand`, or `places`: the list of places), `w` a smaller window inside the page, `f` an open folder of favourites (`none`: cards without a folder). */
-export type Cab = { page: CabPage; b?: string; w?: "cancel" | "map" | "share" | "delete"; f?: string };
+/** One page of the cabinet: `b` is the booking opened in "My bookings" or what is open in the guidebook (`city.samarkand`, `art.` with an article, or `places`: the list of places), or a conversation with the assistant, `w` a smaller window inside the page, `f` an open folder of favourites (`none`: cards without a folder) or a question for the assistant. */
+export type Cab = { page: CabPage; b?: string; w?: "cancel" | "map" | "share" | "delete" | "memory"; f?: string };
 
-const PATH: Record<CabPage, string> = { trip: "/my-bookings", fav: "/wishlist", diary: "/diary", wallet: "/wallet", bell: "/notifications", me: "/settings", help: "/help", sup: "/help", book: "/explore",
+const PATH: Record<CabPage, string> = { trip: "/my-bookings", fav: "/wishlist", diary: "/diary", wallet: "/wallet", bell: "/notifications", me: "/settings", help: "/help", sup: "/help", book: "/explore", ai: "/ai",
   login: "/login", reset: "/reset-password", be: "/become-a-guide", about: "/about", faq: "/faq", tools: "/tools", terms: "/terms", privacy: "/privacy", refund: "/refund-policy", offer: "/offer", ask: "/contact", erase: "/delete-account" };
 export const PAGES = Object.keys(PATH) as CabPage[];
-export const WINDOWS = ["cancel", "map", "share", "delete"] as const;
+export const WINDOWS = ["cancel", "map", "share", "delete", "memory"] as const;
 /** Pages a guest can see without signing in. */
 export const OPEN_PAGES: CabPage[] = ["fav", "help", "book", "login", "reset", "be", "about", "faq", "tools", "terms", "privacy", "refund", "offer", "ask", "erase"];
 /** The application itself needs an account, the page about it does not. */
@@ -22,6 +22,8 @@ export const BOOK_KINDS = ["city", "story", "fact", "place"] as const;
 /** The page's own link, shown in the address bar and working when opened directly. */
 export const cabPath = (c: Cab) => {
   if (c.page === "book" && c.b === "places") return "/places";
+  if (c.page === "book" && c.b?.startsWith("art.")) return `/explore/${encodeURIComponent(c.b.slice(4))}`;
+  if (c.page === "ai") return c.b ? `/ai/${c.b}` : c.f ? `/ai?q=${encodeURIComponent(c.f)}` : "/ai";
   const q = new URLSearchParams();
   if (c.page === "login" || c.page === "be") { if (c.b) q.set(c.page === "login" ? "redirect" : c.b === "form" || c.b === "edit" ? c.b : "certificate", c.page === "login" ? c.b : "1"); return PATH[c.page] + (c.b ? `?${q}` : ""); }
   if (c.b && c.page === "book") { const i = c.b.indexOf("."); q.set(c.b.slice(0, i), c.b.slice(i + 1)); }

@@ -38,7 +38,7 @@ function Past({ b }: { b: MyTrip }) {
     <article className="trp hm-rate">
       <Row b={b} />
       {b.canReview && !b.reviewed ? <Rate b={b} sent={sent} setSent={setSent} /> : null}
-      {b.code ? <Link className="nB" to="/trip/$code" params={{ code: b.code }}><Icon n="img" />{w("memory")}</Link> : null}
+      {b.code ? <CabLink className="nB" to={{ page: "trip", b: b.id, w: "memory" }}><Icon n="img" />{w("memory")}</CabLink> : null}
     </article>
   );
 }

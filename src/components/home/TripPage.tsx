@@ -13,7 +13,7 @@ import { CITY, Photo, firstName, plain, type L } from "./shared";
 import { download, langOf, send, site, titleOf } from "./share";
 import "./trip.css";
 
-const T = {
+export const T = {
   invites: { en: "your guide is", ru: "ваш гид", uz: "gidingiz" },
   today: { en: "Today", ru: "Сегодня", uz: "Bugun" },
   tomorrow: { en: "Tomorrow", ru: "Уже завтра", uz: "Ertaga" },

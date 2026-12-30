@@ -4,7 +4,7 @@ import { PAGES, WINDOWS, type Cab } from "@/components/hm/cab";
 import { Stage } from "@/components/hm/Stage";
 
 type HomeSearch = { tour?: string; guide?: string; list?: "tours" | "guides"; q?: string; cab?: Cab["page"]; b?: string; w?: Cab["w"]; f?: string };
-const text = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 200) : undefined);
+const text = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 300) : undefined);
 
 export const Route = createFileRoute("/")({
   // A card opened over the home page lives here, while the address bar shows its own link.

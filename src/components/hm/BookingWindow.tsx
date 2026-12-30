@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -101,7 +100,7 @@ export function BookingPage({ b, data: { catalog, mine }, open }: Room & { b: My
             {past ? (
               <div className="hm-rate">
                 {b.canReview && !b.reviewed ? <Rate b={b} sent={sent} setSent={setSent} /> : null}
-                {b.code ? <Link className="nB" to="/trip/$code" params={{ code: b.code }}><Icon n="img" />{w("memory")}</Link> : null}
+                {b.code ? <CabLink className="nB" to={{ page: "trip", b: b.id, w: "memory" }}><Icon n="img" />{w("memory")}</CabLink> : null}
               </div>
             ) : !off && b.tour?.meeting_point ? (
               <div className="bm"><div className="hm-map" inert><MeetMap lat={b.tour.meeting_lat} lng={b.tour.meeting_lng} lang={lang} /></div><span><Icon n="pin" /><b>{b.tour.meeting_point}</b></span><CabLink className="hit" to={{ page: "trip", b: b.id, w: "map" }} label={`${w("meeting")}: ${b.tour.meeting_point}`}>{null}</CabLink></div>

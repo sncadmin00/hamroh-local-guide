@@ -13,6 +13,8 @@ import "./hm-info.css";
 import { BookingPage, CancelPage, MapPage } from "./BookingWindow";
 import { SavedPage, TripsPage } from "./MyTrips";
 
+const AssistantPage = lazy(() => import("./Assistant").then((m) => ({ default: m.AssistantPage })));
+const MemoryPage = lazy(() => import("./Memory").then((m) => ({ default: m.MemoryPage })));
 const DiaryPage = lazy(() => import("./Diary").then((m) => ({ default: m.DiaryPage })));
 const WalletPage = lazy(() => import("./Wallet").then((m) => ({ default: m.WalletPage })));
 const BellsPage = lazy(() => import("./Bells").then((m) => ({ default: m.BellsPage })));
@@ -36,8 +38,8 @@ const LOOK: Record<InfoPage, string> = { login: "uW uS uE", reset: "uW uS uE", b
 export type Room = { cab: Cab; data: HomeData; uid: string; open: Open; go: OpenCab; back: () => void };
 
 /** One column on a computer too. */
-const ONE: CabPage[] = ["trip", "diary", "bell", "sup", "ask"];
-const NAMES: Partial<Record<CabPage, Word>> = { trip: "myBookings", fav: "saved", diary: "diary", wallet: "wallet", bell: "notifications", me: "profile", sup: "support" };
+const ONE: CabPage[] = ["trip", "diary", "bell", "sup", "ask", "ai"];
+const NAMES: Partial<Record<CabPage, Word>> = { trip: "myBookings", fav: "saved", diary: "diary", wallet: "wallet", bell: "notifications", me: "profile", sup: "support", ai: "assistant" };
 
 /** The cabinet: a full screen on a phone, a window of its own on a computer. */
 export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; data: HomeData; open: Open; go: OpenCab; back: () => void; close: () => void; deep: boolean }) {
@@ -49,7 +51,7 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   const { user, mine } = data, uid = user?.id ?? "";
   const room: Room = { cab, data, uid, open, go, back };
   const b: MyTrip | undefined = cab.b ? mine.all.find((x) => x.id === cab.b) : undefined;
-  const small = cab.w === "cancel" || cab.w === "map" || cab.w === "delete";
+  const small = cab.w === "cancel" || cab.w === "map" || cab.w === "delete" || cab.w === "memory";
   const card = (cab.page === "trip" && !!cab.b) || cab.w === "delete";
   const inner = (!!cab.b && cab.page !== "login") || !!cab.w || cab.page === "sup";
 
@@ -57,10 +59,11 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   if (!uid && needsUser(cab)) body = null;
   else if (cab.w === "delete") body = <DeletePage {...room} />;
   else if (cab.page === "trip" && cab.b) body = !b ? (mine.loading ? null : <div className="tr0 hm-gone"><Obj n="klyuch" /><p>{mine.failed ? w("loadError") : c("bookingGone")}</p>{mine.failed ? <button type="button" className="nB" onClick={mine.retry}>{w("retry")}</button> : <CabLink className="nB" to={{ page: "trip" }} replace>{w("myBookings")}</CabLink>}</div>)
-    : cab.w === "cancel" ? <CancelPage {...room} b={b} /> : cab.w === "map" && b.tour?.meeting_point ? <MapPage b={b} /> : <BookingPage key={b.id} {...room} b={b} />;
+    : cab.w === "cancel" ? <CancelPage {...room} b={b} /> : cab.w === "map" && b.tour?.meeting_point ? <MapPage b={b} /> : cab.w === "memory" && b.code ? <MemoryPage b={b} /> : <BookingPage key={b.id} {...room} b={b} />;
   else if (cab.page === "trip") body = <TripsPage {...room} />;
   else if (cab.page === "fav") body = <SavedPage {...room} />;
   else if (cab.page === "diary") body = <DiaryPage {...room} />;
+  else if (cab.page === "ai") body = <AssistantPage {...room} />;
   else if (cab.page === "wallet") body = <WalletPage {...room} />;
   else if (cab.page === "bell") body = <BellsPage {...room} />;
   else if (cab.page === "me") body = <ProfilePage {...room} />;
@@ -80,7 +83,7 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   const info = cab.page in LOOK ? (cab.page as InfoPage) : null, wide = !!user && (!info || info === "ask");
   const names: Record<InfoPage, string> = { login: t("Вход"), reset: t("Новый пароль"), be: t("Стать гидом"), about: t("О Hamroh"), faq: t("Вопросы"), tools: w("tools"), terms: w("terms"), privacy: w("privacy"), refund: w("refunds"), offer: w("offer"), ask: t("Поддержка"), erase: w("deleteAccount") };
   const title = info ? names[info] : w(NAMES[cab.page] ?? "help");
-  const arrow = (inner || info) && deep ? <button type="button" className="hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null;
+  const arrow = (inner || info || cab.page === "ai") && deep ? <button type="button" className="hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null;
   return (
     <Over guide={cab.page === "be" && !!cab.b}>
       <div id="lay" className={wide ? `cab hm-solo ${!card && ONE.includes(cab.page) ? "hm-one" : ""}` : undefined} data-hm-modal onClick={(e) => { if (e.target === e.currentTarget) close(); }}>

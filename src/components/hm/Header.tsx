@@ -5,7 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndRedirect } from "@/lib/auth";
 import { useI18n, type Lang } from "@/lib/i18n";
-import { first, Icon, Obj, useWords } from "./base";
+import { first, Icon, Obj, useWords, smooth } from "./base";
 import { CabLink, type CabPage } from "./cab";
 import { useLayer } from "./layers";
 import type { Word } from "./words";
@@ -74,7 +74,7 @@ export function Header({ greet, mini }: { greet?: boolean; mini?: { text: string
     <>
       <header id="hd" ref={header} className={down ? "hm-down" : undefined}>
         <div className="n1">
-          <Link to="/" aria-label={w("home")}><img src="/hm/logo-t.svg" alt="" />{name ? <span>{w("assalom", name)}</span> : null}</Link>
+          <Link to="/" aria-label={w("home")} onClick={(e) => { if (window.location.pathname === "/" && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); window.scrollTo({ top: 0, behavior: smooth() }); } }}><img src="/hm/logo-t.svg" alt="" />{name ? <span>{w("assalom", name)}</span> : null}</Link>
           <div>
             <button type="button" className="hm-lc" aria-label={w("langIs", code[2])} aria-haspopup="dialog" onClick={() => setOpen("lang")}>{code[1]}</button>
             {bell("hm-lc hm-bl")}

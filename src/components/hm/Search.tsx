@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { Icon, languagesLong, Pic, useWords } from "./base";
 import { placeHours, priceText, soft, type Open } from "./Cards";
 import { bookWord } from "./book-words";
@@ -25,7 +24,6 @@ const all = (t: Tour) => [t.name, t.hook, t.row.title, t.row.title_ru, t.row.tit
 export function Search({ catalog, cities, start, close, open }: { catalog: Catalog; cities: (pick: (id: string) => void) => ReactNode; start?: string; close: () => void; open: Open }) {
   const { lang, w } = useWords();
   const { asked } = useStore();
-  const navigate = useNavigate();
   const [q, setQ] = useState(start ?? "");
   const [hears, setHears] = useState(false);
   const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
@@ -64,7 +62,7 @@ export function Search({ catalog, cities, start, close, open }: { catalog: Catal
               {places.length ? <><h2>{bookWord(lang, "places")}</h2>{places.map((p) => <CabLink key={p.id} className="li" to={{ page: "book", b: `place.${p.slug}` }} onClick={() => askedFor(q)}><Pic src={p.photo_url} name={p.label} /><span><b><Marked text={p.label} ask={ask} /></b><small>{[say(p.title_i18n, lang), p.city].filter(Boolean).join(", ")}</small></span></CabLink>)}</> : null}
             </div>
           ) : (
-            <div className="n0"><p aria-live="polite">{w("nothing")}</p><button type="button" className="nB" onClick={() => { close(); void navigate({ to: "/ai" }); }}>{w("askAi")}</button></div>
+            <div className="n0"><p aria-live="polite">{w("nothing")}</p><CabLink className="nB" to={{ page: "ai", f: q.trim() }} onClick={() => askedFor(q)}>{w("askAi")}</CabLink></div>
           )}
         </div>
       </div>

@@ -143,7 +143,7 @@ export function ReviewCard({ b, catalog }: { b: MyTrip; catalog: Catalog }) {
       <CabLink className="bkh" to={{ page: "trip", b: b.id }}><small><Icon n="ok" />{w("tourDone")}, {longDate(b.date, lang)}</small><h2>{nameOf(b, lang)}</h2></CabLink>
       <div className="rvg"><Pic src={b.guide.photo_url} name={b.guide.name} /><span aria-live="polite"><b>{first(b.guide.name)}</b><small>{w(sent ? "reviewSent" : "rateTour")}</small></span></div>
       <Rate b={b} sent={sent} setSent={setSent} />
-      {b.code ? <Link className="bkg" to="/trip/$code" params={{ code: b.code }}><Pic src={b.photo ?? b.tour?.cover_url} name={nameOf(b, lang)} /><span><b>{w("memory")}</b><small>{w("memoryNote")}</small></span><Icon n="go" /></Link> : null}
+      {b.code ? <CabLink className="bkg" to={{ page: "trip", b: b.id, w: "memory" }}><Pic src={b.photo ?? b.tour?.cover_url} name={nameOf(b, lang)} /><span><b>{w("memory")}</b><small>{w("memoryNote")}</small></span><Icon n="go" /></CabLink> : null}
       {b.tour ? <button type="button" className="bt s" {...share}><Icon n="shr" />{w("share")}</button> : null}
     </article>
   );

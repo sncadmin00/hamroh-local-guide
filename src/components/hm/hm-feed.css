@@ -261,3 +261,57 @@
 }
 /* On a phone the arrows would cover the portrait and the name; the next card peeks in and slides. */
 @media (max-width: 739px) { .hm.hm .tvg:has(.gvs) > .tva { display: none; } }
+
+/* The assistant: questions, answers and what it found. */
+.hm.hm .hm-ai .ms { gap: 14px; }
+.hm.hm .hm-ai .me { scroll-margin-top: 72px; }
+.hm.hm .aiq { display: grid; gap: 8px; }
+.hm.hm .aiq button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 18px; border-radius: 20px; background: #eef5fa; color: var(--ink); font-weight: 500; text-align: left; }
+.hm.hm .aiq svg { flex: none; width: 19px; color: var(--teal); }
+@media (hover: hover) { .hm.hm .aiq button:hover { background: #e2eef6; } }
+@media (min-width: 560px) { .hm.hm .aiq { grid-template-columns: 1fr 1fr; } }
+.hm.hm .aio { margin-top: 10px; }
+.hm.hm .aio > div { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.hm.hm .aio > div:first-child { border-top: 0; }
+.hm.hm .aio a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; color: var(--ink); text-decoration: none; }
+.hm.hm .aio span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm.hm .aio svg { flex: none; width: 18px; color: var(--mute); }
+.hm.hm .aio button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.hm.hm .air { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.hm.hm .aiw { display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.5; }
+.hm.hm .ms .aiw p { max-width: none; padding: 0; background: none; border-radius: 0; }
+.hm.hm .ms .aiw .li_ { padding-left: 18px; position: relative; }
+.hm.hm .aiw .li_::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+.hm.hm .aiw b { font-weight: 600; }
+.hm.hm .aiw a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.hm.hm .aic { border-radius: 24px; box-shadow: inset 0 0 0 1px var(--line); padding: 4px 14px; }
+.hm.hm .aic .o_ :is(img, .hm-letter) { object-position: 50% 0; }
+.hm.hm .aie { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.hm.hm .aie .nB { width: auto; padding: 0 24px; }
+.hm.hm .aid { display: inline-flex; gap: 6px; padding: 16px 18px; border-radius: 20px 20px 20px 6px; background: #eef5fa; }
+.hm.hm .aid i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); animation: aid 1.2s infinite ease-in-out; }
+.hm.hm .aid i:nth-child(2) { animation-delay: .16s; }
+.hm.hm .aid i:nth-child(3) { animation-delay: .32s; }
+@keyframes aid { 0%, 70%, 100% { opacity: .25; } 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hm.hm .aid i { animation: none; opacity: .6; } }
+
+/* An article and the memory of a tour, as windows. */
+.hm.hm .hm-pre { white-space: pre-line; line-height: 1.6; }
+.hm.hm .hm-mem h3 { margin-top: 10px; }
+.hm.hm .hm-mem .mmn { font-weight: 500; }
+.hm.hm .mmw { display: flex; gap: 14px; align-items: center; }
+.hm.hm .mmw :is(img, .hm-letter) { flex: none; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 0; }
+.hm.hm .mmw p { font: 400 21px/1.25 var(--disp); white-space: pre-line; overflow-wrap: anywhere; }
+.hm.hm .hm-mem ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.hm.hm .hm-mem li { display: flex; gap: 10px; }
+.hm.hm .hm-mem li svg { flex: none; width: 19px; height: 22px; color: var(--teal); }
+.hm.hm .mmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hm.hm .mmp figure { margin: 0; }
+.hm.hm .mmp img { width: 100%; height: 104px; object-fit: cover; border-radius: 16px; }
+.hm.hm .mmp figcaption { margin-top: 6px; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.hm.hm .aic { display: grid; gap: 4px; }
+.hm.hm .hm-mem > * { flex: none; }
+@media (min-width: 900px) { .hm.hm .cab .hm-mem .tci, .hm.hm .cab .hm-mem .xpi { box-sizing: border-box; width: 100%; max-width: 620px; margin-inline: auto; } }
+.hm.hm .hm-chat > .hm-ai::after { content: ""; height: 64px; grid-column: 1 / -1; }
+.hm.hm .hm-mem .xpi + .tci { padding-top: 22px !important; }
+.hm.hm .aic .trh:not([href^="/explore"]) :is(img, .hm-letter) { border-radius: 18px; }
