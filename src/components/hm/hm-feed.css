@@ -92,10 +92,6 @@
 .hm.hm .fP li { padding:11px 0; border-top:1px solid var(--line); }
 .hm.hm .fP small { display:block; color:var(--mute); font-size:13.5px; }
 .hm.hm .fP b { font-weight:600; font-size:19px; }
-.hm.hm .fE { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-.hm.hm .fE a { border:1px solid var(--line); border-radius:18px; padding:14px 8px; text-align:center; color:inherit; text-decoration:none; }
-.hm.hm .fE b { display:block; font-size:22px; font-weight:600; }
-.hm.hm .fE small { font-size:13px; color:var(--mute); }
 @media(max-width:374px) {
 .hm.hm .fT { padding:14px; }
 .hm.hm .fT .fTf { font-size:12.500px; }
@@ -235,3 +231,4 @@
 @media (max-width: 899px) {
   .hm.hm:not(.gv_) .qp { max-height: calc(100dvh - 164px); overflow-y: auto; }
 }
+.hm.hm .ftl .us2 { margin-top: 18px; border-block: 1px solid var(--line); }

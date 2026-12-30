@@ -76,23 +76,18 @@ const deg = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}°`
 const MONEY = ["USD", "EUR", "GBP", "RUB"] as const;
 const clock = () => new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" });
 type Fact = [key: string, icon: IconName, title: InfoWord, small: InfoWord, text: InfoWord];
-const BEFORE: Fact[] = [
+const FACTS: Fact[] = [
   ["in", "ok", "Въезд", "виза по паспорту", "Паспорт действует ещё не менее 3 месяцев после въезда. Регистрация нужна в течение 3 дней: в отеле её делает персонал, в частном доме хозяин."],
+  ["id", "note", "Паспорт", "всегда с собой", "Это требование закона, полиция может проверить документы."],
   ["we", "sun", "Погода", "по месяцам", "Самарканд, обычно днём и ночью"],
   ["mo", "wal", "Деньги", "карта и наличные", "Карты принимают в крупных отелях и ресторанах, на базарах нужны сумы. Обменники не берут повреждённые купюры и доллары старше 2013 года."],
+  ["ob", "wal", "Обмен денег", "банк или официальный обменник", "Обмен с рук запрещён. Мелкие купюры нужны для базара и такси."],
   ["me", "plus", "Лекарства", "рецепт с собой", "Рецептурные лекарства вносят в таможенную декларацию. Препараты с кодеином тоже."],
   ["si", "tel", "Связь", "eSIM или местная SIM", "eSIM работает сразу после прилёта. Местную SIM оформляют по паспорту в аэропорту или офисе оператора."],
-  ["tr", "rail", "Транспорт", "поезд и такси", "Ташкент – Самарканд чуть больше 2 часов на скоростном поезде. По городу такси через Yandex Go, цена видна до поездки."],
+  ["tr", "rail", "Транспорт", "поезд и такси", "Ташкент – Самарканд чуть больше 2 часов на скоростном поезде. По городу такси через Yandex Go, цена видна до поездки. В Ташкенте есть метро."],
   ["so", "plug", "Розетки", "типы C и F", "Для британских и американских вилок нужен переходник."],
-  ["ti", "clk", "Время", "в Ташкенте", "UTC+5 круглый год."],
-];
-const THERE: Fact[] = [
-  ["id", "ok", "Паспорт", "всегда с собой", "Это требование закона, полиция может проверить документы."],
-  ["ob", "wal", "Обмен денег", "банк или официальный обменник", "Обмен с рук запрещён. Мелкие купюры нужны для базара и такси."],
-  ["tr", "car", "Транспорт", "такси, метро, поезд", "Такси через Yandex Go, цена видна до поездки. Метро есть в Ташкенте."],
   ["od", "shd", "В мавзолеях и мечетях", "закрытые плечи и колени", "В дом и на ковёр входят без обуви."],
-  ["rg", "pin", "Регистрация", "в течение 3 дней", "В отеле её делает персонал, в частном доме хозяин."],
-  BEFORE[4]!, BEFORE[6]!,
+  ["ti", "clk", "Время", "в Ташкенте", "UTC+5 круглый год."],
 ];
 
 function Rate({ title }: { title?: string }) {
@@ -117,38 +112,21 @@ const PHRASES = [["Здравствуйте", "Hello", "Assalomu alaykum"], ["С
 export function ToolsPage() {
   const { lang, t } = useInfoWords();
   const { w } = useWords();
+  const [open, setOpen] = useState(""), [now, setNow] = useState("");
+  useEffect(() => { setNow(clock()); const i = setInterval(() => setNow(clock()), 20000); return () => clearInterval(i); }, []);
+  const month = new Date().getMonth(), name = (i: number) => new Intl.DateTimeFormat(lang === "uz" ? "uz-Latn" : lang, { month: "long" }).format(new Date(2026, i, 1));
   return (
     <Page title={w("tools")}>
       <Rate title={t("Курс валют")} />
-      {lang === "uz" ? null : <><h3>{t("Разговорник")}</h3><ul className="fP">{PHRASES.map((x) => <li key={x[2]}><small>{x[lang === "en" ? 1 : 0]}</small><b lang="uz">{x[2]}</b></li>)}</ul></>}
-      <h3>{t("Экстренные номера")}</h3>
-      <div className="fE">{([["112", "Все службы"], ["103", "Скорая"], ["1173", "Для туристов"]] as const).map(([n, x]) => <a key={n} href={`tel:${n}`}><b>{n}</b><small>{t(x)}</small></a>)}</div>
-    </Page>
-  );
-}
-
-export function UsefulPage() {
-  const { lang, t } = useInfoWords();
-  const [there, setThere] = useState(false), [open, setOpen] = useState(""), [now, setNow] = useState("");
-  useEffect(() => { setThere(Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Tashkent" || Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Samarkand"); setNow(clock()); const i = setInterval(() => setNow(clock()), 20000); return () => clearInterval(i); }, []);
-  const month = new Date().getMonth(), name = (i: number) => new Intl.DateTimeFormat(lang === "uz" ? "uz-Latn" : lang, { month: "long" }).format(new Date(2026, i, 1));
-  return (
-    <Page title={t("Полезное")}>
       <section className="us2">
-        <div className="chips seg" role="group" aria-label={t("Когда")}>{([false, true] as const).map((x) => <button key={String(x)} type="button" aria-pressed={there === x} onClick={() => { setThere(x); setOpen(""); }}>{t(x ? "На месте" : "До поездки")}</button>)}</div>
-        {there ? (
-          <>
-            <Rate />
-            <div className="hm-em"><a href="tel:112"><b>112</b><small>{t("экстренный номер")}</small></a><a href="tel:1173"><b>1173</b><small>{t("для туристов, English")}</small></a></div>
-          </>
-        ) : null}
-        {(there ? THERE : BEFORE).map(([k, icon, title, small, text]) => (
+        {FACTS.map(([k, icon, title, small, text]) => (
           <div className="ur" key={k}>
             <button type="button" aria-expanded={open === k} onClick={() => setOpen(open === k ? "" : k)}><Icon n={icon} /><span><b>{t(title)}</b><small>{k === "ti" ? `${now} ${t(small)}` : t(small)}</small></span><Icon n="dn" /></button>
             {open === k ? <div className="ux">{k === "we" ? <><p className="kk">{t(text)}</p><div className="yr" tabIndex={0} role="group" aria-label={t("Температура по месяцам")}>{MONTHS.map((_, i) => (month + i) % 12).map((i) => <div key={i}><small>{name(i)}</small><b>{deg(MONTHS[i]![0]!)}</b><small>{deg(MONTHS[i]![1]!)}</small></div>)}</div></> : <p>{t(text)}</p>}</div> : null}
           </div>
         ))}
       </section>
+      {lang === "uz" ? null : <><h3>{t("Разговорник")}</h3><ul className="fP">{PHRASES.map((x) => <li key={x[2]}><small>{x[lang === "en" ? 1 : 0]}</small><b lang="uz">{x[2]}</b></li>)}</ul></>}
     </Page>
   );
 }

@@ -74,7 +74,6 @@ export function ProfilePage({ uid, data: { user } }: Room) {
     <div className="scr"><div className="in">
       <h2>{userName(user) || w("profile")}</h2>
       {ROWS.map((x) => <CabLink key={x.page} className="uR hm-phone" to={{ page: x.page }}><i className="o_"><Obj n={x.art} /></i><span><b>{w(x.word)}</b></span><Icon n="go" /></CabLink>)}
-      <CabLink className="uR hm-phone" to={{ page: "use" }}><i className="o_"><Obj n="sunduk" /></i><span><b>{w("useful")}</b></span><Icon n="go" /></CabLink>
       <button type="button" className="uR" aria-haspopup="dialog" onClick={() => setLangs(true)}><i><Icon n="glb" /></i><span><b>{w("language")}</b><small>{LANGS.find((l) => l[0] === lang)![2]}</small></span><Icon n="go" /></button>
       <button type="button" className="uR uN" role="switch" aria-checked={!!push.data} disabled={push.isPending} onClick={() => void toggle()}><i><Icon n="bell" /></i><span><b>{w("notifications")}</b></span><u /></button>
       {row("usr", c("name"), name, "name", name, form(<input required maxLength={80} autoComplete="name" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={c("name")} />))}

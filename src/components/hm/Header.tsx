@@ -36,7 +36,7 @@ type Item = { to?: "/guides"; cab?: CabPage; b?: string; word: Word; art: string
 const ITEMS: Item[] = [
   { cab: "book", word: "guidebook", art: "aist" }, { to: "/guides", word: "guides", art: "doppi" }, { cab: "book", b: "places", word: "places", art: "astrolyabiya" },
   { cab: "trip", word: "myBookings", art: "klyuch" }, { cab: "fav", word: "saved", art: "granat" }, { cab: "diary", word: "diary", art: "dnevnik" },
-  { cab: "wallet", word: "wallet", art: "koshelek" }, { cab: "use", word: "useful", art: "sunduk" }, { cab: "help", word: "help", art: "fonar" },
+  { cab: "wallet", word: "wallet", art: "koshelek" }, { cab: "tools", word: "tools", art: "molotok" }, { cab: "help", word: "help", art: "fonar" },
 ];
 
 export function Header({ greet, mini }: { greet?: boolean; mini?: { text: string; open: () => void } }) {
@@ -110,7 +110,6 @@ function Menu({ user, close }: { user: User | null; close: () => void }) {
             {roles.data?.guide ? <Link to="/guide" onClick={close}><i><Obj n="posoh" /></i>{w("guideCabinet")}</Link> : null}
             {roles.data?.guide ? <Link to="/guide" search={{ view: "bookings" } as never} onClick={close}><i><Obj n="golub" /></i>{w("messages")}</Link> : null}
             {user ? <CabLink to={{ page: "me" }} onClick={close}><i><Obj n="zerkalo" /></i>{w("profile")}</CabLink> : <Link to="/login" onClick={close}><i><Obj n="dver" /></i>{w("signIn")}</Link>}
-            <CabLink to={{ page: "tools" }} onClick={close}><i><Obj n="molotok" /></i>{w("tools")}</CabLink>
             {roles.data?.admin ? <Link to="/admin" onClick={close}><i><Obj n="shchit" /></i>{w("admin")}</Link> : null}
           </div>
           {user ? <button type="button" className="hm-out" onClick={() => { close(); signOutAndRedirect("/"); }}>{w("signOut")}</button> : null}

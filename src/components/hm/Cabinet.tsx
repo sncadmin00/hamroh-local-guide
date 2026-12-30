@@ -20,8 +20,8 @@ const ProfilePage = lazy(() => import("./Profile").then((m) => ({ default: m.Pro
 const DeletePage = lazy(() => import("./Profile").then((m) => ({ default: m.DeletePage })));
 const HelpPage = lazy(() => import("./Help").then((m) => ({ default: m.HelpPage })));
 const SupportPage = lazy(() => import("./Help").then((m) => ({ default: m.SupportPage })));
-const lazyInfo = <K extends "AboutPage" | "FaqPage" | "DocPage" | "OfferPage" | "UsefulPage" | "ToolsPage" | "WritePage" | "ErasePage">(k: K) => lazy(() => import("./Info").then((m) => ({ default: m[k] })));
-const AboutPage = lazyInfo("AboutPage"), FaqPage = lazyInfo("FaqPage"), DocPage = lazyInfo("DocPage"), OfferPage = lazyInfo("OfferPage"), UsefulPage = lazyInfo("UsefulPage"), ToolsPage = lazyInfo("ToolsPage"), WritePage = lazyInfo("WritePage"), ErasePage = lazyInfo("ErasePage");
+const lazyInfo = <K extends "AboutPage" | "FaqPage" | "DocPage" | "OfferPage" | "ToolsPage" | "WritePage" | "ErasePage">(k: K) => lazy(() => import("./Info").then((m) => ({ default: m[k] })));
+const AboutPage = lazyInfo("AboutPage"), FaqPage = lazyInfo("FaqPage"), DocPage = lazyInfo("DocPage"), OfferPage = lazyInfo("OfferPage"), ToolsPage = lazyInfo("ToolsPage"), WritePage = lazyInfo("WritePage"), ErasePage = lazyInfo("ErasePage");
 const SignInPage = lazy(() => import("./SignIn").then((m) => ({ default: m.SignInPage })));
 const NewPasswordPage = lazy(() => import("./SignIn").then((m) => ({ default: m.NewPasswordPage })));
 const BecomePage = lazy(() => import("./Apply").then((m) => ({ default: m.BecomePage })));
@@ -30,13 +30,13 @@ const EditPage = lazy(() => import("./Apply").then((m) => ({ default: m.EditPage
 const PaperPage = lazy(() => import("./Apply").then((m) => ({ default: m.PaperPage })));
 
 /** The look of an information window. */
-const LOOK: Record<InfoPage, string> = { login: "uW uS uE", reset: "uW uS uE", be: "uW uS", about: "uW uS", faq: "", use: "uz_", tools: "uz_ ftl", terms: "", privacy: "", refund: "", offer: "", ask: "uW", erase: "" };
+const LOOK: Record<InfoPage, string> = { login: "uW uS uE", reset: "uW uS uE", be: "uW uS", about: "uW uS", faq: "", tools: "uz_ ftl", terms: "", privacy: "", refund: "", offer: "", ask: "uW", erase: "" };
 
 /** What every page of the cabinet gets. */
 export type Room = { cab: Cab; data: HomeData; uid: string; open: Open; go: OpenCab; back: () => void };
 
 /** One column on a computer too. */
-const ONE: CabPage[] = ["trip", "diary", "use", "bell", "sup", "ask"];
+const ONE: CabPage[] = ["trip", "diary", "bell", "sup", "ask"];
 const NAMES: Partial<Record<CabPage, Word>> = { trip: "myBookings", fav: "saved", diary: "diary", wallet: "wallet", bell: "notifications", me: "profile", sup: "support" };
 
 /** The cabinet: a full screen on a phone, a window of its own on a computer. */
@@ -69,7 +69,6 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   else if (cab.page === "be") body = cab.b === "form" ? <ApplyPage {...room} /> : cab.b === "edit" ? <EditPage {...room} /> : cab.b ? <PaperPage uid={uid} /> : <BecomePage uid={uid} />;
   else if (cab.page === "about") body = <AboutPage />;
   else if (cab.page === "faq") body = <FaqPage />;
-  else if (cab.page === "use") body = <UsefulPage />;
   else if (cab.page === "tools") body = <ToolsPage />;
   else if (cab.page === "terms" || cab.page === "privacy" || cab.page === "refund") body = <DocPage doc={cab.page} />;
   else if (cab.page === "offer") body = <OfferPage />;
@@ -78,8 +77,8 @@ export function Cabinet({ cab, data, open, go, back, close, deep }: { cab: Cab; 
   else body = cab.page === "sup" ? <SupportPage {...room} /> : <HelpPage {...room} />;
 
   const tabs = cab.page === "trip" || cab.page === "fav";
-  const info = cab.page in LOOK ? (cab.page as InfoPage) : null, wide = !!user && (!info || info === "use" || info === "ask");
-  const names: Record<InfoPage, string> = { login: t("Вход"), reset: t("Новый пароль"), be: t("Стать гидом"), about: t("О Hamroh"), faq: t("Вопросы"), use: t("Полезное"), tools: w("tools"), terms: w("terms"), privacy: w("privacy"), refund: w("refunds"), offer: w("offer"), ask: t("Поддержка"), erase: w("deleteAccount") };
+  const info = cab.page in LOOK ? (cab.page as InfoPage) : null, wide = !!user && (!info || info === "ask");
+  const names: Record<InfoPage, string> = { login: t("Вход"), reset: t("Новый пароль"), be: t("Стать гидом"), about: t("О Hamroh"), faq: t("Вопросы"), tools: w("tools"), terms: w("terms"), privacy: w("privacy"), refund: w("refunds"), offer: w("offer"), ask: t("Поддержка"), erase: w("deleteAccount") };
   const title = info ? names[info] : w(NAMES[cab.page] ?? "help");
   const arrow = (inner || info) && deep ? <button type="button" className="hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null;
   return (

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { first, Icon, Obj, Pic, useWords } from "./base";
+import { Icon, Obj, useWords } from "./base";
 import { CabLink } from "./cab";
 import { useCabWords } from "./cab-words";
 import type { Room } from "./Cabinet";
@@ -25,8 +25,6 @@ export function HelpPage({ data: { mine } }: Room) {
       <div className="cR">
         <CabLink className="uR" to={{ page: "sup" }}><i className="o_"><Obj n="pismo" /></i><span><b>{c("writeUs")}</b></span><Icon n="go" /></CabLink>
         {b?.tour?.meeting_point ? <CabLink className="uR" to={{ page: "trip", b: b.id, w: "map" }}><i className="o_"><Obj n="metka" /></i><span><b>{w("meeting")}</b><small>{b.tour.meeting_point}</small></span><Icon n="go" /></CabLink> : null}
-        {b ? <CabLink className="uR" to={{ page: "trip", b: b.id }}><i><Pic src={b.guide.photo_url} name={b.guide.name} /></i><span><b>{first(b.guide.name)}</b><small>{c("guideChat")}</small></span><Icon n="go" /></CabLink>
-          : <CabLink className="uR" to={{ page: "use" }}><i className="o_"><Obj n="sunduk" /></i><span><b>{w("useful")}</b></span><Icon n="go" /></CabLink>}
       </div>
     </div></div>
   );
