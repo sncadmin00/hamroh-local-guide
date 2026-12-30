@@ -61,7 +61,8 @@ export function Search({ catalog, cities, start, close, open }: { catalog: Catal
               {guides.length ? <><h2>{w("guides")}</h2>{guides.map(guide)}</> : null}
               {places.length ? <><h2>{bookWord(lang, "places")}</h2>{places.map((p) => <CabLink key={p.id} className="li" to={{ page: "book", b: `place.${p.slug}` }} onClick={() => askedFor(q)}><Pic src={p.photo_url} name={p.label} /><span><b><Marked text={p.label} ask={ask} /></b><small>{[say(p.title_i18n, lang), p.city].filter(Boolean).join(", ")}</small></span></CabLink>)}</> : null}
             </div>
-          ) : (
+          ) : catalog.loading || catalog.placesLoading ? <p className="n0" aria-busy="true" aria-label={w("loading")} />
+          : catalog.failed ? <div className="n0"><p role="alert">{w("loadError")}</p><button type="button" className="nB" onClick={catalog.retry}>{w("retry")}</button></div> : (
             <div className="n0"><p aria-live="polite">{w("nothing")}</p><CabLink className="nB" to={{ page: "ai", f: q.trim() }} onClick={() => askedFor(q)}>{w("askAi")}</CabLink></div>
           )}
         </div>

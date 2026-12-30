@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/og";
 import { createFileRoute } from "@tanstack/react-router";
 import { TripPage } from "@/components/home/TripPage";
 import { dayName } from "@/components/home/cabinet-parts";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/trip/$code")({
     return {
       meta: [
         { title }, { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "strict-origin" }, { property: "og:title", content: title }, { property: "og:site_name", content: "Hamroh" },
-        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:card", content: "summary_large_image" }] : []),
+        ...(image ? [{ property: "og:image", content: absoluteUrl(image) }, { name: "twitter:card", content: "summary_large_image" }] : []),
       ],
       links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Forum&display=swap" }],
     };

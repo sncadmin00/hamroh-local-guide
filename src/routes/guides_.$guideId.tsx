@@ -1,3 +1,4 @@
+import { OG_IMAGE, absoluteUrl } from "@/lib/og";
 import { NotFound } from "@/components/NotFound";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Stage } from "@/components/hm/Stage";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/guides_/$guideId")({
     const m = loaderData?.meta;
     const title = m ? `${m.name} — Local guide in ${m.cities?.name ?? ""} | Hamroh` : "Guide — Hamroh";
     const description = m ? (m.tagline || m.bio || `Book ${m.name}, a verified local guide.`).slice(0, 160) : "Book a verified local guide.";
-    const image = m?.photo_url || `${SITE_URL}/hamroh-og.jpg`;
+    const image = m?.photo_url ? absoluteUrl(m.photo_url) : OG_IMAGE;
     const url = `${SITE_URL}/guides/${params.guideId}`;
     const scripts: Array<{ type: string; children: string }> = [];
     if (m) {
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/guides_/$guideId")({
         "@type": "Person",
         name: m.name,
         description: m.tagline || m.bio || undefined,
-        image: m.photo_url || undefined,
+        image: m.photo_url ? absoluteUrl(m.photo_url) : undefined,
         url,
         jobTitle: "Local guide",
         knowsLanguage: m.languages || undefined,

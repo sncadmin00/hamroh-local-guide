@@ -100,10 +100,12 @@ export function useCatalog(lang: Lang) {
     const places = (spots.data ?? []).map((p): PlaceItem => { const c = p.city_id ? place.get(p.city_id) : undefined; return { ...p, label: say(p.name_i18n, lang) || p.name, city: cityName(c?.slug, c?.name ?? "", lang), citySlug: c?.slug ?? "" }; });
     return { tours: list, guides: people, places };
   }, [spots.data, tours.data, guides.data, stats.data, free.data, cities.data, fee.data, lang]);
+  // The first failure is shown at once: the repeats that follow take half a minute, and the page fills by itself when one gets through.
+  const failed = [tours, fee, guides].some((q) => q.isError || (q.isLoading && q.failureCount > 0));
   return {
     ...built, cities: cities.data ?? ([] as CityRow[]),
     placesLoading: spots.isLoading || cities.isLoading,
-    loading: tours.isLoading || guides.isLoading || cities.isLoading || fee.isLoading, failed: tours.isError || fee.isError || guides.isError,
+    loading: !failed && (tours.isLoading || guides.isLoading || cities.isLoading || fee.isLoading), failed,
     freeKnown: free.isSuccess || free.isError, retry: () => { void tours.refetch(); void fee.refetch(); void guides.refetch(); void cities.refetch(); },
   };
 }

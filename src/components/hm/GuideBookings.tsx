@@ -4,7 +4,7 @@ import { MeetMap } from "@/components/home/MeetMap";
 import { mapUrl } from "@/components/home/share";
 import { maskContacts } from "@/lib/mask-contacts";
 import { toast } from "sonner";
-import { active, bookingMoney, cashDue, guestName, hook, isOver, isStarted, lapsed, loadGuide, passed, setOff } from "./guide-data";
+import { active, bookingMoney, cashDue, closeRest, guestName, hook, isOver, isStarted, lapsed, loadGuide, passed } from "./guide-data";
 import { useCabWords } from "./cab-words";
 import { useThread } from "./BookingWindow";
 import { Mic } from "./dictate";
@@ -101,7 +101,7 @@ export function CantPage({ b, back }: { b: Any; back: () => void }) {
   const { lang, say } = useDesk();
   const { busy, act } = useAnswer(b);
   const [why, setWhy] = useState<GuideWord | "">(""), [shut, setShut] = useState(true);
-  const go = async () => { if (!why || !(await act("cancel", { reason: say(why) }))) return; if (shut && !(await setOff([b.date], true))) toast.error(say("failed")); back(); };
+  const go = async () => { if (!why || !(await act("cancel", { reason: say(why) }))) return; if (shut && !(await closeRest(b.date))) toast.error(say("failed")); back(); };
   return (
     <div className="scr"><div className="in fm gcn_">
       <small className="kk">{nameOf(b, lang)}, {[shortDate(b.date, lang), b.start_time && hm(b.start_time)].filter(Boolean).join(", ")}</small>

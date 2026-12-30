@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/og";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import type { Lang } from "@/lib/i18n";
 import { Icon, Pic, useWords } from "@/components/hm/base";
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/spotlight/$id")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
     ];
-    if (s?.image_url) meta.push({ property: "og:image", content: s.image_url });
+    if (s?.image_url) meta.push({ property: "og:image", content: absoluteUrl(s.image_url) });
     return { meta };
   },
   component: SpotlightPage,

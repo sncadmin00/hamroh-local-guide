@@ -71,7 +71,7 @@ export function CityArches({ data, picked, toggle, near }: { data: HomeData; pic
       {near}
       {data.cities.map((c) => {
         const n = data.catalog.tours.filter((t) => t.cityId === c.id).length, src = data.photo(c);
-        return <button key={c.id} type="button" aria-pressed={picked.includes(c.id)} disabled={!n} onClick={() => toggle(c.id)}><i>{src ? <img src={src} alt="" /> : <Icon n="pin" />}</i><b>{cityName(c.slug, c.name, lang)}</b><small>{count(n, "tour", lang)}</small></button>;
+        return <button key={c.id} type="button" aria-pressed={picked.includes(c.id)} disabled={!n} onClick={() => toggle(c.id)}><i>{src ? <img src={src} alt="" /> : <Icon n="pin" />}</i><b>{cityName(c.slug, c.name, lang)}</b><small>{!n && (data.catalog.loading || data.catalog.failed) ? "" : count(n, "tour", lang)}</small></button>;
       })}
     </div>
   );

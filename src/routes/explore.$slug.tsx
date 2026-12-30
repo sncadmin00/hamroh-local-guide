@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/og";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PaperLost } from "@/components/hm/Paper";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,9 +32,9 @@ export const Route = createFileRoute("/explore/$slug")({
       { property: "og:url", content: url },
     ];
     if (m?.cover_url) {
-      meta.push({ property: "og:image", content: m.cover_url });
+      meta.push({ property: "og:image", content: absoluteUrl(m.cover_url) });
       meta.push({ name: "twitter:card", content: "summary_large_image" });
-      meta.push({ name: "twitter:image", content: m.cover_url });
+      meta.push({ name: "twitter:image", content: absoluteUrl(m.cover_url) });
     }
     const scripts: Array<{ type: string; children: string }> = [];
     if (m) {
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/explore/$slug")({
           "@type": "Article",
           headline: m.title,
           description,
-          image: m.cover_url || undefined,
+          image: m.cover_url ? absoluteUrl(m.cover_url) : undefined,
           datePublished: m.published_at || undefined,
           url,
           publisher: {

@@ -3,6 +3,8 @@
  * Auth: Bearer <supabase user JWT>.
  *
  * Deletes the caller's account per App Store requirement:
+ *  0) Cancels what is still ahead: the traveller's own bookings (the guide is told)
+ *     and, for a guide, the bookings of the guests (they are told).
  *  1) Anonymizes bookings (keeps financial history, strips PII).
  *  2) Deletes personal rows (wishlists, reviews, push tokens, referrals,
  *     promo codes, notifications, AI threads, diaries, wallets, telegram
@@ -16,6 +18,9 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { cancelAsClient } from "@/lib/cancel-booking.server";
+import { updateBookingStatus } from "@/lib/guide-portal.functions";
+import { tashkent } from "@/lib/guide-trip.server";
 
 const cors: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -60,6 +65,21 @@ export const Route = createFileRoute("/api/public/hooks/delete-account")({
         });
 
         try {
+          // 0) Nobody should wait for a tour of a person who has left.
+          const { data: ownGuide, error: guideErr } = await admin.from("guides").select("id").eq("user_id", userId).maybeSingle();
+          if (guideErr) throw new Error(guideErr.message);
+          const ahead = async (column: "user_id" | "guide_id", id: string) => {
+            const { data, error } = await admin.from("bookings").select("id, status, date, start_time").eq(column, id).in("status", ["pending", "confirmed"]);
+            if (error) throw new Error(error.message);
+            return (data ?? []).filter((b) => b.status === "pending" || tashkent(b.date, b.start_time ?? "23:59") > Date.now());
+          };
+          // A booking that has changed meanwhile must not stop the deletion.
+          const settled = (e: unknown) => { if ((e as Error)?.message !== "NOT_CHANGED") throw e; };
+          for (const b of await ahead("user_id", userId)) await cancelAsClient(b.id, userId).catch(settled);
+          if (ownGuide) for (const b of await ahead("guide_id", ownGuide.id)) {
+            await updateBookingStatus({ data: { id: b.id, status: b.status === "pending" ? "declined" : "cancelled" } }).catch(settled);
+          }
+
           // 1) Anonymize bookings — keep financial history, strip PII.
           const { error: anonErr } = await admin
             .from("bookings")

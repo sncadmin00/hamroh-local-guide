@@ -91,11 +91,13 @@ export async function reorder(table: string, rows: Rec[], id: string, at: number
   await Promise.all(ids.map((x, i) => (rows.find((r) => r[key] === x)?.sort_order === i ? null : ok(db(table).update({ sort_order: i } as never).eq(key, x)))));
 }
 
-function useSections(on: boolean) {
+function useSections(on: boolean, open: string | null) {
   const { lang } = useI18n();
   const catalog = useCatalog(on), cities = useCityRows(on), categories = useCategoryRows(on), bookings = useBookingRows(on);
   const translate = useServerFn(translateTourContent);
-  const c = catalog.data, ready = c && cities.data && categories.data && bookings.data;
+  const c = catalog.data, one = c?.tours.find((t) => t.id === open) as Rec | undefined;
+  // A tour with one price is edited here. Prices by group or per person are set by the guide: the list price follows them.
+  const simple = !one || (one.pricing_modes ?? []).every((x: string) => x === "fixed") && !(one.pricing_mode === "by_group" && !one.pricing_modes?.length), ready = c && cities.data && categories.data && bookings.data;
   const sections = useMemo(() => {
     if (!ready) return null;
     const cityOf = (id: string | null) => { const x = cities.data!.find((v) => v.id === id); return x ? cityName(x.slug, x.name, lang) : ""; };
@@ -129,12 +131,13 @@ function useSections(on: boolean) {
           { k: "title", label: NAME, tr: true, must: true }, { k: "short_description", label: l("Коротко", "Qisqaça", "In short"), tr: true, type: "area" }, { k: "description_md", label: TEXT, tr: true, type: "area", must: true },
           { k: "city_id", label: CITY_, type: "one", options: cityOptions, must: true }, { k: "guide_id", label: GUIDE, type: "one", options: guideOptions, must: true },
           { k: "cats", label: l("Темы", "Mavzular", "Topics"), type: "many", options: catOptions, link: { table: "tour_categories", own: "tour_id", other: "category_id" } },
-          { k: "duration_hours", label: l("Часов", "Soat", "Hours"), type: "num", must: true }, { k: "price_from", label: l("Цена от, сум", "Narx, sömdan", "Price from, soum"), type: "num", must: true },
-          { k: "languages", label: LANGS, type: "many", options: known }, { k: "price_by_language", label: l("Цена на языке, сум", "Til böyiça narx, söm", "Price in the language, soum"), type: "per", of: "languages", options: known },
+          { k: "duration_hours", label: l("Часов", "Soat", "Hours"), type: "num", must: true }, ...(simple ? [{ k: "price_from", label: l("Цена, сум", "Narx, söm", "Price, soum"), type: "num", must: true } as Col] : []),
+          { k: "languages", label: LANGS, type: "many", options: known },
           { k: "meeting_point", label: l("Место встречи", "Uçraşuv joyi", "Meeting place") },
           { k: "highlights", label: l("Что посмотрят", "Nimalar köriladi", "What they will see"), tr: true, type: "lines" }, { k: "included", label: l("Что входит", "Nimalar kiradi", "Included"), tr: true, type: "lines" }, { k: "not_included", label: l("Что не входит", "Nimalar kirmaydi", "Not included"), tr: true, type: "lines" },
           { k: "wear", label: l("Что надеть", "Nima kiyiş kerak", "What to wear"), tr: true, max: 300 }, { k: "transport_included", label: l("Машина входит", "Maşina kiradi", "Car included"), type: "switch" },
         ],
+        write: (d) => (simple ? { pricing_modes: ["fixed"], pricing_mode: "fixed", fixed_price: Number(d.price_from), group_prices: { fixed: Number(d.price_from) } } : {}),
         extra: (d, set) => <Act label={T.translate[lang]} lang={lang} run={async () => {
           const own = d as Record<"title" | "short_description" | "description_md", Words>, from = LANGUAGES.find((k) => own.title?.[k]?.trim());
           if (!from) return;
@@ -214,7 +217,7 @@ function useSections(on: boolean) {
       },
     };
     return S;
-  }, [ready, c, cities.data, categories.data, bookings.data, lang, translate]);
+  }, [ready, c, cities.data, categories.data, bookings.data, lang, translate, simple]);
   return { sections, failed: catalog.isError || cities.isError || categories.isError || bookings.isError, suggestions: c?.suggestions ?? [], cities: cities.data ?? [], languages: c?.languages ?? [] };
 }
 
@@ -227,8 +230,8 @@ const SERVICE: Array<[string, L]> = [["police", l("Полиция", "Politsiya",
 
 export function Catalog({ sub, back, invite }: { sub: CatalogKey; back: ReactNode; invite: () => void }) {
   const { lang } = useI18n();
-  const { sections, failed, suggestions, cities, languages } = useSections(true);
   const [q, setQ] = useState(""), [city, setCity] = useState(""), [open, setOpen] = useState<string | null>(null), [shown, setShown] = useState(60);
+  const { sections, failed, suggestions, cities, languages } = useSections(true, open);
   const reload = useReload();
   if (!sections) return failed ? <p role="alert">{A.failed[lang]}</p> : <p aria-busy="true" />;
   const s = sections[sub], row = open && open !== "new" ? s.rows.find((r) => r.id === open) ?? null : null;

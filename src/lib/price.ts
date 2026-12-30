@@ -16,5 +16,6 @@ export const travellerPrice = (base: number, languagePct: number, rate: number) 
   return { subtotal, fee, total: subtotal + fee };
 };
 
-export const languagePct = (tour: { base_language?: string | null; language_multipliers?: Record<string, number> | null }, language: string | null | undefined) =>
-  !language || language === tour.base_language ? 0 : Number(tour.language_multipliers?.[language] ?? 0);
+/** The guide's own language may cost more too: only the language the price was set for has no surcharge stored. */
+export const languagePct = (tour: { language_multipliers?: Record<string, number> | null }, language: string | null | undefined) =>
+  !language ? 0 : Number(tour.language_multipliers?.[language] ?? 0);

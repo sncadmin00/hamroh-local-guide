@@ -170,7 +170,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
           <div className="tvh">
             <div className="tv1">
               {back ? <button type="button" className="tvz hm-back" aria-label={w("back")} onClick={back}><Icon n="go" /></button> : null}
-              <b aria-live="polite">{waiting ? "" : total}</b>
+              <b aria-live="polite">{waiting || (catalog.failed && !items.length) ? "" : total}</b>
               {items.length > 6 && !lone ? <button type="button" className="tvm" onClick={() => { mine.current = ""; setPanel(""); setCal(false); if (asList) open(guides ? { guide: items[0] as GuideItem } : { tour: items[0] as Tour }); else showList(); }}>{w(asList ? "single" : "list")}</button> : null}
               <button type="button" className="tvz" aria-label={w("closeHome")} onClick={close}><Icon n="x" /></button>
             </div>
@@ -188,6 +188,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
           <div className="tvg" ref={stage} onScrollCapture={arrows}>
             {waiting ? <div className="tvr"><article className="tvs cur" aria-busy="true" aria-label={w("loading")} /></div>
               : lone ? <Lone kind={view.kind} slug={view.slug!} data={data} wish={wish} open={open} view={view} home={close} more={!back} />
+              : catalog.failed && !items.length ? <div className="tvr"><article className="tvs cur"><div className="n0"><p>{w("loadError")}</p><button type="button" className="nB" onClick={catalog.retry}>{w("retry")}</button></div></article></div>
               : !items.length ? <div className="tvr"><article className="tvs cur"><div className="n0"><p>{w(filter.day ? (guides ? "noGuidesDates" : "noToursDates") : guides ? "nothing" : "noSuchTours")}</p><button type="button" className="nB" onClick={() => { setTouched(true); setTrip(false); setFilter(NO_FILTER); }}>{w(guides ? "allGuides" : "allTours")}</button></div></article></div>
               : asList ? (
                 <div className="tvL">

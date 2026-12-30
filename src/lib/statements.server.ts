@@ -18,7 +18,8 @@
  *
  * Re-running for the same period is idempotent: existing statements are
  * updated in place via the UNIQUE (guide_id, period_year, period_month) key,
- * and bookings get their `statement_id` linked.
+ * and bookings get their `statement_id` linked. A statement that is already settled or
+ * carried over never changes: a booking completed later goes into the guide's next one.
  */
 
 import { sum } from "@/lib/money";
@@ -50,16 +51,34 @@ export async function generateStatementsForPeriod(
 ): Promise<GeneratedStatement[]> {
   const { from, to } = monthBounds(year, month);
 
-  // Fetch all completed bookings in the period
-  const { data: bookings, error } = await supabase
+  // Statements that are closed stay as they were paid.
+  const { data: made, error: mErr } = await supabase
+    .from("monthly_statements")
+    .select("id, guide_id, period_year, period_month, status")
+    .or(`period_year.lt.${year},and(period_year.eq.${year},period_month.lte.${month})`);
+  if (mErr) throw new Error(mErr.message);
+  const key = (guide: string, y: number, m: number) => `${guide}:${y}:${m}`;
+  const closed = new Set<string>(), here = new Set<string>();
+  for (const m of (made ?? []) as any[]) {
+    if (m.status === "settled" || m.status === "rolled_over") closed.add(key(m.guide_id, m.period_year, m.period_month));
+    else if (m.period_year === year && m.period_month === month) here.add(m.id);
+  }
+
+  // Completed bookings of the period, and earlier ones without a statement
+  const { data: rows, error } = await supabase
     .from("bookings")
     .select(
-      "id, guide_id, payment_method, tour_price, total, commission_amount, service_fee_amount, guide_payout_amount, status",
+      "id, guide_id, date, statement_id, payment_method, tour_price, total, commission_amount, service_fee_amount, guide_payout_amount, status",
     )
     .eq("status", "completed")
-    .gte("date", from)
-    .lte("date", to);
+    .lte("date", to)
+    .or([`date.gte.${from}`, "statement_id.is.null", ...(here.size ? [`statement_id.in.(${[...here].join(",")})`] : [])].join(","));
   if (error) throw new Error(error.message);
+  const bookings = ((rows ?? []) as any[]).filter((b) => {
+    if (closed.has(key(b.guide_id, year, month))) return false;
+    // An earlier booking comes here only when the statement of its own month is closed.
+    return b.date >= from || here.has(b.statement_id) || closed.has(key(b.guide_id, Number(b.date.slice(0, 4)), Number(b.date.slice(5, 7))));
+  });
 
   // Aggregate by guide
   const agg = new Map<
@@ -76,7 +95,7 @@ export async function generateStatementsForPeriod(
     }
   >();
 
-  for (const b of (bookings ?? []) as any[]) {
+  for (const b of bookings) {
     if (!b.guide_id) continue;
     const cur = agg.get(b.guide_id) ?? {
       online_revenue: 0,

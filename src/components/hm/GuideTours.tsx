@@ -149,6 +149,8 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
   const state = x ? stateOf(x) : "draft", mark = x && markOf(x), draft = state === "draft" || state === "fix";
   const tiers = f.tiers.filter((q) => num(q.min) && num(q.max) >= num(q.min) && num(q.price));
   const prices = [...(f.modes.includes("fixed") ? [num(f.fixed)] : []), ...(f.modes.includes("per_person") ? [num(f.per)] : []), ...(f.modes.includes("by_group") ? (tiers.length ? tiers.map((q) => num(q.price)) : [0]) : [])];
+  // The price is set for this language; the others may cost more.
+  const priceLang: string = f.langs.includes(x?.pricing_base_language) ? x.pricing_base_language : f.langs.includes(base.current) ? base.current : f.langs[0] || base.current;
   const badPrice = priceGap(f, prices, MIN_PRICE);
   const only = (l: (string | false)[]) => l.filter(Boolean) as string[];
   const need: Record<string, string[]> = {
@@ -169,7 +171,7 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
       ...(tour && { id: tour, ...(closed.current ? { cover_path: closed.current } : { cover_url: cover ?? f.cover }) }), ...(!draft && x?.rev !== undefined && { revision: true }), ...(f.city && { city_id: f.city }),
       category_ids: f.topics, meeting_point: f.meet.trim(), meeting_lat: f.lat, meeting_lng: f.lng, transport_included: f.car, published: published ?? !!x?.published,
       title: f.title.trim(), short_description: f.brief.trim(), highlights: lines(f.sees), included: lines(f.inc), not_included: lines(f.out),
-      base_language: base.current, pricing_base_language: f.langs.includes(x?.pricing_base_language) ? x.pricing_base_language : f.langs.includes(base.current) ? base.current : f.langs[0] || base.current,
+      base_language: base.current, pricing_base_language: priceLang,
       duration_hours: f.hours, ...((f.wear.trim() || (x && "wear" in x)) && { wear: f.wear.trim() }), languages: f.langs, language_multipliers: Object.fromEntries(f.langs.filter((l) => f.extra[l]).map((l) => [l, f.extra[l]])),
       // An unfinished price is left out, so a started draft can be saved at any moment.
       ...(!badPrice && {
@@ -328,7 +330,7 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
             <Steps title={say("kids")} value={f.kids ? `${f.kids} ${say("years")}` : "–"} min={f.kids <= 0} max={f.kids >= 18} less={() => set({ kids: f.kids - 1 })} more={() => set({ kids: f.kids + 1 })} />
             <small>{say("langs")}</small>
             <Chips label={say("langs")}>{[...new Set<string>([...(g.guide?.languages || []), ...f.langs])].map((l) => <Chip key={l} on={f.langs.includes(l)} onClick={() => set({ langs: flip(f.langs, l) })}>{languageName(l, lang)}</Chip>)}</Chips>
-            {f.langs.length > 1 ? f.langs.filter((l) => l !== (x?.pricing_base_language || base.current)).map((l) => <div className="nw_l" key={l}><span>{say("extra", { l: languageName(l, lang) })}</span><Chips>{[...new Set([0, 10, 20, Number(f.extra[l]) || 0])].sort((a, b) => a - b).map((p) => <Chip key={p} on={(Number(f.extra[l]) || 0) === p} onClick={() => set({ extra: { ...f.extra, [l]: p } })}>{p}%</Chip>)}</Chips></div>) : null}
+            {f.langs.length > 1 ? f.langs.filter((l) => l !== priceLang).map((l) => <div className="nw_l" key={l}><span>{say("extra", { l: languageName(l, lang) })}</span><Chips>{[...new Set([0, 10, 20, Number(f.extra[l]) || 0])].sort((a, b) => a - b).map((p) => <Chip key={p} on={(Number(f.extra[l]) || 0) === p} onClick={() => set({ extra: { ...f.extra, [l]: p } })}>{p}%</Chip>)}</Chips></div>) : null}
           </>)}
           {fold("s4", "ok", [f.car ? say("transport") : "", ...lines(f.inc)].filter(Boolean).slice(0, 3).join(", ") || say("s4sub"), <>
             <Chips><Chip on={f.car} onClick={() => set({ car: !f.car })}>{say("transport")}</Chip></Chips>

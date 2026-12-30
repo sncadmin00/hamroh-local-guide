@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/og";
 import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { DiaryClosed, DiaryPage } from "@/components/home/DiaryPage";
 import { getPublicDiary } from "@/lib/public-diary.functions";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/diary/$id")({
     return {
       meta: [
         { title }, { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "strict-origin" }, { property: "og:title", content: title }, { property: "og:site_name", content: "Hamroh" },
-        ...(d?.cover_url ? [{ property: "og:image", content: d.cover_url }, { name: "twitter:card", content: "summary_large_image" }] : []),
+        ...(d?.cover_url ? [{ property: "og:image", content: absoluteUrl(d.cover_url) }, { name: "twitter:card", content: "summary_large_image" }] : []),
       ],
       links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Forum&display=swap" }],
     };

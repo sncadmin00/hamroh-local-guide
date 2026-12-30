@@ -1,5 +1,5 @@
 // People meet only in the Hamroh chat: phones, mails, nicks and messenger links become •••.
-// Same rules as public.mask_contacts in drizzle/migrations/0004: change both together.
+// Same rules as public.mask_contacts in drizzle/migrations/0004 and 0020: change both together.
 const PLAIN = "0123456789@";
 const DOTS = "•••";
 
@@ -10,7 +10,7 @@ const SAFE = [
   /(?<![\d:])(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?![\d:])/g,
   /(?<!\d)\d{1,3}(?:[\s.,'’]\d{3})+(?=\s*(?:сум|сўм|so|sum|uzs|\$|usd|€|eur|₽|руб))/gi,
   /(?<!\d)(?<!(?:^|\D)(?!\d00)\d{2,3}[\s()-]{1,3})\d{1,2}[\s.,'’]\d{3}[\s.,'’]\d{3}(?!\d)(?![\s-]\d{2}(?!\d))/g,
-  /(?<!\d)(?<!(?:^|\D)(?!\d00)\d{2,3}[\s()-]{1,3})\d{1,3}[\s.,'’]\d00(?!\d)(?![\s-]\d{2}(?!\d))/g,
+  /(?<!\d)(?<!(?:^|\D)(?!\d00)\d{2,3}[\s()-]{1,3})(?!\d{2,3}[\s.,'’][1-9]00[\s.-]{1,2}\d{4}(?!\d))\d{1,3}[\s.,'’]\d00(?!\d)(?![\s-]\d{2}(?!\d))/g,
   /(?<!\d)(?<!(?:^|\D)(?!\d00)\d{2,3}[\s()-]{1,3})\d{2,5}000(?!\d)/g,
 ];
 

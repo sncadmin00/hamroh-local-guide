@@ -235,6 +235,21 @@ export async function setOff(list: string[], off: boolean): Promise<boolean> {
   set({ blocks: [...state.blocks.filter((b) => !hit.includes(b)), ...made] });
   return true;
 }
+/** Closes what is left of a day with other bookings: they stay, new ones cannot come. */
+export async function closeRest(day: string): Promise<boolean> {
+  const books = bookingsOn(state, day);
+  if (!books.length) return setOff([day], true);
+  const gaps: { starts_at: string; ends_at: string; reason: null }[] = [];
+  let from = Date.parse(at(day));
+  const push = (to: number) => { if (to > from) gaps.push({ starts_at: new Date(from).toISOString(), ends_at: new Date(to).toISOString(), reason: null }); };
+  // A request without a time may take any hour: the whole day around it is closed for the others.
+  for (const b of books) if (b.start_time) { const s = Date.parse(at(day, b.start_time)); push(s); from = Math.max(from, s + (b.duration_minutes || 120) * 60000); }
+  push(Date.parse(at(plus(day, 1))));
+  if (!gaps.length) return true;
+  const { data, error } = await insertBlocks(gaps);
+  if (!error) set({ blocks: [...state.blocks, ...(data as Block[])] });
+  return !error;
+}
 export async function addOwn(day: string, time: string, until: string, name: string): Promise<string> {
   if (minutes(until) <= minutes(time)) return 'order';
   if (clashes(state, day, time, minutes(until) - minutes(time))) return 'TimeTaken';

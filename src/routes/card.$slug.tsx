@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/og";
 import { createFileRoute } from "@tanstack/react-router";
 import { GuideCard } from "@/components/home/GuideCard";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/card/$slug")({
     return {
       meta: [
         { title }, { name: "robots", content: "noindex" }, { property: "og:title", content: title }, { property: "og:site_name", content: "Hamroh" },
-        ...(m?.photo_url ? [{ property: "og:image", content: m.photo_url }] : []),
+        ...(m?.photo_url ? [{ property: "og:image", content: absoluteUrl(m.photo_url) }] : []),
       ],
       links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Forum&display=swap" }],
     };

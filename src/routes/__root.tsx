@@ -7,16 +7,13 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import ogDefault from "@/assets/og-default.jpg";
+import { OG_IMAGE } from "@/lib/og";
 import favicon from "@/assets/favicon.png.asset.json";
 import { NotFound } from "@/components/NotFound";
 import { I18nProvider } from "@/lib/i18n";
 import { useTrackSource } from "@/hooks/useTrackSource";
 import { useCaptureReferral } from "@/hooks/useCaptureReferral";
 import { Toaster } from "@/components/ui/sonner";
-
-const SITE_URL = "https://hamrohim.com";
-const OG_IMAGE = `${SITE_URL}${ogDefault}`;
 
 function ErrorComponent({ error }: { error: unknown }) {
   console.error(error);

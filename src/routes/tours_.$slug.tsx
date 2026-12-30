@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/og";
 import { NotFound } from "@/components/NotFound";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Stage } from "@/components/hm/Stage";
@@ -35,9 +36,9 @@ export const Route = createFileRoute("/tours_/$slug")({
       { property: "og:url", content: url },
     ];
     if (m?.cover_url) {
-      meta.push({ property: "og:image", content: m.cover_url });
+      meta.push({ property: "og:image", content: absoluteUrl(m.cover_url) });
       meta.push({ name: "twitter:card", content: "summary_large_image" });
-      meta.push({ name: "twitter:image", content: m.cover_url });
+      meta.push({ name: "twitter:image", content: absoluteUrl(m.cover_url) });
     }
     const scripts: Array<{ type: string; children: string }> = [];
     if (m) {
@@ -47,7 +48,7 @@ export const Route = createFileRoute("/tours_/$slug")({
         name,
         description,
         url,
-        image: m.cover_url || undefined,
+        image: m.cover_url ? absoluteUrl(m.cover_url) : undefined,
         brand: { "@type": "Brand", name: "Hamroh" },
       };
       if (loaderData?.price) {
