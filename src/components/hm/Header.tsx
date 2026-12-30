@@ -25,6 +25,16 @@ export function useUser() {
   }, []);
   return user;
 }
+/** What the signed-in person may open besides the pages of a tourist. */
+export function useRoles(user: User | null | undefined) {
+  return useQuery({
+    queryKey: ["my-roles", user?.id], enabled: !!user, staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const [r, g] = await Promise.all([supabase.from("user_roles").select("role").eq("user_id", user!.id), supabase.from("guides").select("id").eq("user_id", user!.id).maybeSingle()]);
+      return { admin: (r.data ?? []).some((x) => x.role === "admin"), guide: !!g.data };
+    },
+  });
+}
 export const userName = (u: User) => {
   const n = (u.user_metadata?.full_name ?? u.user_metadata?.name) as string | undefined;
   return n ? first(n) : "";
@@ -91,13 +101,7 @@ function Menu({ user, close }: { user: User | null; close: () => void }) {
   const { w } = useWords();
   const box = useRef<HTMLDivElement>(null);
   useLayer(true, close, box, true);
-  const roles = useQuery({
-    queryKey: ["my-roles", user?.id], enabled: !!user, staleTime: 5 * 60_000,
-    queryFn: async () => {
-      const [r, g] = await Promise.all([supabase.from("user_roles").select("role").eq("user_id", user!.id), supabase.from("guides").select("id").eq("user_id", user!.id).maybeSingle()]);
-      return { admin: (r.data ?? []).some((x) => x.role === "admin"), guide: !!g.data };
-    },
-  });
+  const roles = useRoles(user);
   return (
     <Over>
       <div id="qm" data-hm-modal role="dialog" aria-modal="true" aria-label={w("allPages")} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>

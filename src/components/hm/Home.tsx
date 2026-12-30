@@ -9,7 +9,7 @@ import { GuideCard, MiniTour, Order, Row, soft, TourCard, type Open } from "./Ca
 import { freeDays, guideMatches, inTrip, matches, NO_FILTER, orderGuides, orderTours, tripDays, tripHasTours, useCatalog, type Tour } from "./catalog";
 import { Footer } from "./Footer";
 import { say, useGuidebook } from "./guidebook";
-import { Header, useUser } from "./Header";
+import { Header, useRoles, useUser } from "./Header";
 import { get, savePlan, set, start, useStore } from "./store";
 import { DatesSheet, TripSheet, TripStrip } from "./Trip";
 import type { Word } from "./words";
@@ -86,6 +86,7 @@ export function toggleCity(id: string, tours: Tour[]) {
 export function Home({ data, open, search }: { data: HomeData; open: Open; search: () => void }) {
   const { lang, w } = useWords();
   const { catalog, mine, cities, tripCities } = data;
+  const roles = useRoles(data.user);
   const s = useStore();
   const wish = useWishlist();
   const categories = useCategories();
@@ -140,6 +141,8 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       {mine.lost ? <LostCard b={mine.lost} catalog={catalog} open={open} /> : null}
     </>
   );
+  // Drawn twice, shown once: beside the badges on a wide screen, under the cities on a phone. Not for guides.
+  const lead = roles.data?.guide ? null : <CabLink className="fB" to={{ page: "be" }}>{w("leadTours")}<Icon n="go" /></CabLink>;
   const booking = <BookingCards mine={mine} catalog={catalog} />;
   const cityRow = Object.keys(s.plan).length > 0 || cities.length < 2 ? null : (
     <CityArches data={data} picked={s.near ? [] : s.cities} toggle={(id) => toggleCity(id, free)} near={
@@ -207,12 +210,16 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
       <h1 className="vh">Hamroh</h1>
       <main id="g" className="g">
         {top}
-        <div className="nM fV">
-          {([["shd", "b1a", "b1b"], ["lng", "b2a", "b2b"], ["chat", "b3a", "b3b"], ["cal", "b4a", "b4b"], ["star", "b5a", "b1b"]] as const).map(([n, a, b]) => <span key={n}><Icon n={n} />{w(a)} <br />{w(b)}</span>)}
+        <div className="fQ">
+          <div className="nM fV">
+            {([["shd", "b1a", "b1b"], ["lng", "b2a", "b2b"], ["chat", "b3a", "b3b"], ["cal", "b4a", "b4b"], ["star", "b5a", "b1b"]] as const).map(([n, a, b]) => <span key={n}><Icon n={n} />{w(a)} <br />{w(b)}</span>)}
+          </div>
+          {lead}
         </div>
         {mine.review && !mine.today ? <ReviewCard key={mine.review.id} b={mine.review} catalog={catalog} /> : null}
         {booking}
         {cityRow}
+        {lead}
         <section aria-labelledby="tt">{tabs}{feed}</section>
       </main>
       <Footer credits />

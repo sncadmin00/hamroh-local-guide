@@ -89,6 +89,7 @@ export const WORDS = {
   localLife: ["Местная жизнь", "Mahalliy hayot", "Local life"],
   cityTours: ["Городские туры", "Şahar turlari", "City tours"],
   nature: ["Природа", "Tabiat", "Nature"],
+  leadTours: ["Ведите туры с Hamroh", "Hamroh bilan tur olib boring", "Lead tours with Hamroh"],
   becomeGuide: ["Стать гидом", "Gid böling", "Become a guide"],
   zero: ["0% комиссии первые 3 месяца", "dastlabki 3 oy 0% komissiya", "0% commission for the first 3 months"],
   about: ["О Hamroh", "Hamroh haqida", "About Hamroh"],
