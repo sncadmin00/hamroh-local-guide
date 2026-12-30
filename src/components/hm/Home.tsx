@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useCategories, type CityRow } from "@/lib/content-queries";
 import { useWishlist } from "@/hooks/useWishlist";
-import { addDays, categoryName, CITY_PHOTO, cityName, count, hm, Icon, moreIn, range, shortDate, smooth, todayIso, useWords } from "./base";
+import { addDays, categoryName, CITY_PHOTO, cityName, count, Icon, moreIn, range, shortDate, smooth, todayIso, useWords } from "./base";
 import { BookingCards, LostCard, ReviewCard, useMyBookings } from "./Bookings";
 import { CabLink } from "./cab";
 import { GuideCard, MiniTour, Order, Row, soft, TourCard, type Open } from "./Cards";
@@ -185,11 +185,8 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
   );
   const next = (rest: number) => (rest > 0 ? <button type="button" className="nB fM" onClick={() => setPages(pages + 1)}>{w("moreCards")}<small>{rest}</small></button> : null);
   const nearby = close.length ? <Row key="close" title={w("otherDates")}>{close.map(({ t, days }) => <MiniTour key={t.id} tour={t} day={days[0]} note={days.slice(0, 2).map((d) => shortDate(d, lang)).join(", ")} open={open} />)}</Row> : null;
-  const tomorrow = addDays(todayIso(), 1), soon = list.filter((t) => t.free?.days[tomorrow]?.length).slice(0, 8);
-  // Sideways rows between the cards, tours only: free tomorrow, or on the days next to the trip.
-  const rows = [
-    dated ? nearby : soon.length > 1 ? <Row key="soon" title={w("freeTomorrow")}>{soon.map((t) => <MiniTour key={t.id} tour={t} day={tomorrow} note={[t.city, hm(t.free!.days[tomorrow]![0]!)].filter(Boolean).join(", ")} open={open} />)}</Row> : null,
-  ].filter((x) => x != null);
+  // One sideways row between the cards: tours on the days next to the trip.
+  const rows = dated && nearby ? [nearby] : [];
   const shownTours = list.slice(0, STEP * (pages + 1)), shownGuides = people.slice(0, STEP * (pages + 1) + 2);
   const feed = catalog.failed ? <div className="n0"><p>{w("loadError")}</p><button type="button" className="nB" onClick={catalog.retry}>{w("retry")}</button></div>
     : catalog.loading ? <div className="hm-wait" aria-hidden="true" />

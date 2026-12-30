@@ -65,7 +65,6 @@ export const WORDS = {
   moreCards: ["Ещё", "Yana", "More"],
   reset: ["Сбросить", "Tozalaş", "Reset"],
   noGuides: ["Гидов нет", "Gid yöq", "No guides"],
-  freeTomorrow: ["Свободны завтра", "Ertaga böş", "Free tomorrow"],
   similar: ["Похожие туры", "Öxşaş turlar", "Similar tours"],
   otherGuides: ["Другие гиды", "Boşqa gidlar", "Other guides"],
   toursNear: ["Туры рядом", "Yaqindagi turlar", "Tours nearby"],
