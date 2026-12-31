@@ -62,6 +62,7 @@ import { Route as ApiEarningsReportRouteImport } from './routes/api/earnings/rep
 import { Route as ApiPublicSiteLanguagesRouteImport } from './routes/api/public/site-languages'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as ApiPublicHooksAboutMeRouteImport } from './routes/api/public/hooks/about-me'
+import { Route as ApiPublicHooksAdminGuidesRouteImport } from './routes/api/public/hooks/admin-guides'
 import { Route as ApiPublicHooksAllReelsRouteImport } from './routes/api/public/hooks/all-reels'
 import { Route as ApiPublicHooksApplyReferralRouteImport } from './routes/api/public/hooks/apply-referral'
 import { Route as ApiPublicHooksBookingRemindersRouteImport } from './routes/api/public/hooks/booking-reminders'
@@ -397,6 +398,12 @@ const ApiPublicHooksAboutMeRoute = ApiPublicHooksAboutMeRouteImport.update({
   path: '/api/public/hooks/about-me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksAdminGuidesRoute =
+  ApiPublicHooksAdminGuidesRouteImport.update({
+    id: '/api/public/hooks/admin-guides',
+    path: '/api/public/hooks/admin-guides',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAllReelsRoute = ApiPublicHooksAllReelsRouteImport.update({
   id: '/api/public/hooks/all-reels',
   path: '/api/public/hooks/all-reels',
@@ -858,6 +865,7 @@ export interface FileRoutesByFullPath {
   '/api/public/site-languages': typeof ApiPublicSiteLanguagesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/api/public/hooks/about-me': typeof ApiPublicHooksAboutMeRoute
+  '/api/public/hooks/admin-guides': typeof ApiPublicHooksAdminGuidesRoute
   '/api/public/hooks/all-reels': typeof ApiPublicHooksAllReelsRoute
   '/api/public/hooks/apply-referral': typeof ApiPublicHooksApplyReferralRoute
   '/api/public/hooks/booking-reminders': typeof ApiPublicHooksBookingRemindersRoute
@@ -981,6 +989,7 @@ export interface FileRoutesByTo {
   '/api/public/site-languages': typeof ApiPublicSiteLanguagesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/api/public/hooks/about-me': typeof ApiPublicHooksAboutMeRoute
+  '/api/public/hooks/admin-guides': typeof ApiPublicHooksAdminGuidesRoute
   '/api/public/hooks/all-reels': typeof ApiPublicHooksAllReelsRoute
   '/api/public/hooks/apply-referral': typeof ApiPublicHooksApplyReferralRoute
   '/api/public/hooks/booking-reminders': typeof ApiPublicHooksBookingRemindersRoute
@@ -1106,6 +1115,7 @@ export interface FileRoutesById {
   '/api/public/site-languages': typeof ApiPublicSiteLanguagesRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/api/public/hooks/about-me': typeof ApiPublicHooksAboutMeRoute
+  '/api/public/hooks/admin-guides': typeof ApiPublicHooksAdminGuidesRoute
   '/api/public/hooks/all-reels': typeof ApiPublicHooksAllReelsRoute
   '/api/public/hooks/apply-referral': typeof ApiPublicHooksApplyReferralRoute
   '/api/public/hooks/booking-reminders': typeof ApiPublicHooksBookingRemindersRoute
@@ -1232,6 +1242,7 @@ export interface FileRouteTypes {
     | '/api/public/site-languages'
     | '/lovable/email/events'
     | '/api/public/hooks/about-me'
+    | '/api/public/hooks/admin-guides'
     | '/api/public/hooks/all-reels'
     | '/api/public/hooks/apply-referral'
     | '/api/public/hooks/booking-reminders'
@@ -1355,6 +1366,7 @@ export interface FileRouteTypes {
     | '/api/public/site-languages'
     | '/lovable/email/events'
     | '/api/public/hooks/about-me'
+    | '/api/public/hooks/admin-guides'
     | '/api/public/hooks/all-reels'
     | '/api/public/hooks/apply-referral'
     | '/api/public/hooks/booking-reminders'
@@ -1479,6 +1491,7 @@ export interface FileRouteTypes {
     | '/api/public/site-languages'
     | '/lovable/email/events'
     | '/api/public/hooks/about-me'
+    | '/api/public/hooks/admin-guides'
     | '/api/public/hooks/all-reels'
     | '/api/public/hooks/apply-referral'
     | '/api/public/hooks/booking-reminders'
@@ -1601,6 +1614,7 @@ export interface RootRouteChildren {
   ApiPublicSiteLanguagesRoute: typeof ApiPublicSiteLanguagesRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   ApiPublicHooksAboutMeRoute: typeof ApiPublicHooksAboutMeRoute
+  ApiPublicHooksAdminGuidesRoute: typeof ApiPublicHooksAdminGuidesRoute
   ApiPublicHooksAllReelsRoute: typeof ApiPublicHooksAllReelsRoute
   ApiPublicHooksApplyReferralRoute: typeof ApiPublicHooksApplyReferralRoute
   ApiPublicHooksBookingRemindersRoute: typeof ApiPublicHooksBookingRemindersRoute
@@ -2043,6 +2057,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/about-me'
       fullPath: '/api/public/hooks/about-me'
       preLoaderRoute: typeof ApiPublicHooksAboutMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/admin-guides': {
+      id: '/api/public/hooks/admin-guides'
+      path: '/api/public/hooks/admin-guides'
+      fullPath: '/api/public/hooks/admin-guides'
+      preLoaderRoute: typeof ApiPublicHooksAdminGuidesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/all-reels': {
@@ -2606,6 +2627,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSiteLanguagesRoute: ApiPublicSiteLanguagesRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   ApiPublicHooksAboutMeRoute: ApiPublicHooksAboutMeRoute,
+  ApiPublicHooksAdminGuidesRoute: ApiPublicHooksAdminGuidesRoute,
   ApiPublicHooksAllReelsRoute: ApiPublicHooksAllReelsRoute,
   ApiPublicHooksApplyReferralRoute: ApiPublicHooksApplyReferralRoute,
   ApiPublicHooksBookingRemindersRoute: ApiPublicHooksBookingRemindersRoute,

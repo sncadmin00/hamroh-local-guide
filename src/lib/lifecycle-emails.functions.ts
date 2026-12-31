@@ -3,8 +3,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
-import { normalizeLocale } from "@/lib/email-templates/_i18n";
-import { createNotification } from "@/lib/notifications.server";
+import { tellApplicant } from "@/lib/guide-decisions.server";
 
 const APP_BASE_URL = "https://hamrohim.com";
 
@@ -57,53 +56,5 @@ export const notifyGuideApplicationStatus = createServerFn({ method: "POST" })
     const isAdmin = (roles ?? []).some((r) => r.role === "admin");
     if (!isAdmin) throw new Error("Forbidden");
 
-    const { data: app } = await supabaseAdmin
-      .from("guide_applications")
-      .select("id, full_name, email, user_id")
-      .eq("id", data.application_id)
-      .maybeSingle();
-    if (!app?.email) return { ok: false };
-
-    const { data: profile } = app.user_id
-      ? await supabaseAdmin.from("profiles").select("locale").eq("id", app.user_id).maybeSingle()
-      : { data: null };
-    const portalUrl =
-      data.status === "approved"
-        ? `${APP_BASE_URL}/guide`
-        : `${APP_BASE_URL}/become-a-guide`;
-
-    try {
-      await enqueueTransactionalEmail({
-        supabase: supabaseAdmin,
-        templateName: "guide-application-status",
-        recipientEmail: app.email as string,
-        templateData: {
-          fullName: app.full_name,
-          status: data.status,
-          portalUrl,
-          locale: normalizeLocale(profile?.locale),
-        },
-        idempotencyKey: `guide-app-status-${app.id}-${data.status}`,
-      });
-    } catch (e) {
-      console.error("guide-application-status email failed", e);
-    }
-
-    // In-app notification for the applicant (if their account is known)
-    if (app.user_id) {
-      await createNotification(supabaseAdmin, {
-        userId: app.user_id as string,
-        type: "guide_application_status",
-        entityId: app.id,
-        entityType: "guide_application",
-        title: data.status === "approved" ? "Your guide application was approved" : "Your guide application was not approved",
-        body: data.status === "approved"
-          ? "The trial tour is next. We will write to you in the chat to agree on a day."
-          : "Thanks for applying. See details in your account.",
-        icon: data.status === "approved" ? "🎉" : "ℹ️",
-        link: data.status === "approved" ? "/guide" : "/become-a-guide",
-      });
-    }
-
-    return { ok: true };
+    return tellApplicant(data.application_id, data.status);
   });
