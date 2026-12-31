@@ -85,8 +85,8 @@ export const adminListVerifications = createServerFn({ method: "GET" })
     await ensureAdmin(userId);
     const { data, error } = await supabaseAdmin
       .from("guides")
-      .select("id, name, slug, photo_url, identity_verified, identity_phone, identity_passport_url, identity_submitted_at, identity_rejected_reason, intro_video_url, intro_video_verified, intro_video_submitted_at, intro_video_rejected_reason, license_url, licensed, licensed_at")
-      .or("license_url.not.is.null,identity_submitted_at.not.is.null,intro_video_submitted_at.not.is.null")
+      .select("id, name, slug, photo_url, identity_verified, identity_phone, identity_passport_url, identity_submitted_at, identity_rejected_reason, intro_video_url, intro_video_verified, intro_video_submitted_at, intro_video_rejected_reason, license_url, licensed, licensed_at, verified, user_id")
+      .or("licensed.is.true,license_url.not.is.null,identity_submitted_at.not.is.null,intro_video_submitted_at.not.is.null")
       .order("identity_submitted_at", { ascending: false, nullsFirst: false });
     if (error) throw new Error(error.message);
 

@@ -87,6 +87,7 @@ import { Route as ApiPublicHooksGuideTipCheckRouteImport } from './routes/api/pu
 import { Route as ApiPublicHooksGuideTripLinkRouteImport } from './routes/api/public/hooks/guide-trip-link'
 import { Route as ApiPublicHooksGuideTripPhotoRouteImport } from './routes/api/public/hooks/guide-trip-photo'
 import { Route as ApiPublicHooksGuideVoiceRouteImport } from './routes/api/public/hooks/guide-voice'
+import { Route as ApiPublicHooksLanguageTestRouteImport } from './routes/api/public/hooks/language-test'
 import { Route as ApiPublicHooksLocalEventsRouteImport } from './routes/api/public/hooks/local-events'
 import { Route as ApiPublicHooksMyEarningsSummaryRouteImport } from './routes/api/public/hooks/my-earnings-summary'
 import { Route as ApiPublicHooksMyGuidePostSignedUrlsRouteImport } from './routes/api/public/hooks/my-guide-post-signed-urls'
@@ -542,6 +543,12 @@ const ApiPublicHooksGuideVoiceRoute =
     path: '/api/public/hooks/guide-voice',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksLanguageTestRoute =
+  ApiPublicHooksLanguageTestRouteImport.update({
+    id: '/api/public/hooks/language-test',
+    path: '/api/public/hooks/language-test',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksLocalEventsRoute =
   ApiPublicHooksLocalEventsRouteImport.update({
     id: '/api/public/hooks/local-events',
@@ -876,6 +883,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/guide-trip-link': typeof ApiPublicHooksGuideTripLinkRoute
   '/api/public/hooks/guide-trip-photo': typeof ApiPublicHooksGuideTripPhotoRoute
   '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
+  '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -998,6 +1006,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/guide-trip-link': typeof ApiPublicHooksGuideTripLinkRoute
   '/api/public/hooks/guide-trip-photo': typeof ApiPublicHooksGuideTripPhotoRoute
   '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
+  '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -1122,6 +1131,7 @@ export interface FileRoutesById {
   '/api/public/hooks/guide-trip-link': typeof ApiPublicHooksGuideTripLinkRoute
   '/api/public/hooks/guide-trip-photo': typeof ApiPublicHooksGuideTripPhotoRoute
   '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
+  '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -1247,6 +1257,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/guide-trip-link'
     | '/api/public/hooks/guide-trip-photo'
     | '/api/public/hooks/guide-voice'
+    | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
@@ -1369,6 +1380,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/guide-trip-link'
     | '/api/public/hooks/guide-trip-photo'
     | '/api/public/hooks/guide-voice'
+    | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
@@ -1492,6 +1504,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/guide-trip-link'
     | '/api/public/hooks/guide-trip-photo'
     | '/api/public/hooks/guide-voice'
+    | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
@@ -1613,6 +1626,7 @@ export interface RootRouteChildren {
   ApiPublicHooksGuideTripLinkRoute: typeof ApiPublicHooksGuideTripLinkRoute
   ApiPublicHooksGuideTripPhotoRoute: typeof ApiPublicHooksGuideTripPhotoRoute
   ApiPublicHooksGuideVoiceRoute: typeof ApiPublicHooksGuideVoiceRoute
+  ApiPublicHooksLanguageTestRoute: typeof ApiPublicHooksLanguageTestRoute
   ApiPublicHooksLocalEventsRoute: typeof ApiPublicHooksLocalEventsRoute
   ApiPublicHooksMyEarningsSummaryRoute: typeof ApiPublicHooksMyEarningsSummaryRoute
   ApiPublicHooksMyGuidePostSignedUrlsRoute: typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
@@ -2206,6 +2220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksGuideVoiceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/language-test': {
+      id: '/api/public/hooks/language-test'
+      path: '/api/public/hooks/language-test'
+      fullPath: '/api/public/hooks/language-test'
+      preLoaderRoute: typeof ApiPublicHooksLanguageTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/local-events': {
       id: '/api/public/hooks/local-events'
       path: '/api/public/hooks/local-events'
@@ -2612,6 +2633,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksGuideTripLinkRoute: ApiPublicHooksGuideTripLinkRoute,
   ApiPublicHooksGuideTripPhotoRoute: ApiPublicHooksGuideTripPhotoRoute,
   ApiPublicHooksGuideVoiceRoute: ApiPublicHooksGuideVoiceRoute,
+  ApiPublicHooksLanguageTestRoute: ApiPublicHooksLanguageTestRoute,
   ApiPublicHooksLocalEventsRoute: ApiPublicHooksLocalEventsRoute,
   ApiPublicHooksMyEarningsSummaryRoute: ApiPublicHooksMyEarningsSummaryRoute,
   ApiPublicHooksMyGuidePostSignedUrlsRoute:

@@ -37,6 +37,8 @@ const T = {
     uz: "Sertifikatsiz arizangizni qabul qila olmaymiz.",
     en: "We cannot accept your application without it.",
   },
+  verified: { ru: "Вы Verified гид", uz: "Siz Verified gidsiz", en: "You are a Verified guide" },
+  verifiedText: { ru: "Пробный тур пройден. Туристы уже видят вас на Hamroh.", uz: "Sinov turi ötdi. Sayyohlar sizni Hamrohda köradi.", en: "The trial tour is done. Travellers can now see you on Hamroh." },
   declined: { ru: "Заявка гида не принята", uz: "Gid arizasi qabul qilinmadi", en: "Your guide application was not accepted" },
 } satisfies Record<string, Record<Locale, string>>;
 
@@ -271,6 +273,7 @@ export const acceptGuideApplication = createServerFn({ method: "POST" })
             name: app.full_name,
             slug: `${base}-${crypto.randomUUID().slice(0, 4)}`,
             city_id: cityId!,
+            extra_city_ids: (app.city_ids ?? []).filter((id) => id !== cityId),
             user_id: app.user_id,
             bio: app.about ?? "",
             tagline: app.specialization ?? "",
@@ -304,9 +307,7 @@ export const acceptGuideApplication = createServerFn({ method: "POST" })
           intro_video_url: video,
           intro_video_verified: !!video,
           identity_verified: true,
-          verified: true,
-          // Without an account nobody would answer requests, so the profile stays hidden.
-          published: !!app.user_id,
+          // Verified and visible only after the trial tour, see passTrialTour. A guide who already works stays as is.
           verified_languages: { ...((guide.verified_languages as Record<string, string> | null) ?? {}), ...passed },
           ...licence,
           ...(app.tax_id ? { tax_status: "self_employed", tax_id: app.tax_id } : {}),
@@ -319,6 +320,42 @@ export const acceptGuideApplication = createServerFn({ method: "POST" })
       throw e;
     }
     return { ok: true, guide_id: guide.id, linked: !!app.user_id };
+  });
+
+/** The last step: the trial tour went well, so the guide becomes Verified and visible. */
+export const passTrialTour = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => idInput.parse(input))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context.userId);
+    const { data: g, error } = await supabaseAdmin.from("guides").select("id, name, user_id").eq("id", data.id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!g) throw new Error("NOT_FOUND");
+    // Without an account nobody would answer requests.
+    if (!g.user_id) throw new Error("NO_ACCOUNT");
+    const { data: done, error: e } = await supabaseAdmin
+      .from("guides").update({ verified: true, published: true }).eq("id", g.id).eq("verified", false).eq("licensed", true).eq("identity_verified", true).select("id");
+    if (e) throw new Error(e.message);
+    if (!done?.length) throw new Error("NOT_CHANGED");
+
+    // The guide is already visible, so a letter that fails must not look like a failed decision.
+    try {
+      const locale = await applicantLocale(g.user_id);
+      await createNotification(supabaseAdmin, {
+        userId: g.user_id, type: "guide_application_status", title: T.verified[locale], body: T.verifiedText[locale], link: "/guide",
+      });
+      const { data: who } = await supabaseAdmin.auth.admin.getUserById(g.user_id);
+      if (who?.user?.email) {
+        await enqueueTransactionalEmail({
+          supabase: supabaseAdmin,
+          templateName: "guide-application-status",
+          recipientEmail: who.user.email,
+          templateData: { fullName: g.name, status: "verified", portalUrl: `${APP_BASE_URL}/guide`, locale },
+          idempotencyKey: `guide-verified-${g.id}`,
+        });
+      }
+    } catch (x) { console.error("verified letter failed", x); }
+    return { ok: true };
   });
 
 /** Declines an application. There is no column for the reason, so it travels in the messages. */

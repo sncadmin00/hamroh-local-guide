@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type Lang } from "@/lib/i18n";
-import { acceptGuideApplication, askGuideCertificate, declineGuideApplication } from "@/lib/admin-desk.functions";
+import { acceptGuideApplication, askGuideCertificate, declineGuideApplication, passTrialTour } from "@/lib/admin-desk.functions";
 import { notifyGuideApplicationStatus } from "@/lib/lifecycle-emails.functions";
 import { adminCreateCityFromProposal } from "@/lib/admin-cities.functions";
 import { badUpload } from "@/lib/upload-check";
@@ -26,6 +26,10 @@ const T = {
   guides: { ru: "Новые гиды", uz: "Yangi gidlar", en: "New guides" },
   docs: { ru: "Документы гидов", uz: "Gidlar hujjatlari", en: "Guide documents" },
   docsDone: { ru: "Проверенные документы", uz: "Tekşirilgan hujjatlar", en: "Reviewed documents" },
+  trial: { ru: "Пробный тур", uz: "Sinov turi", en: "Trial tour" },
+  trialWait: { ru: "Договоритесь о дне", uz: "Kunini kelişing", en: "Agree on a day" },
+  trialDone: { ru: "Пробный тур пройден", uz: "Sinov turi ötdi", en: "Trial tour passed" },
+  isVerified: { ru: "Гид Verified и виден туристам", uz: "Gid Verified, sayyohlarga körinadi", en: "The guide is Verified and visible to travellers" },
   past: { ru: "Прошлые заявки", uz: "Oldingi arizalar", en: "Past applications" },
   check: { ru: "Проверить сертификат", uz: "Sertifikatni tekşiriş", en: "Check the certificate" },
   ready: { ru: "Можно принять", uz: "Qabul qilsa böladi", en: "Ready to accept" },
@@ -54,7 +58,7 @@ const T = {
   removed: { ru: "Подтверждение снято", uz: "Tasdiq bekor qilindi", en: "Confirmation removed" },
   accepted: { ru: "Гид принят, письмо отправлено", uz: "Gid qabul qilindi, xat yuborildi", en: "Guide accepted, email sent" },
   acceptedNoMail: { ru: "Гид принят, письмо не ушло", uz: "Gid qabul qilindi, xat ketmadi", en: "Guide accepted, email not sent" },
-  acceptedHidden: { ru: "Гид принят, но без аккаунта он скрыт. Пригласите его: Ещё, Гиды.", uz: "Gid qabul qilindi, lekin akkauntsiz yaşirin. Taklif qiling: Yana, Gidlar.", en: "Guide accepted but hidden without an account. Invite them: More, Guides." },
+  acceptedHidden: { ru: "Гид принят, но у него нет аккаунта. Пригласите его: Ещё, Гиды.", uz: "Gid qabul qilindi, lekin akkaunti yöq. Taklif qiling: Yana, Gidlar.", en: "Guide accepted but has no account. Invite them: More, Guides." },
   declined: { ru: "Отказ отправлен гиду", uz: "Rad javobi gidga yuborildi", en: "The guide has been told" },
   willSend: { ru: "Гид получит просьбу прислать сертификат", uz: "Gid sertifikat yuboriş sörovini oladi", en: "The guide will be asked for the certificate" },
   all: { ru: "Анкета и файлы", uz: "Anketa va fayllar", en: "Full application" },
@@ -125,6 +129,7 @@ export function GuidesDesk({ applications, cities, categories, asked, inviting, 
     <>
       <div className="ha-hh"><h2>{pending.length ? T.wait[lang] : T.done[lang]}</h2><button type="button" className="hc-ln" onClick={() => setInviting(true)}>{T.invite[lang]}</button></div>
       {pending.map(row)}
+      <Trials lang={lang} />
       <Documents lang={lang} />
       {past.length ? <details className="hc-past"><summary>{T.past[lang]}, {past.length}</summary><div className="ha-in">{past.map(row)}</div></details> : null}
     </>
@@ -134,7 +139,7 @@ export function GuidesDesk({ applications, cities, categories, asked, inviting, 
 function Application({ a, cities, categories, asked, form, setForm, close, lang }: {
   a: GuideApplication; cities: City[]; categories: Category[]; asked: boolean; form: boolean; setForm: (v: boolean) => void; close: () => void; lang: Lang;
 }) {
-  const { busy, run } = useRun(lang, "applications", "recent");
+  const { busy, run } = useRun(lang, "applications", "recent", "verifications", "catalog");
   const accept = useServerFn(acceptGuideApplication), decline = useServerFn(declineGuideApplication), ask = useServerFn(askGuideCertificate), notify = useServerFn(notifyGuideApplicationStatus);
   const c = certOf(a);
   const level = (l: string) => { const t = a.language_tests?.find((x) => x.language === l); return t && !t.skipped && PASSED.includes(t.level) ? ` ${t.level}` : ""; };
@@ -276,6 +281,29 @@ type Doc = Awaited<ReturnType<typeof adminListVerifications>>[number];
 const idWaits = (g: Doc) => !!g.identity_submitted_at && !g.identity_verified && !g.identity_rejected_reason;
 
 export const docWaits = (g: Doc) => idWaits(g) || (!!g.license_url && !g.licensed);
+
+/** Papers are fine, the trial tour is still ahead: tourists do not see these guides yet. */
+function Trials({ lang }: { lang: Lang }) {
+  const list = useServerFn(adminListVerifications), pass = useServerFn(passTrialTour);
+  const q = useQuery({ queryKey: ["admin", "verifications"], queryFn: () => list() });
+  const o = useOpen();
+  const { busy, run } = useRun(lang, "verifications", "catalog");
+  const wait = (q.data ?? []).filter((g) => g.licensed && g.identity_verified && !g.verified);
+  if (!wait.length) return null;
+  return (
+    <>
+      <h2>{T.trial[lang]}</h2>
+      {wait.map((g) => (
+        <Row key={g.id} open={o.open === g.id} toggle={() => o.toggle(g.id)} title={g.name} sub={T.trialWait[lang]} em="" img={g.photo_url} face>
+          <div className="ha-bx one"><div>
+            {g.user_id ? <R k={T.chat[lang]}><WriteTo id={g.user_id} /></R> : null}
+            <div className="ha-two"><button type="button" className="hh-btn" disabled={busy} onClick={() => void run(() => pass({ data: { id: g.id } }), T.isVerified[lang]).then((ok) => { if (ok) o.close(); })}>{T.trialDone[lang]}</button></div>
+          </div></div>
+        </Row>
+      ))}
+    </>
+  );
+}
 
 function Documents({ lang }: { lang: Lang }) {
   const list = useServerFn(adminListVerifications);

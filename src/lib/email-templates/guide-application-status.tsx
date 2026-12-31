@@ -5,7 +5,7 @@ import type { TemplateEntry } from './registry'
 import { BRAND, styles } from './_brand'
 import { normalizeLocale, pick, type Locale } from './_i18n'
 
-type Status = 'approved' | 'rejected' | 'certificate'
+type Status = 'approved' | 'rejected' | 'certificate' | 'verified'
 
 interface Props {
   fullName?: string
@@ -16,6 +16,12 @@ interface Props {
 }
 
 const T = {
+  verified: { ru: 'Вы Verified гид', uz: 'Siz Verified gidsiz', en: 'You are a Verified guide' },
+  bodyVerified: {
+    ru: 'Пробный тур пройден. Туристы уже видят вас на Hamroh и могут бронировать ваши туры.',
+    uz: 'Sinov turi ötdi. Sayyohlar sizni Hamrohda köradi va turlaringizni bron qila oladi.',
+    en: 'The trial tour is done. Travellers can now see you on Hamroh and book your tours.',
+  },
   certificate: {
     ru: 'Пришлите сертификат гида',
     uz: 'Gid sertifikatini yuboring',
@@ -54,9 +60,9 @@ const T = {
     en: (n?: string) => (n ? `Hi ${n},` : 'Hi,'),
   },
   bodyApproved: {
-    ru: 'Ваша заявка успешно прошла модерацию. Войдите в кабинет гида, заполните профиль и опубликуйте свободные слоты — путешественники смогут забронировать вас.',
-    uz: 'Arizangiz muvaffaqiyatli moderatsiyadan ötdi. Gid kabinetiga kiring, profilni töldiring va böş vaqtlarni e’lon qiling — sayyohlar sizni band qila boşlaydi.',
-    en: 'Your application passed review. Sign in to the guide portal, complete your profile, and publish your available slots — travelers can start booking you.',
+    ru: 'Документы проверены. Остался пробный тур: мы напишем вам в чате Hamroh и договоримся о дне. А пока заполните профиль и добавьте первый тур. После пробного тура вас увидят туристы.',
+    uz: 'Hujjatlaringiz tekşirildi. Endi sinov turi qoldi: Hamroh çatida yozamiz va kunini kelişib olamiz. Hozirça profilni töldiring va birinçi turni qöşing. Sinov turidan keyin sayyohlar sizni köradi.',
+    en: 'Your documents are checked. The trial tour is next: we will write to you in the Hamroh chat to agree on a day. Meanwhile, complete your profile and add your first tour. Travellers will see you after the trial tour.',
   },
   bodyRejected: {
     ru: 'Спасибо за интерес к Hamroh. К сожалению, на этом этапе мы не можем одобрить вашу заявку. Вы можете обновить анкету (опыт, портфолио) и отправить её повторно — мы будем рады пересмотреть.',
@@ -82,19 +88,20 @@ const Email = ({ fullName, status, portalUrl, reason, locale }: Props) => {
   const L = normalizeLocale(locale)
   const approved = status === 'approved'
   const cert = status === 'certificate'
+  const done = status === 'verified'
   return (
     <Html lang={L} dir="ltr">
       <Head />
-      <Preview>{pick(cert ? T.certificate : approved ? T.previewApproved : T.previewRejected, L)}</Preview>
+      <Preview>{pick(done ? T.verified : cert ? T.certificate : approved ? T.previewApproved : T.previewRejected, L)}</Preview>
       <Body style={styles.main}>
         <Container style={styles.container}>
           <Img src={BRAND.logoUrl} alt="Hamroh" style={styles.logo} />
           <Heading style={styles.h1}>
-            {pick(cert ? T.certificate : approved ? T.headingApproved : T.headingRejected, L)}
+            {pick(done ? T.verified : cert ? T.certificate : approved ? T.headingApproved : T.headingRejected, L)}
           </Heading>
           <Text style={styles.text}>{pick(T.greet, L)(fullName)}</Text>
           <Text style={styles.text}>
-            {pick(cert ? T.bodyCertificate : approved ? T.bodyApproved : T.bodyRejected, L)}
+            {pick(done ? T.bodyVerified : cert ? T.bodyCertificate : approved ? T.bodyApproved : T.bodyRejected, L)}
           </Text>
           {status === 'rejected' && reason && (
             <Text style={styles.text}><b>{pick(T.reason, L)}:</b> {reason}</Text>
@@ -102,7 +109,7 @@ const Email = ({ fullName, status, portalUrl, reason, locale }: Props) => {
           {portalUrl && (
             <Section style={{ textAlign: 'center' }}>
               <Button href={portalUrl} style={styles.button}>
-                {pick(cert ? T.ctaCertificate : approved ? T.ctaApproved : T.ctaRejected, L)}
+                {pick(cert ? T.ctaCertificate : approved || done ? T.ctaApproved : T.ctaRejected, L)}
               </Button>
             </Section>
           )}
@@ -117,7 +124,7 @@ export const template = {
   component: Email,
   subject: (d: Record<string, any>) =>
     pick(
-      d?.status === 'certificate' ? T.certificate : d?.status === 'approved' ? T.subjectApproved : T.subjectRejected,
+      d?.status === 'verified' ? T.verified : d?.status === 'certificate' ? T.certificate : d?.status === 'approved' ? T.subjectApproved : T.subjectRejected,
       normalizeLocale(d?.locale),
     ),
   displayName: 'Guide application status',

@@ -118,7 +118,7 @@ export function ApplyPage({ uid, data }: Room) {
 
 function Sent() {
   const { t } = useInfoWords();
-  const steps: [InfoWord, InfoWord][] = [["Заявка у нас", "Ответ придёт на почту"], ["Проверка", "Документы, сертификат и языки"], ["Экран гида открыт", "Добавите первый тур и свободные дни"]];
+  const steps: [InfoWord, InfoWord][] = [["Заявка у нас", "Ответ придёт на почту"], ["Проверка", "Документы, сертификат и языки"], ["Экран гида открыт", "Добавите первый тур и свободные дни"], ["Пробный тур", "Договоримся о дне. После него вас увидят туристы"]];
   return (
     <div className="scr"><div className="in">
       <small className="kk">{t("Заявка гида")}</small><h2>{t("На проверке")}</h2>
@@ -228,11 +228,12 @@ function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full
       off(); setRec(null);
       if (Date.now() - from < 2000) { toast(t("Слишком коротко, скажите ещё раз")); return; }
       const type = (m.mimeType || "audio/webm").split(";")[0]!, blob = new Blob(parts, { type });
-      setF((p) => keep({ ...p, voices: { ...p.voices, [l]: URL.createObjectURL(blob) } }));
       setChecking(l);
       let test: Test = NO_TEST;
       // The interview checks the language again, so a busy assistant must not stop the application.
       try { test = await assess({ data: { language: l, audio_base64: await base64(blob), mime_type: type } }); } catch { /* checked by hand */ }
+      if ("heard" in test && !test.heard) { setChecking(""); toast(t("Не услышали речь, запишите ещё раз")); return; }
+      setF((p) => keep({ ...p, voices: { ...p.voices, [l]: URL.createObjectURL(blob) } }));
       setD((p) => ({ ...p, tests: { ...p.tests, [l]: test } }));
       setChecking(""); toast(t("Запись готова"));
     };

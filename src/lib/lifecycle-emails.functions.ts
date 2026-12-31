@@ -98,7 +98,7 @@ export const notifyGuideApplicationStatus = createServerFn({ method: "POST" })
         entityType: "guide_application",
         title: data.status === "approved" ? "Your guide application was approved" : "Your guide application was not approved",
         body: data.status === "approved"
-          ? "Welcome aboard — open the guide portal to finish your profile."
+          ? "The trial tour is next. We will write to you in the chat to agree on a day."
           : "Thanks for applying. See details in your account.",
         icon: data.status === "approved" ? "🎉" : "ℹ️",
         link: data.status === "approved" ? "/guide" : "/become-a-guide",

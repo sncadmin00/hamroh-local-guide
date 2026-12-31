@@ -134,7 +134,7 @@ function useSections(on: boolean, open: string | null) {
           { k: "tagline", label: l("Коротко", "Qisqaça", "In short"), max: 140 }, { k: "bio", label: l("О себе", "Özi haqida", "About"), type: "area" },
           { k: "cats", label: l("Темы", "Mavzular", "Topics"), type: "many", options: catOptions, link: { table: "guide_categories", own: "guide_id", other: "category_id" } },
           { k: "price_per_day", label: l("Цена за день, сум", "Kunlik narx, söm", "Price per day, soum"), type: "num" },
-          { k: "verified", label: l("Документы проверены", "Hujjatlar tekşirilgan", "Documents checked"), type: "switch" }, { k: "instant_book", label: l("Бронь без ответа гида", "Gid javobisiz bron", "Booking without the guide’s answer"), type: "switch" },
+          { k: "verified", label: l("Verified", "Verified", "Verified"), type: "switch" }, { k: "instant_book", label: l("Бронь без ответа гида", "Gid javobisiz bron", "Booking without the guide’s answer"), type: "switch" },
           { k: "commission_free_until", label: l("Комиссия 0% до", "0% komissiya muddati", "0% commission until"), type: "date" },
         ],
         extra: (_d, _set, r) => (r && !r.user_id ? <Access id={r.id} lang={lang} /> : r ? <WriteTo id={r.user_id} wide /> : null),

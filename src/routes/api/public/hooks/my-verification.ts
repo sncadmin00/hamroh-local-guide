@@ -7,6 +7,7 @@
  *   identity: { verified, phone, submitted_at, rejected_reason, passport_signed_url },
  *   license:  { licensed, licensed_at, license_signed_url },
  *   intro_video: { verified, submitted_at, rejected_reason, video_signed_url },
+ *   trial: { passed },
  *   tax: { status, id }, commission_free_until
  * }
  */
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/api/public/hooks/my-verification")({
         const { data: g, error } = await supabaseAdmin
           .from("guides")
           .select(
-            "id, identity_verified, identity_phone, identity_passport_url, identity_submitted_at, identity_rejected_reason, licensed, licensed_at, license_url, intro_video_url, intro_video_verified, intro_video_submitted_at, intro_video_rejected_reason, tax_status, tax_id, commission_free_until",
+            "id, identity_verified, identity_phone, identity_passport_url, identity_submitted_at, identity_rejected_reason, licensed, licensed_at, license_url, intro_video_url, intro_video_verified, intro_video_submitted_at, intro_video_rejected_reason, tax_status, tax_id, commission_free_until, verified",
           )
           .eq("user_id", auth.userId)
           .maybeSingle();
@@ -95,6 +96,7 @@ export const Route = createFileRoute("/api/public/hooks/my-verification")({
               licensed_at: g.licensed_at,
               license_signed_url,
             },
+            trial: { passed: !!g.verified },
             intro_video: {
               verified: !!g.intro_video_verified,
               submitted_at: g.intro_video_submitted_at,

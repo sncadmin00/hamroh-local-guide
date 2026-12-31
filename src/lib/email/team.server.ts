@@ -104,3 +104,24 @@ export async function tellPeopleAboutSupport() {
     console.error('letters about team messages failed', e)
   }
 }
+
+/** A guide accepted with a photo still in the private bucket has a picture nobody can open: copy it to the public one. */
+export async function publishGuidePhotos() {
+  try {
+    const { data, error } = await supabaseAdmin.from('guides').select('id, photo_url').like('photo_url', 'applications/%').limit(10)
+    if (error) throw error
+    for (const g of data ?? []) {
+      const path = g.photo_url!
+      const file = await supabaseAdmin.storage.from('guide-application-photos').download(path)
+      if (file.error || !file.data) { console.error('guide photo not found', g.id); continue }
+      const target = `approved/${g.id}/${path.split('/').pop()}`
+      const up = await supabaseAdmin.storage.from('guide-photos').upload(target, file.data, { upsert: true, contentType: file.data.type || undefined })
+      if (up.error) { console.error('guide photo not copied', g.id, up.error.message); continue }
+      const { error: e } = await supabaseAdmin.from('guides')
+        .update({ photo_url: supabaseAdmin.storage.from('guide-photos').getPublicUrl(target).data.publicUrl }).eq('id', g.id).eq('photo_url', path)
+      if (e) throw e
+    }
+  } catch (e) {
+    console.error('guide photos not published', e)
+  }
+}
