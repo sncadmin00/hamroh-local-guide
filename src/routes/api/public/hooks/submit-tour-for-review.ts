@@ -150,6 +150,9 @@ export const Route = createFileRoute("/api/public/hooks/submit-tour-for-review")
           );
         }
 
+        const { tellTeamAboutTour } = await import("@/lib/email/team.server");
+        await tellTeamAboutTour(tour.id);
+
         return Response.json(
           { ok: true, moderation_status: "pending_review" },
           { status: 200, headers: corsHeaders() },

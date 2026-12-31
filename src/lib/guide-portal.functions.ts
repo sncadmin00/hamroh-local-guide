@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { tellTeamAboutTour } from "@/lib/email/team.server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -514,6 +515,7 @@ export const submitTourForReview = createServerFn({ method: "POST" })
       })
       .eq("id", tour.id);
     if (error) throw new Error(error.message);
+    await tellTeamAboutTour(tour.id);
 
     return { ok: true, moderation_status: "pending_review" as const };
   });

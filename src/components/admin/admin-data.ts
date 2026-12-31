@@ -220,7 +220,7 @@ export const useCatalog = (on: boolean) => useQuery({
       allRows<PlaceGuideLink>((a, b) => supabase.from("place_guides").select("place_id, guide_id").order("place_id").order("guide_id").range(a, b)),
       rows<PlaceSuggestion>(supabase.from("place_suggestions").select("*").eq("status", "pending").order("created_at", { ascending: false })),
       rows<Language>(supabase.from("languages").select("*").order("sort_order")),
-      allRows<Rec>((a, b) => supabase.from("tours").select("*, tour_categories(category_id)").order("sort_order").order("id").range(a, b)),
+      allRows<Rec>((a, b) => supabase.from("tours").select("*, tour_categories(category_id), tour_schedules(weekday, start_time, is_active)").order("sort_order").order("id").range(a, b)),
       rows<Rec>(supabase.from("emergency_contacts").select("*").order("sort_order").order("label")),
       rows<Rec>(supabase.from("spotlights").select("*").order("sort_order")),
       rows<{ article_id: string; city_id: string }>(supabase.from("article_cities").select("article_id, city_id")),

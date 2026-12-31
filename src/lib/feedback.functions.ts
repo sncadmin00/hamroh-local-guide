@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { tellTeam } from "@/lib/email/team.server";
 import { getOptionalUserId } from "@/lib/optional-auth.server";
 
 const schema = z.object({
@@ -14,13 +15,14 @@ export const submitFeedback = createServerFn({ method: "POST" })
   .inputValidator((input) => schema.parse(input))
   .handler(async ({ data }) => {
     const userId = await getOptionalUserId();
-    const { error } = await supabaseAdmin.from("feedback").insert({
+    const { data: row, error } = await supabaseAdmin.from("feedback").insert({
       name: data.name,
       email: data.email.toLowerCase(),
       message: data.message,
       page: data.page ?? "",
       user_id: userId,
-    });
+    }).select("id").single();
     if (error) throw new Error(error.message);
+    await tellTeam({ key: `team-feedback-${row.id}`, title: "Письмо с сайта", lines: [`${data.name}, ${data.email}`, data.message], tab: "letters", replyTo: data.email });
     return { ok: true };
   });

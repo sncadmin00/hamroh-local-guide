@@ -7,7 +7,7 @@ import { acceptGuideApplication, askGuideCertificate, declineGuideApplication } 
 import { notifyGuideApplicationStatus } from "@/lib/lifecycle-emails.functions";
 import { adminCreateCityFromProposal } from "@/lib/admin-cities.functions";
 import { badUpload } from "@/lib/upload-check";
-import { adminListVerifications, adminSetIdentity } from "@/lib/guide-verification.functions";
+import { adminListVerifications, adminSetIdentity, adminSetLicense } from "@/lib/guide-verification.functions";
 import { cap, dayName } from "@/components/home/cabinet-parts";
 import { languageName } from "@/components/home/detail-shared";
 import { CITY, Photo, type L } from "@/components/home/shared";
@@ -85,6 +85,8 @@ const T = {
   back: { ru: "Возвращено", uz: "Qaytarilgan", en: "Returned" },
   noFile: { ru: "файла нет", uz: "fayl yöq", en: "no file" },
   passportOk: { ru: "Паспорт подтверждён", uz: "Pasport tasdiqlandi", en: "Passport confirmed" },
+  certNo: { ru: "Отказ отправлен гиду", uz: "Rad javobi gidga yuborildi", en: "The guide has been told" },
+  certHint: { ru: "После решения файл сертификата удаляется.", uz: "Qarordan söng sertifikat fayli öçiriladi.", en: "The certificate file is deleted after the decision." },
   passportHint: { ru: "После решения файл паспорта удаляется.", uz: "Qarordan söng pasport fayli öçiriladi.", en: "The passport file is deleted after the decision." },
 } satisfies Record<string, L>;
 
@@ -271,18 +273,21 @@ function Files({ a, cities, categories, close, unconfirm, lang }: { a: GuideAppl
 type Doc = Awaited<ReturnType<typeof adminListVerifications>>[number];
 const idWaits = (g: Doc) => !!g.identity_submitted_at && !g.identity_verified && !g.identity_rejected_reason;
 
+export const docWaits = (g: Doc) => idWaits(g) || (!!g.license_url && !g.licensed);
+
 function Documents({ lang }: { lang: Lang }) {
   const list = useServerFn(adminListVerifications);
   const q = useQuery({ queryKey: ["admin", "verifications"], queryFn: () => list() });
   const o = useOpen();
   if (q.isError) return <p role="alert">{A.failed[lang]}</p>;
-  const all = (q.data ?? []).filter((g) => g.identity_submitted_at);
-  const waiting = all.filter((g) => idWaits(g)), rest = all.filter((g) => !waiting.includes(g));
+  const all = (q.data ?? []).filter((g) => g.identity_submitted_at || g.license_url);
+  const waiting = all.filter(docWaits), rest = all.filter((g) => !waiting.includes(g));
   const row = (g: Doc) => {
     const wait = waiting.includes(g);
     return (
-      <Row key={g.id} open={o.open === g.id} toggle={() => o.toggle(g.id)} title={g.name} sub={T.passport[lang]} em={(wait ? T.checkDocs : g.identity_rejected_reason ? T.back : T.checked)[lang]} img={g.photo_url} face>
+      <Row key={g.id} open={o.open === g.id} toggle={() => o.toggle(g.id)} title={g.name} sub={[g.license_url && T.cert[lang], g.identity_submitted_at && T.passport[lang]].filter(Boolean).join(", ")} em={(wait ? T.checkDocs : g.identity_rejected_reason ? T.back : T.checked)[lang]} img={g.photo_url} face>
         <div className="ha-bx one"><div>
+          {g.license_url ? <Certificate g={g} lang={lang} /> : null}
           {g.identity_submitted_at ? <Decision g={g} lang={lang} /> : null}
         </div></div>
       </Row>
@@ -293,6 +298,28 @@ function Documents({ lang }: { lang: Lang }) {
       {waiting.length ? <><h2>{T.docs[lang]}</h2>{waiting.map(row)}</> : null}
       {rest.length ? <details className="hc-past"><summary>{T.docsDone[lang]}, {rest.length}</summary><div className="ha-in">{rest.map(row)}</div></details> : null}
     </>
+  );
+}
+
+function Certificate({ g, lang }: { g: Doc; lang: Lang }) {
+  const { busy, run } = useRun(lang, "verifications", "catalog");
+  const fn = useServerFn(adminSetLicense), path = g.license_url as string;
+  const [form, setForm] = useState(false);
+  return (
+    <div style={{ marginBottom: 26 }}>
+      <R k={T.cert[lang]}>{g.license_signed ? <a className="hc-ln" href={g.license_signed} target="_blank" rel="noreferrer">{A.open[lang]}</a> : T.noFile[lang]}</R>
+      <R k={g.name}><a href={REGISTRY} target="_blank" rel="noreferrer">{T.registry[lang]}</a></R>
+      {g.licensed ? null : form ? <Why label={T.why[lang]} button={T.decline[lang]} busy={busy} lang={lang} back={() => setForm(false)} send={(reason) => void run(() => fn({ data: { guide_id: g.id, approved: false, reason, path } }), T.certNo[lang])} />
+        : (
+          <>
+            <div className="ha-two">
+              <button type="button" className="hh-btn" disabled={busy} onClick={() => void run(() => fn({ data: { guide_id: g.id, approved: true, path } }), T.confirmed[lang])}>{T.confirm[lang]}</button>
+              <button type="button" className="hc-ln" onClick={() => setForm(true)}>{T.decline[lang]}</button>
+            </div>
+            <p className="ha-hint">{T.certHint[lang]}</p>
+          </>
+        )}
+    </div>
   );
 }
 

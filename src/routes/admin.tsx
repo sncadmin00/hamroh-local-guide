@@ -7,12 +7,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { adminRecentRequests } from "@/lib/admin-desk.functions";
 import { listPendingTours, listTourRevisions } from "@/lib/admin-portal.functions";
+import { adminListVerifications } from "@/lib/guide-verification.functions";
 import { listAppUsers } from "@/lib/admin-users.functions";
 import type { L } from "@/components/home/shared";
 import { A } from "@/components/admin/admin-parts";
 import { useApplicationRows, useBookingRows, useCategoryRows, useCityRows, useCounts } from "@/components/admin/admin-data";
 import { BookingsDesk, isWaiting } from "@/components/admin/BookingsDesk";
-import { GuidesDesk } from "@/components/admin/GuidesDesk";
+import { docWaits, GuidesDesk } from "@/components/admin/GuidesDesk";
 import { TourModerationPanel } from "@/components/admin/TourModerationPanel";
 import { UsersPanel } from "@/components/admin/UsersPanel";
 import { StatementsAdminPanel } from "@/components/admin/StatementsAdminPanel";
@@ -20,12 +21,14 @@ import { SupportPanel, useSupport } from "@/components/admin/SupportPanel";
 import { BookPanel } from "@/components/admin/BookPanel";
 import { Catalog, CATALOG, type CatalogKey } from "@/components/admin/Catalog";
 import { ReportsPanel, useReports, useVoices, VoicesPanel } from "@/components/admin/ReportsPanel";
+import { ReviewsPanel } from "@/components/admin/ReviewsPanel";
+import { LettersPanel, useLetters } from "@/components/admin/LettersPanel";
 import "@/components/home/home-page.css";
 import "@/components/admin/admin.css";
 
 const MAIN = ["bookings", "applications", "moderation", "support", "users", "book", "more"] as const;
 type Main = (typeof MAIN)[number];
-const WORK = ["reports", "voices", "statements"] as const;
+const WORK = ["letters", "reviews", "reports", "voices", "statements"] as const;
 type Sub = CatalogKey | (typeof WORK)[number];
 const SUB: readonly string[] = [...CATALOG, ...WORK];
 type Tab = Main | Sub | "invitations";
@@ -59,12 +62,12 @@ const NAME: Record<Sub, L> = {
   guides: { ru: "Гиды", uz: "Gidlar", en: "Guides" }, tours: { ru: "Туры", uz: "Turlar", en: "Tours" }, cities: { ru: "Города", uz: "Şaharlar", en: "Cities" },
   places: { ru: "Места", uz: "Joylar", en: "Places" }, categories: { ru: "Категории", uz: "Toifalar", en: "Categories" }, languages: A.language,
   spotlights: { ru: "Подборки", uz: "Töplamlar", en: "Spotlights" }, articles: { ru: "Статьи", uz: "Maqolalar", en: "Articles" },
-  social: { ru: "Соцсети", uz: "Ijtimoiy tarmoqlar", en: "Social media" }, statements: { ru: "Расчёты с гидами", uz: "Gidlar bilan hisob-kitob", en: "Guide payments" }, reports: { ru: "Жалобы", uz: "Şikoyatlar", en: "Reports" }, voices: { ru: "Голоса гидов", uz: "Gidlar ovozi", en: "Guide voices" }, emergency: { ru: "Экстренные контакты", uz: "Favqulodda kontaktlar", en: "Emergency contacts" },
+  social: { ru: "Соцсети", uz: "Ijtimoiy tarmoqlar", en: "Social media" }, statements: { ru: "Расчёты с гидами", uz: "Gidlar bilan hisob-kitob", en: "Guide payments" }, letters: { ru: "Письма с сайта", uz: "Saytdan xatlar", en: "Letters from the site" }, reviews: { ru: "Отзывы", uz: "Şarhlar", en: "Reviews" }, reports: { ru: "Жалобы", uz: "Şikoyatlar", en: "Reports" }, voices: { ru: "Голоса гидов", uz: "Gidlar ovozi", en: "Guide voices" }, emergency: { ru: "Экстренные контакты", uz: "Favqulodda kontaktlar", en: "Emergency contacts" },
 };
 const GROUPS: Array<[L, Array<Sub | "users" | "book">]> = [
   [{ ru: "Каталог", uz: "Katalog", en: "Catalogue" }, ["guides", "tours", "cities", "places", "categories", "languages"]],
   [{ ru: "Главная страница", uz: "Boş sahifa", en: "Home page" }, ["spotlights", "articles", "social"]],
-  [{ ru: "Работа", uz: "Iş", en: "Work" }, ["reports", "voices", "statements", "users", "book", "emergency"]],
+  [{ ru: "Работа", uz: "Iş", en: "Work" }, ["letters", "reviews", "reports", "voices", "statements", "users", "book", "emergency"]],
 ];
 const NAV_LABEL: L = { ru: "Разделы админки", uz: "Admin bölimlari", en: "Admin sections" };
 
@@ -98,19 +101,21 @@ function AdminPage() {
   const users = useQuery({ queryKey: ["admin", "users"], enabled: allowed && main === "users", queryFn: () => usersFn() });
   const cities = useCityRows(allowed), categories = useCategoryRows(allowed);
   const support = useSupport(allowed);
-  const reports = useReports(allowed), voices = useVoices(allowed);
+  const reports = useReports(allowed), voices = useVoices(allowed), mail = useLetters(allowed), docsFn = useServerFn(adminListVerifications);
+  const docs = useQuery({ queryKey: ["admin", "verifications"], enabled: allowed, queryFn: () => docsFn() });
   const counts = useCounts(allowed && main === "more");
 
   const go = (t: Tab, id?: string) => { toast.dismiss(); void navigate({ to: "/admin", search: { tab: t, ...(id && { booking: id }) } }); };
   const letters = support.data?.reduce((n, t) => n + t.fresh, 0);
   const complaints = reports.data?.filter((r) => r.status === "new").length ?? 0;
+  const fresh = mail.data?.filter((x) => !x.closed_at).length ?? 0;
   const badge: Partial<Record<Main, number>> = {
-    support: letters, more: complaints + (voices.data?.length ?? 0),
+    support: letters, more: fresh + complaints + (voices.data?.length ?? 0),
     bookings: bookings.data?.filter(isWaiting).length,
-    applications: applications.data?.filter((a) => a.status === "pending").length,
+    applications: (applications.data?.filter((a) => a.status === "pending").length ?? 0) + (docs.data?.filter(docWaits).length ?? 0),
     moderation: (tours.data?.filter((t) => t.moderation_status === "pending_review").length ?? 0) + (edits.data?.filter((e) => e.status === "pending").length ?? 0),
   };
-  const number: Partial<Record<Sub, number>> = { ...counts.data, reports: complaints, voices: voices.data?.length, cities: cities.data?.length, categories: categories.data?.length };
+  const number: Partial<Record<Sub, number>> = { ...counts.data, letters: fresh, reports: complaints, voices: voices.data?.length, cities: cities.data?.length, categories: categories.data?.length };
 
   const marks = Object.values(badge).join();
   // On a tablet the sections do not all fit, the open one is always in sight.
@@ -170,6 +175,6 @@ function Ready<T>({ q, lang, children }: { q: { data?: T; isError: boolean }; la
 }
 
 function Section({ sub, lang, back, invite }: { sub: Sub; lang: Lang; back: ReactNode; invite: () => void }) {
-  if (sub === "reports" || sub === "voices" || sub === "statements") return <><div className="ha-hh ch">{back}</div>{sub === "reports" ? <ReportsPanel /> : sub === "voices" ? <VoicesPanel /> : <StatementsAdminPanel />}</>;
-  return <Catalog sub={sub} back={back} invite={invite} />;
+  if ((WORK as readonly string[]).includes(sub)) return <><div className="ha-hh ch">{back}</div>{sub === "letters" ? <LettersPanel /> : sub === "reviews" ? <ReviewsPanel /> : sub === "reports" ? <ReportsPanel /> : sub === "voices" ? <VoicesPanel /> : <StatementsAdminPanel />}</>;
+  return <Catalog sub={sub as CatalogKey} back={back} invite={invite} />;
 }

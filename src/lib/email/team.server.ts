@@ -1,0 +1,51 @@
+import { supabaseAdmin } from '@/integrations/supabase/client.server'
+import { enqueueTransactionalEmail } from './enqueue.server'
+
+const TEAM = 'hello@hamrohim.com'
+
+/** A letter to the team with a link to the admin section. Never throws: the guest's action is already saved. */
+export async function tellTeam({ key, title, lines, tab, replyTo }: { key: string; title: string; lines: (string | null | undefined)[]; tab: string; replyTo?: string }): Promise<boolean> {
+  try {
+    return await enqueueTransactionalEmail({
+      supabase: supabaseAdmin,
+      templateName: 'notice',
+      recipientEmail: TEAM,
+      templateData: { title, lines: lines.filter(Boolean), url: `https://hamrohim.com/admin?tab=${tab}`, locale: 'ru' },
+      idempotencyKey: key,
+      ...(replyTo && { replyTo }),
+    })
+  } catch (e) {
+    console.error('team email failed', e)
+    return false
+  }
+}
+
+export async function tellTeamAboutTour(tourId: string, edited = false) {
+  const { data } = await supabaseAdmin.from('tours').select('title, submitted_at, guides(name)').eq('id', tourId).maybeSingle()
+  await tellTeam({
+    key: `team-tour-${tourId}-${edited ? `edit-${Date.now()}` : data?.submitted_at}`,
+    title: edited ? 'Гид изменил тур' : 'Новый тур на проверку',
+    lines: [data?.title, (data?.guides as { name: string } | null)?.name],
+    tab: 'moderation',
+  })
+}
+
+/** Unread questions to support: one letter per person, however many lines they wrote. */
+export async function tellTeamAboutSupport() {
+  try {
+    const before = new Date(Date.now() - 60_000).toISOString()
+    const { data, error } = await supabaseAdmin.from('support_messages').select('id, user_id, body')
+      .eq('from_team', false).is('read_at', null).is('team_told_at', null).lte('created_at', before).order('created_at').limit(200)
+    if (error) throw error
+    for (const user of new Set((data ?? []).map((m) => m.user_id))) {
+      const lines = data!.filter((m) => m.user_id === user), ids = lines.map((m) => m.id)
+      const { data: p } = await supabaseAdmin.from('profiles').select('full_name').eq('id', user).maybeSingle()
+      // Marked first: a failed letter must not come back every minute.
+      const { error: e } = await supabaseAdmin.from('support_messages').update({ team_told_at: new Date().toISOString() }).in('id', ids)
+      if (e) throw e
+      await tellTeam({ key: `team-support-${ids[0]}`, title: 'Вопрос в поддержку', lines: [p?.full_name, ...lines.map((m) => m.body)], tab: 'support' })
+    }
+  } catch (e) {
+    console.error('support letters to the team failed', e)
+  }
+}

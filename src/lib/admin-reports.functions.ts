@@ -10,7 +10,7 @@ async function ensureAdmin(userId: string) {
 }
 
 type Row = { id: string; reporter_id: string; target_type: "user" | "message" | "review" | "diary"; target_id: string; reported_user_id: string | null; reason: string | null; status: "new" | "done"; created_at: string };
-export type Report = { id: string; type: Row["target_type"]; reason: string; status: Row["status"]; created_at: string; from: string; about: string; text: string; diary: string | null };
+export type Report = { id: string; type: Row["target_type"]; reason: string; status: Row["status"]; created_at: string; from: string; about: string; text: string; diary: string | null; review: { id: string; hidden: boolean } | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- content_reports is not in the generated types
 const table = () => (supabaseAdmin as any).from("content_reports");
@@ -28,7 +28,7 @@ export const adminListReports = createServerFn({ method: "GET" })
       supabaseAdmin.from("profiles").select("id, full_name").in("id", people),
       supabaseAdmin.from("guides").select("user_id, name").in("user_id", people),
       supabaseAdmin.from("booking_messages").select("id, body").in("id", of("message")),
-      supabaseAdmin.from("reviews").select("id, comment").in("id", of("review")),
+      supabaseAdmin.from("reviews").select("id, comment, hidden").in("id", of("review")),
       supabaseAdmin.from("travel_diaries").select("id, title, is_public").in("id", of("diary")),
     ]);
     for (const x of [profiles, guides, messages, reviews, diaries]) if (x.error) throw new Error(x.error.message);
@@ -39,6 +39,7 @@ export const adminListReports = createServerFn({ method: "GET" })
         id: r.id, type: r.target_type, reason: r.reason ?? "", status: r.status, created_at: r.created_at, from: name(r.reporter_id), about: name(r.reported_user_id),
         text: r.target_type === "message" ? messages.data!.find((x) => x.id === r.target_id)?.body ?? "" : r.target_type === "review" ? reviews.data!.find((x) => x.id === r.target_id)?.comment ?? "" : diary?.title ?? "",
         diary: diary?.is_public ? diary.id : null,
+        review: r.target_type === "review" ? (reviews.data!.filter((x) => x.id === r.target_id).map((x) => ({ id: x.id, hidden: x.hidden }))[0] ?? null) : null,
       };
     });
   });

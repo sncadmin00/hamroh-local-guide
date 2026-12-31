@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { tellTeamAboutTour } from "@/lib/email/team.server";
 
 /*
  * An edit of an approved tour (tour_revisions, migration 0018).
@@ -152,6 +153,8 @@ export async function saveEdit({ live, was, data, sent }: Edit, payload: Any) {
     ? await db().from("tour_revisions").upsert({ tour_id: id, data, version: crypto.randomUUID(), status: "pending", reason: null, submitted_at: new Date().toISOString(), moderated_at: null, moderated_by: null })
     : await db().from("tour_revisions").delete().eq("tour_id", id);
   if (error) throw new Error(error.message);
+  // One letter per review round: the next saves change the same waiting edit.
+  if (Object.keys(data).length && was?.status !== "pending") await tellTeamAboutTour(id, true);
   if (was?.data.cover_path && was.data.cover_path !== data.cover_path) await drop(REVIEW, was.data.cover_path);
 }
 

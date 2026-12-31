@@ -46,6 +46,7 @@ export const listGuideReviews = createServerFn({ method: "GET" })
       .from("reviews")
       .select("id, rating, comment, created_at, user_id, tour_id, photos, guide_reply, tours(slug, title)")
       .eq("guide_id", data.guideId)
+      .eq("hidden", false)
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) throw new Error(error.message);
@@ -80,6 +81,7 @@ export const listTourReviews = createServerFn({ method: "GET" })
       .from("reviews")
       .select("id, rating, comment, created_at, user_id, photos, guide_reply")
       .eq("tour_id", data.tourId)
+      .eq("hidden", false)
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw new Error(error.message);

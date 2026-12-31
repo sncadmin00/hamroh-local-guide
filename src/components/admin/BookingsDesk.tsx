@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -7,18 +8,16 @@ import { updateBookingStatus } from "@/lib/guide-portal.functions";
 import { remindGuideAboutBooking, tellGuideBookingCancelled } from "@/lib/admin-desk.functions";
 import { dayName, hm, today, type Booking as CabinetBooking } from "@/components/home/cabinet-parts";
 import type { L } from "@/components/home/shared";
-import { count, Empty, own, R, Row, Sure, Tabs, useOpen, useRun, Why } from "./admin-parts";
+import { A, count, Empty, own, R, Row, stamp, Sure, Tabs, useOpen, useRun, Why } from "./admin-parts";
 
 export type AdminBooking = CabinetBooking & {
-  customer_email: string | null; customer_telegram_username: string | null; created_at: string; source: string; cancellation_reason: string | null;
+  customer_email: string | null; cancelled_by: string | null; cancelled_free: boolean | null; proposed_note: string | null; created_at: string; source: string; cancellation_reason: string | null;
   guides: { name: string; slug: string } | null;
 };
 
 // Only the admin sees how to reach a traveller; guides write in the Hamroh chat.
 const contactOf = (b: AdminBooking) => {
-  const tg = b.customer_telegram_username?.replace(/^@/, "");
-  if (tg && /^\w{3,64}$/.test(tg)) return { href: `https://t.me/${tg}`, text: `@${tg}` };
-  if (b.customer_email && b.customer_email.includes("@")) return { href: `mailto:${b.customer_email}`, text: b.customer_email };
+  if (b.customer_email && b.customer_email.includes("@") && !b.customer_email.endsWith("@telegram.hamrohim.com")) return b.customer_email;
   return null;
 };
 
@@ -32,6 +31,13 @@ const T = {
   guests: { ru: "Гостей", uz: "Mehmonlar", en: "Guests" },
   total: { ru: "Сумма", uz: "Summa", en: "Total" },
   notes: { ru: "Пожелание", uz: "Istak", en: "Note" },
+  mail: { ru: "Почта", uz: "Poçta", en: "Email" },
+  offered: { ru: "Гид предложил", uz: "Gid taklif qildi", en: "The guide suggested" },
+  who: { ru: "Кто отменил", uz: "Kim bekor qildi", en: "Cancelled by" },
+  free: { ru: "вовремя, бесплатно", uz: "öz vaqtida, bepul", en: "in time, free" },
+  paid: { ru: "позже 48 часов", uz: "48 soatdan kam qolganda", en: "less than 48 hours before" },
+  chat: { ru: "Чат", uz: "Çat", en: "Chat" },
+  silent: { ru: "Сообщений нет", uz: "Xabarlar yöq", en: "No messages" },
   reason: { ru: "Причина отмены", uz: "Bekor qiliş sababi", en: "Reason" },
   source: { ru: "Откуда", uz: "Qayerdan", en: "Source" },
   sources: { ru: "Все источники", uz: "Barça manbalar", en: "All sources" },
@@ -66,6 +72,7 @@ const ONE: Record<string, L> = {
   declined: { ru: "Гид отказал", uz: "Gid rad etdi", en: "Declined" },
   expired: { ru: "Гид не ответил", uz: "Gid javob bermadi", en: "No answer" },
 };
+const WHO: Record<string, L> = { client: T.tourist, guide: T.guide, admin: { ru: "Hamroh", uz: "Hamroh", en: "Hamroh" } };
 type Filter = "all" | "pending" | "confirmed" | "completed" | "cancelled";
 const OFF = ["cancelled", "declined", "expired"];
 
@@ -143,7 +150,7 @@ export function BookingsDesk({ bookings, reminded, start }: { bookings: AdminBoo
 function Box({ b, lang, full, asked, form, setForm, close }: { b: AdminBooking; lang: Lang; full: boolean; asked: boolean; form: boolean; setForm: (v: boolean) => void; close: () => void }) {
   const { busy, run } = useRun(lang, "bookings", "recent");
   const statusFn = useServerFn(updateBookingStatus), remindFn = useServerFn(remindGuideAboutBooking), tellFn = useServerFn(tellGuideBookingCancelled);
-  const [sure, setSure] = useState(false);
+  const [sure, setSure] = useState(false), [chat, setChat] = useState(false);
   const contact = contactOf(b);
   const live = b.status === "pending" || b.status === "confirmed";
 
@@ -171,11 +178,14 @@ function Box({ b, lang, full, asked, form, setForm, close }: { b: AdminBooking; 
   return (
     <div className="ha-bx one">
       <div>
-        <R k={T.tourist[lang]}>{contact ? <a href={contact.href} target={contact.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{b.customer_name}</a> : b.customer_name}</R>
+        <R k={T.tourist[lang]}>{b.customer_name}</R>
+        {contact ? <R k={T.mail[lang]}><a href={`mailto:${contact}`}>{contact}</a></R> : null}
         {b.guides ? <R k={T.guide[lang]}><a href={`/guides/${b.guides.slug}`} target="_blank" rel="noreferrer">{b.guides.name}</a></R> : null}
         <R k={T.guests[lang]}>{b.guests}</R>
         <R k={T.total[lang]}>{sum(b.total, lang)}</R>
         {b.notes?.trim() ? <R k={T.notes[lang]}><span className="v">{b.notes}</span></R> : null}
+        {b.proposed_date && live ? <R k={T.offered[lang]}><span className="v">{[dayName(b.proposed_date, lang), hm(b.proposed_time)].filter(Boolean).join(", ")}{b.proposed_note ? `\n${b.proposed_note}` : ""}</span></R> : null}
+        {b.status === "cancelled" && b.cancelled_by && WHO[b.cancelled_by] ? <R k={T.who[lang]}>{[WHO[b.cancelled_by]![lang], b.cancelled_by === "client" && b.cancelled_free != null ? (b.cancelled_free ? T.free : T.paid)[lang] : ""].filter(Boolean).join(", ")}</R> : null}
         {b.cancellation_reason ? <R k={T.reason[lang]}><span className="v">{b.cancellation_reason}</span></R> : null}
         {full ? (
           <>
@@ -199,11 +209,28 @@ function Box({ b, lang, full, asked, form, setForm, close }: { b: AdminBooking; 
                   ru: `${b.guides?.name ?? "Гид"}: напоминание отправлено`, uz: `${b.guides?.name ?? "Hamroh"}: eslatma yuborildi`, en: `${b.guides?.name ?? "Guide"}: reminder sent`,
                 }[lang])}>{asked ? T.reminded[lang] : T.remind[lang]}</button>
               ) : null}
+              <button type="button" className="hc-ln" aria-expanded={chat} onClick={() => setChat(!chat)}>{T.chat[lang]}</button>
               {live ? <button type="button" className="hc-ln" onClick={() => setForm(true)}>{T.cancel[lang]}</button> : null}
               {full ? <button type="button" className="hc-ln" onClick={() => setSure(true)}>{T.del[lang]}</button> : null}
             </div>
           )}
+        {chat ? <Talk b={b} lang={lang} /> : null}
       </div>
     </div>
   );
+}
+
+/** The chat of the guide and the traveller. The team only reads it. */
+function Talk({ b, lang }: { b: AdminBooking; lang: Lang }) {
+  const q = useQuery({
+    queryKey: ["admin", "talk", b.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("booking_messages").select("id,sender_role,body,created_at").eq("booking_id", b.id).order("created_at").limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });
+  if (!q.data) return q.isError ? <p role="alert">{A.failed[lang]}</p> : <p aria-busy="true" />;
+  if (!q.data.length) return <p className="ha-hint">{T.silent[lang]}</p>;
+  return <div className="sup-log bk-log" role="log" tabIndex={0} aria-label={T.chat[lang]}>{q.data.map((m) => <p key={m.id} className={m.sender_role === "guide" ? "me" : undefined}>{m.body}<small>{`${(m.sender_role === "guide" ? b.guides?.name : b.customer_name) ?? ""}, ${stamp(m.created_at, lang)}`}</small></p>)}</div>;
 }

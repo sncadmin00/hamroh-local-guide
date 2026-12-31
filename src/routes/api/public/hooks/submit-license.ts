@@ -126,6 +126,9 @@ export const Route = createFileRoute("/api/public/hooks/submit-license")({
           // ignore notification failures
         }
 
+        const { tellTeam } = await import("@/lib/email/team.server");
+        await tellTeam({ key: `team-license-${parsed.data.license_path}`, title: "Новый сертификат гида", lines: [guide.name], tab: "applications" });
+
         return Response.json({ ok: true, guide_id: guide.id }, { headers: corsHeaders() });
       },
     },

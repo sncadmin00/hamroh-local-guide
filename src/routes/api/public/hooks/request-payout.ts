@@ -94,7 +94,7 @@ export const Route = createFileRoute("/api/public/hooks/request-payout")({
 
         const { data: guide } = await supabaseAdmin
           .from("guides")
-          .select("id, payout_method, payout_details")
+          .select("id, name, payout_method, payout_details")
           .eq("user_id", userId)
           .maybeSingle();
         if (!guide) {
@@ -198,6 +198,8 @@ export const Route = createFileRoute("/api/public/hooks/request-payout")({
             { status: 500, headers: cors },
           );
         }
+        const { tellTeam } = await import("@/lib/email/team.server");
+        await tellTeam({ key: `team-payout-${created.id}`, title: "Гид просит выплату", lines: [g.name, `${Number(created.amount).toLocaleString("ru-RU")} сум`], tab: "statements" });
 
         // Notify admins.
         try {

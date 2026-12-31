@@ -302,6 +302,7 @@ export function useFeaturedReviews() {
         .from("reviews")
         .select("id, rating, comment, user_id, guides(name)")
         .eq("rating", 5)
+        .eq("hidden", false)
         .order("created_at", { ascending: false })
         .limit(20);
       if (error) throw error;

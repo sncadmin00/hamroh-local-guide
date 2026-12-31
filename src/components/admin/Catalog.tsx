@@ -12,6 +12,7 @@ import { reindexArticle } from "@/lib/articles-rag.functions";
 import { translateTourContent } from "@/lib/translate-tour.functions";
 import { A, count, Empty, errorText, say, useReload, useRun } from "./admin-parts";
 import { D, Drawer, slugOf, text, type Field, type Rec, type Words } from "./Drawer";
+import { TourWhere } from "./TourWhere";
 import { useBookingRows, useCatalog, useCategoryRows, useCityRows, type City } from "./admin-data";
 
 /* Guides, tours, cities, places and the small lists: one list and one editor for all of them. */
@@ -30,7 +31,7 @@ type Section = {
   name: (r: Rec) => string; sub?: (r: Rec) => string; note?: (r: Rec) => string; img?: (r: Rec) => string | null | undefined; face?: boolean;
   cityOf?: (r: Rec) => string | null; order?: boolean; shown?: string; hidden?: L; photo?: string; needPhoto?: boolean; maybe?: boolean;
   fields: Col[]; extra?: (d: Rec, set: (p: Rec) => void, r: Rec | null) => ReactNode;
-  write?: (d: Rec, r: Rec | null) => Rec; after?: (id: string, d: Rec) => Promise<void>; held?: (r: Rec) => string;
+  read?: (r: Rec | null) => Rec; write?: (d: Rec, r: Rec | null) => Rec; after?: (id: string, d: Rec) => Promise<void>; held?: (r: Rec) => string;
 };
 
 const T = {
@@ -47,6 +48,18 @@ const tours = (n: number, lang: Lang) => count(n, lang, ["тур", "тура", "
 const LANGUAGES: Lang[] = ["ru", "en", "uz"];
 const trimmed = (w: Words) => Object.fromEntries(LANGUAGES.map((k) => [k, (w[k] ?? "").trim()]).filter(([, v]) => v)) as Words;
 
+/** Days and times of a tour as the form keeps them: every day has every time. */
+const whenOf = (r: Rec | null): Rec => {
+  const on = ((r?.tour_schedules ?? []) as Rec[]).filter((x) => x.is_active !== false);
+  return { days: [...new Set(on.map((x) => x.weekday as number))].sort(), times: [...new Set(on.map((x) => String(x.start_time).slice(0, 5)))].sort(), pin: r?.meeting_lat != null && r.meeting_lng != null ? { lat: Number(r.meeting_lat), lng: Number(r.meeting_lng) } : null };
+};
+const sameWhen = (d: Rec, r: Rec | null) => { const w = whenOf(r); return String(w.days) === String(d.days) && String(w.times) === String(d.times); };
+const tourWhen = (d: Rec, r: Rec | null, need: string): Rec => {
+  if (!sameWhen(d, r) && (!d.days.length || !d.times.length)) throw new Error(need);
+  return { meeting_lat: d.pin?.lat ?? null, meeting_lng: d.pin?.lng ?? null };
+};
+const centerOf = (x?: Rec) => ({ lat: Number(x?.lat ?? 41.3111), lng: Number(x?.lng ?? 69.2797) });
+
 function readRow(s: Section, r: Rec | null): Rec {
   const d: Rec = { on: !s.shown || !r ? true : !!r[s.shown], photo: (s.photo && r?.[s.photo]) || null };
   for (const f of s.fields) {
@@ -59,7 +72,7 @@ function readRow(s: Section, r: Rec | null): Rec {
     } else if (f.type === "date") d[f.k] = r?.[f.k] ? new Date(Date.parse(String(r[f.k])) + 5 * 3600000).toISOString().slice(0, 10) : "";
     else d[f.k] = r ? (f.type === "num" && r[f.k] != null ? String(r[f.k]) : lines ? flat(r[f.k]) : r[f.k] ?? (f.type === "many" ? [] : f.type === "per" ? {} : null)) : f.type === "many" ? [] : f.type === "per" ? {} : null;
   }
-  return d;
+  return { ...d, ...s.read?.(r) };
 }
 function writeRow(s: Section, d: Rec, r: Rec | null): Rec {
   const out: Rec = {};
@@ -138,13 +151,20 @@ function useSections(on: boolean, open: string | null) {
           { k: "highlights", label: l("Что посмотрят", "Nimalar köriladi", "What they will see"), tr: true, type: "lines" }, { k: "included", label: l("Что входит", "Nimalar kiradi", "Included"), tr: true, type: "lines" }, { k: "not_included", label: l("Что не входит", "Nimalar kirmaydi", "Not included"), tr: true, type: "lines" },
           { k: "wear", label: l("Что надеть", "Nima kiyiş kerak", "What to wear"), tr: true, max: 300 }, { k: "transport_included", label: l("Машина входит", "Maşina kiradi", "Car included"), type: "switch" },
         ],
-        write: (d) => (simple ? { pricing_modes: ["fixed"], pricing_mode: "fixed", fixed_price: Number(d.price_from), group_prices: { fixed: Number(d.price_from) } } : {}),
-        extra: (d, set) => <Act label={T.translate[lang]} lang={lang} run={async () => {
+        read: whenOf,
+        write: (d, r) => ({ ...tourWhen(d, r, l("Выберите дни и время", "Kun va vaqtni tanlang", "Choose the days and the time")[lang]), ...(simple ? { pricing_modes: ["fixed"], pricing_mode: "fixed", fixed_price: Number(d.price_from), group_prices: { fixed: Number(d.price_from) } } : {}) }),
+        after: async (id, d) => {
+          const row = c.tours.find((t) => t.id === id) ?? null;
+          if (sameWhen(d, row)) return;
+          await ok(db("tour_schedules").delete().eq("tour_id", id));
+          await ok(db("tour_schedules").insert((d.days as number[]).flatMap((weekday) => (d.times as string[]).map((t) => ({ tour_id: id, weekday, start_time: `${t}:00`, is_active: true }))) as never));
+        },
+        extra: (d, set) => <><TourWhere d={d} set={set} lang={lang} center={centerOf(cities.data!.find((x) => x.id === d.city_id))} /><Act label={T.translate[lang]} lang={lang} run={async () => {
           const own = d as Record<"title" | "short_description" | "description_md", Words>, from = LANGUAGES.find((k) => own.title?.[k]?.trim());
           if (!from) return;
           const out = (await translate({ data: { sourceLang: from, title: own.title[from] ?? "", short_description: own.short_description?.[from] ?? "", description_md: own.description_md?.[from] ?? "" } })) as Partial<Record<Lang, Record<string, string>>>;
           set(Object.fromEntries((["title", "short_description", "description_md"] as const).map((k) => [k, { ...own[k], ...Object.fromEntries(LANGUAGES.filter((x) => x !== from && out[x]).map((x) => [x, out[x]![k]])) }])));
-        }} />,
+        }} /></>,
         held: (r) => no((() => { const n = bookings.data!.filter((b) => (b as Rec).tour_id === r.id).length; return n ? count(n, lang, ["бронь", "брони", "броней"], "bron", ["booking", "bookings"]) : ""; })()),
       },
       cities: {

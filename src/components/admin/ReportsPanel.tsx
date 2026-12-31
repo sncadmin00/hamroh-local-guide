@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { adminListReports, adminSetReport, type Report } from "@/lib/admin-reports.functions";
+import { adminHideReview } from "@/lib/admin-reviews.functions";
+import { REVIEW } from "./ReviewsPanel";
 import { adminListVoices, adminSetVoice } from "@/lib/guide-voice.functions";
 import type { L } from "@/components/home/shared";
 import { A, Empty, R, Row, useOpen, stamp, useRun, Why } from "./admin-parts";
@@ -22,7 +24,7 @@ export function useVoices(on: boolean) { const list = useServerFn(adminListVoice
 
 export function ReportsPanel() {
   const { lang } = useI18n();
-  const q = useReports(true), o = useOpen(), set = useServerFn(adminSetReport), { busy, run } = useRun(lang, "reports");
+  const q = useReports(true), o = useOpen(), set = useServerFn(adminSetReport), hide = useServerFn(adminHideReview), { busy, run } = useRun(lang, "reports", "reviews");
   const [done, setDone] = useState(false);
   if (!q.data) return q.isError ? <p role="alert">{A.failed[lang]}</p> : <p aria-busy="true" />;
   const list = q.data.filter((r) => (r.status === "done") === done);
@@ -36,7 +38,7 @@ export function ReportsPanel() {
             {r.about || r.type === "user" ? <R k={T.about[lang]}>{r.about || T.unnamed[lang]}</R> : null}
             {r.type === "user" ? null : <R k={T.what[lang]}>{r.text ? <span className="v">{r.text}</span> : T.gone[lang]}</R>}
             {r.diary ? <R k={KIND.diary[lang].split(" ").at(-1)}><a href={`/diary/${r.diary}`} target="_blank" rel="noreferrer">{T.read[lang]}</a></R> : null}
-            <div className="ha-two"><button type="button" className="hh-btn" disabled={busy} onClick={() => void run(() => set({ data: { id: r.id, done: !done } }), (done ? T.opened : T.closed)[lang], () => set({ data: { id: r.id, done } }))}>{(done ? T.again : T.close)[lang]}</button></div>
+            <div className="ha-two"><button type="button" className="hh-btn" disabled={busy} onClick={() => void run(() => set({ data: { id: r.id, done: !done } }), (done ? T.opened : T.closed)[lang], () => set({ data: { id: r.id, done } }))}>{(done ? T.again : T.close)[lang]}</button>{r.review ? <button type="button" className="hc-ln" disabled={busy} onClick={() => void run(() => hide({ data: { id: r.review!.id, hidden: !r.review!.hidden } }), (r.review!.hidden ? REVIEW.shown : REVIEW.hidden)[lang])}>{(r.review.hidden ? REVIEW.show : REVIEW.hide)[lang]}</button> : null}</div>
           </div></div>
         </Row>
       ))}
