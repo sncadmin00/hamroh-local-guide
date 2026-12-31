@@ -239,11 +239,6 @@ const S = {
   taxId: ['ИНН или ПИНФЛ', 'STIR yoki JŞŞIR', 'Tax ID (INN or PINFL)'],
   taxHow: ['ИНН: 9 цифр, ПИНФЛ: 14 цифр', 'STIR: 9 raqam, JŞŞIR: 14 raqam', 'INN: 9 digits, PINFL: 14 digits'],
   taxNo: ['Не указан', 'Körsatilmagan', 'Not set'],
-  trial: ['Пробный тур', 'Sinov turi', 'Trial tour'],
-  trialAhead: ['Впереди', 'Oldinda', 'Ahead'],
-  trialHow: ['Напишем вам в чате и договоримся о дне. После него вас увидят туристы', 'Çatda yozamiz va kunini kelişib olamiz. Undan keyin sayyohlar sizni köradi', 'We will write to you in the chat to agree on a day. After it, travellers will see you'],
-  trialOk: ['Пройден', 'Ötgan', 'Passed'],
-  trialLeft: ['Остался пробный тур', 'Sinov turi qoldi', 'Trial tour is next'],
   docOk: ['Проверено', 'Tekşirilgan', 'Verified'],
   docNo: ['Не добавлено', 'Qöşilmagan', 'Not added'],
   // earnings

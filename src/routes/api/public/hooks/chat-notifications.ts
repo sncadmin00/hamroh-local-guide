@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 import { enqueueTransactionalEmail } from '@/lib/email/enqueue.server'
-import { publishGuidePhotos, tellPeopleAboutSupport, tellTeamAboutApplications, tellTeamAboutSupport } from '@/lib/email/team.server'
+import { deletePassports, publishGuidePhotos, tellPeopleAboutSupport, tellTeamAboutApplications, tellTeamAboutSupport } from '@/lib/email/team.server'
 import { sendTelegramMessage } from '@/lib/telegram-notifications.server'
 
 const APP_BASE_URL = 'https://hamrohim.com'
@@ -41,6 +41,7 @@ export const Route = createFileRoute('/api/public/hooks/chat-notifications')({
         await tellPeopleAboutSupport()
         await tellTeamAboutApplications()
         await publishGuidePhotos()
+        await deletePassports()
 
         // Find unread messages older than 1 minute that haven't been notified yet
         const cutoff = new Date(Date.now() - 60 * 1000).toISOString()

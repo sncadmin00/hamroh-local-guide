@@ -9,7 +9,7 @@ const VERIFIED: L = { en: "We checked every guide ourselves", ru: "Каждог�
 const CHECKS: L[] = [
   { en: "Identity confirmed", ru: "Личность подтверждена", uz: "Şaxsi tasdiqlangan" },
   { en: "Guide certificate checked in the registry", ru: "Сертификат гида проверен по реестру", uz: "Gid sertifikati reyestr böyiça tekşirilgan" },
-  { en: "Trial tour taken together with us", ru: "Пробный тур пройден вместе с нами", uz: "Sinov turi biz bilan birga ötkazilgan" },
+  { en: "Tour languages checked", ru: "Языки туров проверены", uz: "Tur tillari tekşirilgan" },
 ];
 
 // City names per language. `go` is the feed heading. New cities fall back to the DB name.

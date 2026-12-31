@@ -29,8 +29,6 @@ const T = {
     uz: "Sertifikatsiz arizangizni qabul qila olmaymiz.",
     en: "We cannot accept your application without it.",
   },
-  verified: { ru: "Вы Verified гид", uz: "Siz Verified gidsiz", en: "You are a Verified guide" },
-  verifiedText: { ru: "Пробный тур пройден. Туристы уже видят вас на Hamroh.", uz: "Sinov turi ötdi. Sayyohlar sizni Hamrohda köradi.", en: "The trial tour is done. Travellers can now see you on Hamroh." },
   declined: { ru: "Заявка гида не принята", uz: "Gid arizasi qabul qilinmadi", en: "Your guide application was not accepted" },
 } satisfies Record<string, Record<Locale, string>>;
 
@@ -149,7 +147,8 @@ export async function acceptApplication(id: string) {
         intro_video_url: video,
         intro_video_verified: !!video,
         identity_verified: true,
-        // Verified and visible only after the trial tour, see passTrialTour. A guide who already works stays as is.
+        // Verified and visible at once. Without an account nobody would answer requests, so such a guide stays hidden.
+        ...(app.user_id ? { verified: true, published: true } : {}),
         verified_languages: { ...((guide.verified_languages as Record<string, string> | null) ?? {}), ...passed },
         ...licence,
         ...(app.tax_id ? { tax_status: "self_employed", tax_id: app.tax_id } : {}),
@@ -162,38 +161,6 @@ export async function acceptApplication(id: string) {
     throw e;
   }
   return { ok: true, guide_id: guide.id, linked: !!app.user_id };
-}
-
-/** The last step: the trial tour went well, so the guide becomes Verified and visible. */
-export async function passTrial(id: string) {
-  const { data: g, error } = await supabaseAdmin.from("guides").select("id, name, user_id").eq("id", id).maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!g) throw new Error("NOT_FOUND");
-  // Without an account nobody would answer requests.
-  if (!g.user_id) throw new Error("NO_ACCOUNT");
-  const { data: done, error: e } = await supabaseAdmin
-    .from("guides").update({ verified: true, published: true }).eq("id", g.id).eq("verified", false).eq("licensed", true).eq("identity_verified", true).select("id");
-  if (e) throw new Error(e.message);
-  if (!done?.length) throw new Error("NOT_CHANGED");
-
-  // The guide is already visible, so a letter that fails must not look like a failed decision.
-  try {
-    const locale = await applicantLocale(g.user_id);
-    await createNotification(supabaseAdmin, {
-      userId: g.user_id, type: "guide_application_status", title: T.verified[locale], body: T.verifiedText[locale], link: "/guide",
-    });
-    const { data: who } = await supabaseAdmin.auth.admin.getUserById(g.user_id);
-    if (who?.user?.email) {
-      await enqueueTransactionalEmail({
-        supabase: supabaseAdmin,
-        templateName: "guide-application-status",
-        recipientEmail: who.user.email,
-        templateData: { fullName: g.name, status: "verified", portalUrl: `${APP_BASE_URL}/guide`, locale },
-        idempotencyKey: `guide-verified-${g.id}`,
-      });
-    }
-  } catch (x) { console.error("verified letter failed", x); }
-  return { ok: true };
 }
 
 /** Declines an application. There is no column for the reason, so it travels in the messages. */
@@ -307,7 +274,7 @@ export async function tellApplicant(id: string, status: "approved" | "rejected")
       entityType: "guide_application",
       title: status === "approved" ? "Your guide application was approved" : "Your guide application was not approved",
       body: status === "approved"
-        ? "The trial tour is next. We will write to you in the chat to agree on a day."
+        ? "You are a Verified guide. Travellers can now see you on Hamroh."
         : "Thanks for applying. See details in your account.",
       icon: status === "approved" ? "🎉" : "ℹ️",
       link: status === "approved" ? "/guide" : "/become-a-guide",
@@ -331,18 +298,14 @@ async function link(value: string | null, bucket = PHOTOS): Promise<string | nul
   return (await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 3600)).data?.signedUrl ?? value;
 }
 
-/** Applications and guides before the trial tour, for the app. Links open for an hour. */
+/** Applications for the app. Links open for an hour. */
 export async function listForApp() {
-  const [apps, trials] = await Promise.all([
-    supabaseAdmin.from("guide_applications")
+  const apps = await supabaseAdmin.from("guide_applications")
       .select("id, full_name, email, phone, city, languages, language_tests, experience_years, about, status, created_at, user_id, portrait_url, id_document_url, has_certificate, certificate_url, certificate_confirmed")
-      .order("created_at", { ascending: false }).limit(200),
-    supabaseAdmin.from("guides").select("id, name, photo_url, user_id").eq("licensed", true).eq("identity_verified", true).eq("verified", false).order("name"),
-  ]);
+      .order("created_at", { ascending: false }).limit(200);
   if (apps.error) throw new Error(apps.error.message);
-  if (trials.error) throw new Error(trials.error.message);
   const applications = await Promise.all(apps.data.map(async (a) => ({
     ...a, portrait_url: await link(a.portrait_url), id_document_url: await link(a.id_document_url), certificate_url: await link(a.certificate_url),
   })));
-  return { applications, trials: trials.data };
+  return { applications };
 }

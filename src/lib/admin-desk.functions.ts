@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createNotification } from "@/lib/notifications.server";
 import { bookingTitle } from "@/lib/booking-pdf-i18n";
 import { dayTime, emailGuide } from "@/lib/email/notice.server";
-import { acceptApplication, askCertificate, CERTIFICATE_LINK, declineApplication, localeOf, passTrial, PHOTOS, type Locale } from "@/lib/guide-decisions.server";
+import { acceptApplication, askCertificate, CERTIFICATE_LINK, declineApplication, localeOf, PHOTOS, type Locale } from "@/lib/guide-decisions.server";
 
 /* Admin desk: reminders to guides, decisions on guide applications. */
 
@@ -169,11 +169,6 @@ export const acceptGuideApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => idInput.parse(input))
   .handler(async ({ context, data }) => { await assertAdmin(context.userId); return acceptApplication(data.id); });
-
-export const passTrialTour = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => idInput.parse(input))
-  .handler(async ({ context, data }) => { await assertAdmin(context.userId); return passTrial(data.id); });
 
 export const declineGuideApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

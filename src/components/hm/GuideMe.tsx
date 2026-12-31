@@ -107,7 +107,7 @@ export function MePage() {
           </>)}
         </div>
         <div className="nw_r">
-          <Row to={{ view: "documents" }} art="zamok" title={say("docs")} sub={docs === null ? undefined : docs ? say("docsNeed", { n: docs }) : say(v?.trial && !v.trial.passed ? "trialLeft" : "docsOk")} warn={!!docs} />
+          <Row to={{ view: "documents" }} art="zamok" title={say("docs")} sub={docs === null ? undefined : docs ? say("docsNeed", { n: docs }) : say("docsOk")} warn={!!docs} />
           <Row to={{ view: "card" }} art="vizitka" title={say("card")} sub={say("cardSub")} />
           {more.map(([k, art]) => <Row key={k} to={{ view: k }} art={art} title={say(k as GuideWord)} />)}
           <section><button type="button" aria-haspopup="dialog" onClick={() => setPick(true)}><Tile n="glb" /><span><b>{w("language")}</b><small>{LANGS.find((l) => l[0] === lang)![2]}</small></span><Icon n="go" /></button></section>
@@ -181,7 +181,6 @@ export function DocsPage() {
           <p>{say(at.cert ? "certWait" : "certHow")}</p>{choose(cert, setCert)}
           <button type="button" className="bt" disabled={!cert || !!busy} onClick={() => void send("license", cert)}>{say("send")}</button>
         </>)}
-        {v.trial ? fold("trial", "cal", say("trial"), say(v.trial.passed ? "trialOk" : "trialAhead"), false, <p>{say(v.trial.passed ? "trialOk" : "trialHow")}</p>) : null}
         {v.tax ? fold("tax", "wal", say("tax"), none ? say("taxNo") : [say(v.tax.status === "self_employed" ? "taxSelf" : "taxIp"), v.tax.id].filter(Boolean).join(", "), none, <>
           <Chips label={say("tax")}>{([["self_employed", "taxSelf"], ["ip", "taxIp"], ["none", "taxNo"]] as const).map(([k, n]) => <Chip key={k} on={tax === k} onClick={() => setTax(k)}>{say(n)}</Chip>)}</Chips>
           {tax === "none" ? null : <label>{say("taxId")}<input inputMode="numeric" autoComplete="off" value={taxId} onChange={(e) => setTaxId(e.target.value.replace(/\D/g, "").slice(0, 14))} /><small className="nt">{say("taxHow")}</small></label>}

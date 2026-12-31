@@ -105,6 +105,23 @@ export async function tellPeopleAboutSupport() {
   }
 }
 
+/** The passport photo is needed only for the decision: afterwards the file is deleted. */
+export async function deletePassports() {
+  try {
+    const { data, error } = await supabaseAdmin.from('guide_applications').select('id, id_document_url').not('id_document_url', 'is', null).neq('status', 'pending').limit(20)
+    if (error) throw error
+    for (const a of data ?? []) {
+      const path = decodeURIComponent(a.id_document_url!.replace(/^.*\/guide-application-photos\//, '').split('?')[0]!)
+      const gone = await supabaseAdmin.storage.from('guide-application-photos').remove([path])
+      if (gone.error) { console.error('passport not deleted', a.id, gone.error.message); continue }
+      const { error: e } = await supabaseAdmin.from('guide_applications').update({ id_document_url: null }).eq('id', a.id)
+      if (e) throw e
+    }
+  } catch (e) {
+    console.error('passports not deleted', e)
+  }
+}
+
 /** A guide accepted with a photo still in the private bucket has a picture nobody can open: copy it to the public one. */
 export async function publishGuidePhotos() {
   try {

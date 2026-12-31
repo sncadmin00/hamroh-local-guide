@@ -1,8 +1,8 @@
 /**
  * Public hook for the admin screen of the app. Same decisions and letters as in /admin.
  *
- * GET  -> { applications: [... with signed links], trials: [{ id, name, photo_url, user_id }] }
- * POST { action: "confirm" | "unconfirm" | "accept" | "ask" | "decline" | "pass", id, reason? } -> { ok, linked? } | { error }
+ * GET  -> { applications: [... with signed links] }
+ * POST { action: "confirm" | "unconfirm" | "accept" | "ask" | "decline", id, reason? } -> { ok, linked? } | { error }
  */
 import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
@@ -35,7 +35,7 @@ async function resolveUser(request: Request) {
 }
 
 const Input = z.object({
-  action: z.enum(["confirm", "unconfirm", "accept", "ask", "decline", "pass"]),
+  action: z.enum(["confirm", "unconfirm", "accept", "ask", "decline"]),
   id: z.string().uuid(),
   reason: z.string().trim().max(500).default(""),
 });
@@ -79,7 +79,6 @@ export const Route = createFileRoute("/api/public/hooks/admin-guides")({
           }
           if (action === "decline") await d.declineApplication(id, reason);
           else if (action === "ask") await d.askCertificate(id);
-          else if (action === "pass") await d.passTrial(id);
           else await d.confirmCertificate(id, action === "confirm");
           return reply({ ok: true });
         } catch (e) {
