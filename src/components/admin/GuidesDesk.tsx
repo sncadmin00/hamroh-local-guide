@@ -13,7 +13,7 @@ import { languageName } from "@/components/home/detail-shared";
 import { CITY, Photo, type L } from "@/components/home/shared";
 import { toast } from "sonner";
 import type { Category, City, GuideApplication } from "./admin-data";
-import { A, count, R, Row, Sure, useOpen, useRun, Why } from "./admin-parts";
+import { A, count, R, Row, Sure, useOpen, useRun, Why, WriteTo } from "./admin-parts";
 import { GuideInvitationsPanel } from "./GuideInvitationsPanel";
 
 const REGISTRY = "https://gidlar.sayohat.uz/guides";
@@ -35,6 +35,7 @@ const T = {
   langs: { ru: "Языки", uz: "Tillar", en: "Languages" },
   phone: { ru: "Телефон", uz: "Telefon", en: "Phone" },
   mail: { ru: "Почта", uz: "Poçta", en: "Email" },
+  chat: { ru: "Чат Hamroh", uz: "Hamroh çati", en: "Hamroh chat" },
   passport: { ru: "Паспорт", uz: "Pasport", en: "Passport" },
   cert: { ru: "Сертификат", uz: "Sertifikat", en: "Certificate" },
   absent: { ru: "не приложен", uz: "ilova qilinmagan", en: "not attached" },
@@ -165,6 +166,7 @@ function Application({ a, cities, categories, asked, form, setForm, close, lang 
         {tg ? <R k="Telegram">{/^\w{3,64}$/.test(tg) ? <a href={`https://t.me/${tg}`} target="_blank" rel="noreferrer">@{tg}</a> : a.telegram}</R> : null}
         {a.phone ? <R k={T.phone[lang]}><a href={`tel:${a.phone.replace(/[^\d+]/g, "")}`}>{a.phone}</a></R> : null}
         {a.email ? <R k={T.mail[lang]}><a href={`mailto:${a.email}`}>{a.email}</a></R> : null}
+        {a.user_id ? <R k={T.chat[lang]}><WriteTo id={a.user_id} /></R> : null}
         {a.id_document_url ? <R k={T.passport[lang]}><a className="hc-ln" href={a.id_document_url} target="_blank" rel="noreferrer">{A.open[lang]}</a></R> : null}
         <R k={T.cert[lang]}>{c ? <a className="hc-ln" href={a.certificate_url!} target="_blank" rel="noreferrer">{A.open[lang]}</a> : T.absent[lang]}</R>
         {c ? (

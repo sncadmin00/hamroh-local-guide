@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { Lang } from "@/lib/i18n";
+import { useNavigate } from "@tanstack/react-router";
+import { useI18n, type Lang } from "@/lib/i18n";
 import { longDate } from "@/components/hm/base";
 import { Photo, type L } from "@/components/home/shared";
 
@@ -89,6 +90,12 @@ export function Row({ open, toggle, title, sub, em, hot, img, face, plain, child
 export const R = ({ k, children }: { k: ReactNode; children: ReactNode }) => (
   <div className="ha-r"><span>{k}</span>{typeof children === "string" || typeof children === "number" ? <b>{children}</b> : children}</div>
 );
+
+/** Opens the Hamroh chat with this person, also when they have not written yet. */
+export function WriteTo({ id, wide }: { id: string; wide?: boolean }) {
+  const { lang } = useI18n(), navigate = useNavigate();
+  return <button type="button" className={wide ? "hc-ln w" : "hc-ln"} onClick={() => void navigate({ to: "/admin", search: { tab: "support", person: id } })}>{{ ru: "Написать", uz: "Yoziş", en: "Write" }[lang]}</button>;
+}
 
 /** A refusal always needs a written reason. */
 export function Why({ label, button, busy, send, back, lang }: { label: string; button: string; busy: boolean; send: (reason: string) => void; back: () => void; lang: Lang }) {

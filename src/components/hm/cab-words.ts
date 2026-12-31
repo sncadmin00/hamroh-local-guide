@@ -136,7 +136,7 @@ const CAB = {
   nDone: ["Тур пройден", "Tur ötdi", "Tour completed"],
   nMessage: ["Новое сообщение", "Yangi xabar", "New message"],
   nTime: ["Гид предлагает другое время", "Gid boşqa vaqt taklif qilmoqda", "The guide suggests another time"],
-  nSupport: ["Ответ поддержки", "Qöllab-quvvatlaş javobi", "Reply from support"],
+  nSupport: ["Сообщение от Hamroh", "Hamroh xabari", "Message from Hamroh"],
   nBooking: ["Новое в брони", "Bronda yangilik", "Booking update"],
   // profile
   name: ["Имя", "Ism", "Name"],

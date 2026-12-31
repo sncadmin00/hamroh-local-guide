@@ -279,11 +279,11 @@ export const translations: Dict = {
 
 
   "cat.locals-favourite": { en: "Local's favourite", uz: "Mahalliylar tanlovi", ru: "Выбор местных" },
-  "cat.city-tours": { en: "City Tours", uz: "Şahar sayohatlari", ru: "Городские туры" },
-  "cat.food-culture": { en: "Food & Culture", uz: "Taom va madaniyat", ru: "Еда и культура" },
-  "cat.nature-adventure": { en: "Nature & Adventure", uz: "Tabiat va sarguzaşt", ru: "Природа и приключения" },
-  "cat.local-life": { en: "Local Life", uz: "Mahalliy hayot", ru: "Местная жизнь" },
-  "cat.history-heritage": { en: "History & Heritage", uz: "Tarix va meros", ru: "История и наследие" },
+  "cat.crafts": { en: "Crafts", uz: "Hunarmandçilik", ru: "Ремёсла" },
+  "cat.food-culture": { en: "Gastronomy", uz: "Gastronomiya", ru: "Гастро" },
+  "cat.nature-adventure": { en: "Nature", uz: "Tabiat", ru: "Природа" },
+  "cat.local-life": { en: "Local life", uz: "Mahalliy hayot", ru: "Местная жизнь" },
+  "cat.history-heritage": { en: "History", uz: "Tarix", ru: "История" },
 
   "footer.about": { en: "About", uz: "Biz haqimizda", ru: "О нас" },
   "footer.contact": { en: "Contact", uz: "Aloqa", ru: "Контакты" },

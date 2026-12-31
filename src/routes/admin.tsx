@@ -41,7 +41,7 @@ const tabOf = (v: unknown): Tab | undefined => {
 };
 
 export const Route = createFileRoute("/admin")({
-  validateSearch: (s: Record<string, unknown>): { tab?: Tab; booking?: string } => { const tab = tabOf(s.tab); return { ...(tab && { tab }), ...(typeof s.booking === "string" && { booking: s.booking }) }; },
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab; booking?: string; person?: string } => { const tab = tabOf(s.tab); return { ...(tab && { tab }), ...(typeof s.booking === "string" && { booking: s.booking }), ...(typeof s.person === "string" && { person: s.person }) }; },
   head: () => ({
     meta: [{ title: "Hamroh, admin" }, { name: "robots", content: "noindex" }],
     links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Forum&family=Onest:wght@400;500;600;700&display=swap" }],
@@ -74,7 +74,7 @@ const NAV_LABEL: L = { ru: "Разделы админки", uz: "Admin bölimlar
 function AdminPage() {
   const { lang } = useI18n();
   const navigate = useNavigate();
-  const { tab = "bookings", booking } = Route.useSearch();
+  const { tab = "bookings", booking, person } = Route.useSearch();
   const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
@@ -150,7 +150,7 @@ function AdminPage() {
             : main === "bookings" ? <Ready q={bookings} lang={lang}>{(b) => <BookingsDesk key={booking} bookings={b} reminded={recent.data?.reminded ?? []} start={booking} />}</Ready>
             : main === "applications" ? <Ready q={applications} lang={lang}>{(a) => <GuidesDesk applications={a} cities={cities.data ?? []} categories={categories.data ?? []} asked={recent.data?.asked ?? []} inviting={tab === "invitations"} setInviting={(v) => go(v ? "invitations" : "applications")} />}</Ready>
             : main === "moderation" ? <Ready q={tours} lang={lang}>{(t) => <Ready q={edits} lang={lang}>{(e) => <TourModerationPanel tours={t} edits={e} cities={cities.data ?? []} categories={categories.data ?? []} />}</Ready>}</Ready>
-            : main === "support" ? <SupportPanel bookings={bookings.data ?? []} toBooking={(id) => go("bookings", id)} />
+            : main === "support" ? <SupportPanel key={person} start={person} bookings={bookings.data ?? []} toBooking={(id) => go("bookings", id)} />
             : main === "users" ? <Ready q={users} lang={lang}>{(u) => <UsersPanel data={u} />}</Ready>
             : main === "book" ? <BookPanel />
             : (

@@ -14,7 +14,7 @@ import { plain } from "@/components/home/shared";
 import { mapUrl } from "@/components/home/share";
 import { MeetMap } from "@/components/home/MeetMap";
 import { useShareTour } from "@/components/home/ShareTour";
-import { addDays, categoryName, cap, cityName, count, dayChip, daysLeft, first, hm, Icon, languageName, languagesLong, money, ofTotal, Pic, range, Rating, shortDate, smooth, sortLangs, todayIso, useWords, Verified } from "./base";
+import { addDays, categoryName, cap, cityName, count, dayChip, daysLeft, first, hm, Icon, languageName, languagesLong, money, ofTotal, Pic, range, Rating, shortDate, smooth, sortLangs, todayIso, Tongues, useWords, Verified } from "./base";
 import { Heart, MiniTour, Row, placeHours, priceText, soft, startsAt, type Open, type Wish } from "./Cards";
 import { BookWin } from "./BookWin";
 import { CabContext, loginFor } from "./cab";
@@ -294,7 +294,7 @@ function TourSlide({ tour: t, active, day: wantDay, time: wantTime, filterDay, w
             <small className="gst_">{placeHours(t, lang)}<Rating value={t.rating} reviews={t.reviews} lang={lang} />{t.bookings || t.reviews < 5 ? <span className="hm-n">{t.bookings ? count(t.bookings, "booking", lang) : w("isNew")}</span> : null}</small>
             <h2>{t.name}</h2>
             {t.hook && t.hook !== t.name ? <p>{t.hook}</p> : null}
-            {t.guide.slug ? <div className="fc"><a href={`/guides/${t.guide.slug}`} onClick={soft(() => open({ guide: t.guide }))}><Pic src={t.guide.photo} name={t.guide.name} /><span><b>{t.guide.name}</b><small>{languagesLong(guideLangs, lang)}</small></span></a><GuideVoice id={t.guide.id} name={t.guide.name} kind="small" /></div> : null}
+            {t.guide.slug ? <div className="fc"><a href={`/guides/${t.guide.slug}`} onClick={soft(() => open({ guide: t.guide }))}><Pic src={t.guide.photo} name={t.guide.name} /><span><b>{t.guide.name}</b><small><Tongues langs={guideLangs} checked={guide?.row.verifiedLanguages} lang={lang} /></small></span></a><GuideVoice id={t.guide.id} name={t.guide.name} kind="small" /></div> : null}
             <div className="tvb" ref={days_}>
               <div className="bk">
                 <div className="chips" role="group" aria-label={w("day")}>
@@ -356,7 +356,7 @@ function GuideSlide({ guide: g, active, wish, open }: { active: boolean; guide: 
           <div>
             <h2>{g.name}{g.verified ? <Verified /> : null}</h2>
             <small className="gst_">{g.city}<Rating value={g.rating} reviews={g.reviews} lang={lang} />{g.done ? <span className="hm-n">{count(g.done, "tour", lang)}</span> : null}</small>
-            <div className="gvl"><span>{cap(languagesLong(g.langs, lang))}</span></div>
+            <div className="gvl"><span><Tongues langs={g.langs} checked={g.row.verifiedLanguages} lang={lang} /></span></div>
           </div>
         </div>
         <Heart wish={wish} type="guide" id={g.id} name={g.name} city={g.city} />

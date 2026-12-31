@@ -10,7 +10,7 @@ import { approveCitySuggestion, listCitySuggestions, rejectCitySuggestion } from
 import { inviteGuideToPortal } from "@/lib/admin-portal.functions";
 import { reindexArticle } from "@/lib/articles-rag.functions";
 import { translateTourContent } from "@/lib/translate-tour.functions";
-import { A, count, Empty, errorText, say, useReload, useRun } from "./admin-parts";
+import { A, count, Empty, errorText, say, useReload, useRun, WriteTo } from "./admin-parts";
 import { D, Drawer, slugOf, text, type Field, type Rec, type Words } from "./Drawer";
 import { TourWhere } from "./TourWhere";
 import { useBookingRows, useCatalog, useCategoryRows, useCityRows, type City } from "./admin-data";
@@ -137,7 +137,7 @@ function useSections(on: boolean, open: string | null) {
           { k: "verified", label: l("Документы проверены", "Hujjatlar tekşirilgan", "Documents checked"), type: "switch" }, { k: "instant_book", label: l("Бронь без ответа гида", "Gid javobisiz bron", "Booking without the guide’s answer"), type: "switch" },
           { k: "commission_free_until", label: l("Комиссия 0% до", "0% komissiya muddati", "0% commission until"), type: "date" },
         ],
-        extra: (_d, _set, r) => (r && !r.user_id ? <Access id={r.id} lang={lang} /> : null),
+        extra: (_d, _set, r) => (r && !r.user_id ? <Access id={r.id} lang={lang} /> : r ? <WriteTo id={r.user_id} wide /> : null),
         held: (r) => no([[c.tours.filter((t) => t.guide_id === r.id).length, tours] as const, [bookings.data!.filter((b) => (b as Rec).guide_id === r.id).length, (n: number) => count(n, lang, ["бронь", "брони", "броней"], "bron", ["booking", "bookings"])] as const].filter(([n]) => n).map(([n, f]) => f(n, lang)).join(", ")),
       },
       tours: {

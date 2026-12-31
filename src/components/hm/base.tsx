@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { WORDS, type Word } from "./words";
 
@@ -156,7 +156,7 @@ export const CITY_PHOTO: Record<string, string> = { samarkand: "/hm/registan.web
 const DRAWN: Record<string, string> = { bukhara: "buhara", khiva: "hiva" };
 const HAS_DRAWING = new Set(["andijan", "bukhara", "fergana", "khiva", "kokand", "margilan", "muynak", "namangan", "nukus", "nurata", "rishtan", "samarkand", "shahrisabz", "tashkent", "termez"]);
 export const cityDrawing = (slug: string) => (HAS_DRAWING.has(slug) ? `/hm/g-${DRAWN[slug] ?? slug}.webp` : "/hm/o-metka.webp");
-export const CATEGORY_WORDS: Record<string, Word> = { "history-heritage": "history", "food-culture": "food", "local-life": "localLife", "city-tours": "cityTours", "nature-adventure": "nature", gastro: "food", mountains: "mountains", "old-city": "history", crafts: "crafts", culture: "culture", photo: "photo" };
+export const CATEGORY_WORDS: Record<string, Word> = { "history-heritage": "history", "food-culture": "food", "local-life": "localLife", "nature-adventure": "nature", gastro: "food", mountains: "mountains", "old-city": "history", crafts: "crafts", culture: "culture", photo: "photo" };
 export const categoryName = (slug: string, fallback: string, lang: Lang) => TOLD.category.get(slug)?.[lang] || (CATEGORY_WORDS[slug] ? word(lang, CATEGORY_WORDS[slug]) : TOLD.category.get(slug)?.ru) || fallback;
 
 const LANGS: Record<string, [string, string, string]> = {
@@ -178,6 +178,12 @@ export const languageName = (l: string, lang: Lang) => LANGS[l]?.[IX[lang]] ?? l
 export const languagesLong = (ls: string[], lang: Lang) => sortLangs(ls).map((l) => languageName(l, lang)).join(", ");
 export const languagesShort = (ls: string[], lang: Lang) => cap(sortLangs(ls).map((l) => SHORT[l]?.[IX[lang]] ?? l).join(", "));
 export const SITE_LANGUAGE: Record<Lang, string> = { ru: "Russian", en: "English", uz: "Uzbek" };
+
+/** The guide's languages. A tick stands by those checked with a test. */
+export function Tongues({ langs, checked, lang }: { langs: string[]; checked?: Record<string, string>; lang: Lang }) {
+  const mark = <svg className="lok_" viewBox="0 0 24 24" role="img" aria-label={word(lang, "langVerified")}><path d="M5 13l5 5L19.500 7" /></svg>;
+  return <>{sortLangs(langs).map((l, i) => { const n = languageName(l, lang); return <Fragment key={l}>{i ? ", " : ""}{i ? n : cap(n)}{checked?.[l] ? <>{"\u00a0"}{mark}</> : null}</Fragment>; })}</>;
+}
 
 /* ---------- small shared pieces ---------- */
 export function Rating({ value, reviews, lang }: { value: number; reviews: number; lang: Lang }) {

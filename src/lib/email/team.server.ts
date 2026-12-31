@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server'
 import { enqueueTransactionalEmail } from './enqueue.server'
+import { emailGuide } from './notice.server'
 
 const TEAM = 'hello@hamrohim.com'
 
@@ -75,5 +76,31 @@ export async function tellTeamAboutSupport() {
     }
   } catch (e) {
     console.error('support letters to the team failed', e)
+  }
+}
+
+const FROM_TEAM: Record<string, string> = { ru: 'Сообщение от Hamroh', uz: 'Hamroh jamoasidan xabar', en: 'A message from Hamroh' }
+
+/** What the team wrote and the person has not read in a minute goes to their mail, one letter for all the lines. */
+export async function tellPeopleAboutSupport() {
+  try {
+    const before = new Date(Date.now() - 60_000).toISOString()
+    const { data, error } = await supabaseAdmin.from('support_messages').select('id, user_id, body')
+      .eq('from_team', true).is('read_at', null).is('team_told_at', null).lte('created_at', before).order('created_at').limit(200)
+    if (error) throw error
+    for (const user of new Set((data ?? []).map((m) => m.user_id))) {
+      const lines = data!.filter((m) => m.user_id === user), ids = lines.map((m) => m.id)
+      const { data: p } = await supabaseAdmin.from('profiles').select('locale').eq('id', user).maybeSingle()
+      // Marked first: a failed letter must not come back every minute.
+      const { error: e } = await supabaseAdmin.from('support_messages').update({ team_told_at: new Date().toISOString() }).in('id', ids)
+      if (e) throw e
+      const locale = p?.locale?.slice(0, 2) ?? 'ru'
+      await emailGuide(user, {
+        key: `support-${ids[0]}`, title: FROM_TEAM[locale] ?? FROM_TEAM.ru!, locale, url: 'https://hamrohim.com/help?chat=1',
+        lines: lines.flatMap((m) => m.body.split(/\n+/)),
+      })
+    }
+  } catch (e) {
+    console.error('letters about team messages failed', e)
   }
 }
