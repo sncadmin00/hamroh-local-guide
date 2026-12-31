@@ -10,7 +10,6 @@ import {
 import appCss from "../styles.css?url";
 import { hlOf } from "@/lib/head";
 import { OG_IMAGE } from "@/lib/og";
-import favicon from "@/assets/favicon.png.asset.json";
 import { NotFound } from "@/components/NotFound";
 import { I18nProvider } from "@/lib/i18n";
 import { useTrackSource } from "@/hooks/useTrackSource";
@@ -47,9 +46,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Book tours with verified local guides in Uzbekistan." },
     ],
     links: [
-      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-      { rel: "icon", type: "image/png", href: favicon.url },
-      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "icon", href: "/favicon.ico?v=2", sizes: "48x48" },
+      { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-h.png" },
+      { rel: "apple-touch-icon", href: "/icon-192.png?v=2" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
