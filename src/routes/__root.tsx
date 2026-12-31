@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -10,6 +11,7 @@ import {
 import appCss from "../styles.css?url";
 import { hlOf } from "@/lib/head";
 import { OG_IMAGE } from "@/lib/og";
+import { loadAgain } from "@/lib/fresh-page";
 import { NotFound } from "@/components/NotFound";
 import { I18nProvider } from "@/lib/i18n";
 import { useTrackSource } from "@/hooks/useTrackSource";
@@ -81,6 +83,11 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useTrackSource();
   useCaptureReferral();
+  useEffect(() => {
+    const stale = () => void loadAgain();
+    window.addEventListener("vite:preloadError", stale);
+    return () => window.removeEventListener("vite:preloadError", stale);
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>

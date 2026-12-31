@@ -118,7 +118,7 @@ export function ApplyPage({ uid, data }: Room) {
 
 function Sent() {
   const { t } = useInfoWords();
-  const steps: [InfoWord, InfoWord][] = [["Заявка у нас", "Ответ придёт на почту"], ["Проверка", "Документы, сертификат и языки"], ["Вы Verified", "Туристы видят вас, добавьте первый тур и свободные дни"]];
+  const steps: [InfoWord, InfoWord][] = [["Заявка у нас", "Ответ придёт на почту"], ["Проверка", "Документы, сертификат и языки"], ["Вы Verified", "Добавьте первый тур и свободные дни"], ["Первый тур одобрен", "Туристы видят вас и ваш тур"]];
   return (
     <div className="scr"><div className="in">
       <small className="kk">{t("Заявка гида")}</small><h2>{t("На проверке")}</h2>

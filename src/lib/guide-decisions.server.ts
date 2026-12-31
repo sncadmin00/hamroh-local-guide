@@ -69,7 +69,7 @@ type LanguageTest = { language: string; level: string; skipped?: boolean };
 
 /**
  * Accepts an application: only with a certificate the admin has confirmed.
- * Creates or updates the guide profile, moves photo and video to the public bucket and opens the profile.
+ * Creates or updates the guide profile, moves photo and video to the public bucket and makes the guide Verified.
  */
 export async function acceptApplication(id: string) {
   const app = await applicationOf(id);
@@ -147,8 +147,8 @@ export async function acceptApplication(id: string) {
         intro_video_url: video,
         intro_video_verified: !!video,
         identity_verified: true,
-        // Verified and visible at once. Without an account nobody would answer requests, so such a guide stays hidden.
-        ...(app.user_id ? { verified: true, published: true } : {}),
+        // Travellers see the guide only with an approved tour, see showGuideWithTour. Without an account nobody would answer requests.
+        ...(app.user_id ? { verified: true } : {}),
         verified_languages: { ...((guide.verified_languages as Record<string, string> | null) ?? {}), ...passed },
         ...licence,
         ...(app.tax_id ? { tax_status: "self_employed", tax_id: app.tax_id } : {}),
@@ -160,7 +160,18 @@ export async function acceptApplication(id: string) {
     await supabaseAdmin.from("guide_applications").update({ status: app.status }).eq("id", app.id);
     throw e;
   }
+  if (app.user_id) await showGuideWithTour(guide.id);
   return { ok: true, guide_id: guide.id, linked: !!app.user_id };
+}
+
+/** A Verified guide opens to travellers with the first approved tour. */
+export async function showGuideWithTour(guideId: string) {
+  const { count, error } = await supabaseAdmin
+    .from("tours").select("id", { count: "exact", head: true }).eq("guide_id", guideId).eq("moderation_status", "approved").eq("published", true);
+  if (error) throw new Error(error.message);
+  if (!count) return;
+  const { error: showErr } = await supabaseAdmin.from("guides").update({ published: true }).eq("id", guideId).eq("verified", true).eq("published", false);
+  if (showErr) throw new Error(showErr.message);
 }
 
 /** Declines an application. There is no column for the reason, so it travels in the messages. */
@@ -274,7 +285,7 @@ export async function tellApplicant(id: string, status: "approved" | "rejected")
       entityType: "guide_application",
       title: status === "approved" ? "Your guide application was approved" : "Your guide application was not approved",
       body: status === "approved"
-        ? "You are a Verified guide. Travellers can now see you on Hamroh."
+        ? "You are a Verified guide. Add your first tour, travellers will see you once we approve it."
         : "Thanks for applying. See details in your account.",
       icon: status === "approved" ? "🎉" : "ℹ️",
       link: status === "approved" ? "/guide" : "/become-a-guide",

@@ -54,9 +54,9 @@ const T = {
     en: (n?: string) => (n ? `Hi ${n},` : 'Hi,'),
   },
   bodyApproved: {
-    ru: 'Документы проверены, вы Verified гид. Туристы уже видят вас на Hamroh. Заполните профиль, добавьте первый тур и свободные дни.',
-    uz: 'Hujjatlaringiz tekşirildi, siz Verified gidsiz. Sayyohlar sizni Hamrohda köradi. Profilni töldiring, birinçi tur va boş kunlarni qöşing.',
-    en: 'Your documents are checked, you are a Verified guide. Travellers can now see you on Hamroh. Complete your profile, add your first tour and free days.',
+    ru: 'Документы проверены, вы Verified гид. Заполните профиль, добавьте первый тур и свободные дни. Туристы увидят вас, когда мы одобрим первый тур.',
+    uz: 'Hujjatlaringiz tekşirildi, siz Verified gidsiz. Profilni töldiring, birinçi tur va boş kunlarni qöşing. Birinçi turingizni tasdiqlaganimizdan keyin sayyohlar sizni köradi.',
+    en: 'Your documents are checked, you are a Verified guide. Complete your profile, add your first tour and free days. Travellers will see you once we approve your first tour.',
   },
   bodyRejected: {
     ru: 'Спасибо за интерес к Hamroh. К сожалению, на этом этапе мы не можем одобрить вашу заявку. Вы можете обновить анкету (опыт, портфолио) и отправить её повторно — мы будем рады пересмотреть.',

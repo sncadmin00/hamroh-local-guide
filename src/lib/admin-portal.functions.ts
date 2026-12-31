@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { showGuideWithTour } from "@/lib/guide-decisions.server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -121,7 +122,7 @@ export const approveTour = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ context, data }) => {
     await assertAdmin(context.userId);
-    const { data: tour, error: tourErr } = await supabaseAdmin.from("tours").select("meeting_point, cover_url").eq("id", data.id).maybeSingle();
+    const { data: tour, error: tourErr } = await supabaseAdmin.from("tours").select("guide_id, meeting_point, cover_url").eq("id", data.id).maybeSingle();
     if (tourErr) throw new Error(tourErr.message);
     if (!tour) throw new Error("NOT_FOUND");
     if (!tour.meeting_point?.trim()) throw new Error("NO_MEETING_POINT");
@@ -137,6 +138,7 @@ export const approveTour = createServerFn({ method: "POST" })
       })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
+    await showGuideWithTour(tour.guide_id);
     await tellGuideAboutTour(data.id, "live");
     return { ok: true };
   });

@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
+import { loadAgain } from "@/lib/fresh-page";
 import { useI18n } from "@/lib/i18n";
 import "@/components/hm/hm.css";
 import "@/components/hm/hm-site.css";
@@ -14,6 +16,9 @@ const T = {
 export function NotFound({ failed }: { failed?: boolean; data?: unknown }) {
   const { lang } = useI18n();
   const [title, broken, home] = T[lang];
+  useEffect(() => {
+    if (failed) loadAgain();
+  }, [failed]);
   return (
     <div className="hm hm-lost">
       <img src="/hm/o-astrolyabiya.webp" alt="" />

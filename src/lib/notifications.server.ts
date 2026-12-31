@@ -61,7 +61,7 @@ const TEXT: Record<string, { ru: string; uz: string }> = {
   "Your guide application was approved": { ru: "Ваша анкета принята", uz: "Arizangiz qabul qilindi" },
   "Your guide application was not approved": { ru: "Анкета не принята", uz: "Ariza qabul qilinmadi" },
   "Welcome aboard — open the guide portal to finish your profile.": { ru: "Добро пожаловать. Откройте кабинет гида и добавьте первый тур.", uz: "Xuş kelibsiz. Kabinetingizni oçib, birinçi turingizni qöşing." },
-  "You are a Verified guide. Travellers can now see you on Hamroh.": { ru: "Вы Verified гид. Туристы уже видят вас на Hamroh.", uz: "Siz Verified gidsiz. Sayyohlar sizni Hamrohda köradi." },
+  "You are a Verified guide. Add your first tour, travellers will see you once we approve it.": { ru: "Вы Verified гид. Добавьте первый тур, после его одобрения туристы увидят вас.", uz: "Siz Verified gidsiz. Birinçi turingizni qöşing, tasdiqlangaç sayyohlar sizni köradi." },
   "Thanks for applying. See details in your account.": { ru: "Спасибо за заявку. Подробности в вашем аккаунте.", uz: "Arizangiz uçun rahmat. Batafsil akkauntingizda." },
   "Tour tomorrow": { ru: "Завтра тур", uz: "Ertaga tur" },
   "New guide application": { ru: "Новая анкета гида", uz: "Yangi gid arizasi" },
