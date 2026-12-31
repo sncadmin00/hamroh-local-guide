@@ -33,7 +33,12 @@ export const sendNotice = (to: string, { key, lines, ...data }: Notice) =>
 export async function emailGuide(userId: string, notice: Notice): Promise<boolean> {
   try {
     const { data } = await supabaseAdmin.from('guides').select('notification_email').eq('user_id', userId).maybeSingle()
-    const to = real(data?.notification_email) ?? (await accountEmail(userId))
+    let to = real(data?.notification_email) ?? (await accountEmail(userId))
+    if (!to) {
+      // Signed up through Telegram: the address is in the guide application.
+      const { data: a } = await supabaseAdmin.from('guide_applications').select('email').eq('user_id', userId).order('created_at', { ascending: false }).limit(1).maybeSingle()
+      to = real(a?.email)
+    }
     return to ? await sendNotice(to, notice) : false
   } catch (e) {
     console.error('notice email failed', e)

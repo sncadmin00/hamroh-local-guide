@@ -2627,6 +2627,9 @@
   flex-direction: column;
 }
 .hm:where(.gv_) .gof_ .scr {
+  position: relative;
+  inset: auto;
+  height: auto;
   flex: 1;
   min-height: 0;
 }
