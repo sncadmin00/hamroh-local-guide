@@ -315,7 +315,7 @@ function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full
                 <>
                   <small>{t("Языки туров")}</small>{chips("langs", langs.map((l) => [l, languageName(l, lang)]))}
                   {d.langs.length ? (
-                    <div className="mp_n"><b>{t("Короткая запись на каждом языке")}</b><small>{t("До 30 секунд: расскажите о любимом месте. Так мы проверяем язык")}</small>
+                    <div className="mp_n"><b style={{ display: "block" }}>{t("Короткая запись на каждом языке")}</b><small style={{ display: "block", margin: "2px 0 8px" }}>{t("До 30 секунд: расскажите о любимом месте. Так мы проверяем язык")}</small>
                       {d.langs.map((l) => {
                         const on = rec?.l === l, had = spoken(l), name = languageName(l, lang);
                         return <div className="rz_l" key={l}><span>{cap(name)}</span>
