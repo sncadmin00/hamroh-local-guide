@@ -16,7 +16,7 @@ export const A = {
   changed: { ru: "Здесь уже всё изменилось", uz: "Bu yerda ma'lumot allaqaçon özgargan", en: "This has already changed" },
   soon: { ru: "Уже напомнили, подождите", uz: "Eslatma yuborilgan, kuting", en: "Already asked, please wait" },
   noAccount: { ru: "У гида нет аккаунта на сайте", uz: "Gidning saytda akkaunti yöq", en: "The guide has no account on the site" },
-  noCert: { ru: "Сначала подтвердите сертификат", uz: "Avval sertifikatni tasdiqlang", en: "Confirm the certificate first" },
+  notChecked: { ru: "Сначала отметьте все шесть пунктов", uz: "Avval oltita bandni belgilang", en: "Check all six points first" },
   noCity: { ru: "Нет такого города. Добавьте его в анкете.", uz: "Bunday şahar yöq. Uni anketada qöşing.", en: "No such city. Add it in the application." },
   noPlace: { ru: "Нет места встречи", uz: "Uçraşuv joyi yöq", en: "No meeting place" },
   needCity: { ru: "Нужен город", uz: "Şahar kerak", en: "A city is needed" },
@@ -27,7 +27,7 @@ export const A = {
 } satisfies Record<string, L>;
 
 const ERRORS: Array<[string, L]> = [
-  ["NOT_CHANGED", A.changed], ["REVISION_CHANGED", A.changed], ["NOT_FOUND", A.changed], ["TOO_SOON", A.soon], ["NO_ACCOUNT", A.noAccount], ["NO_CERTIFICATE", A.noCert],
+  ["NOT_CHANGED", A.changed], ["REVISION_CHANGED", A.changed], ["NOT_FOUND", A.changed], ["TOO_SOON", A.soon], ["NO_ACCOUNT", A.noAccount], ["NOT_CHECKED", A.notChecked],
   ["NO_CITY", A.noCity], ["NO_MEETING_POINT", A.noPlace], ["last admin", A.lastAdmin], ["tours_city_unless_draft", A.needCity], ["tours_price_unless_draft", A.needPrice],
 ];
 export const errorText = (e: unknown, lang: Lang) => {

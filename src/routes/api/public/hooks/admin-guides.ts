@@ -2,11 +2,12 @@
  * Public hook for the admin screen of the app. Same decisions and letters as in /admin.
  *
  * GET  -> { applications: [... with signed links] }
- * POST { action: "confirm" | "unconfirm" | "accept" | "ask" | "decline", id, reason? } -> { ok, linked? } | { error }
+ * POST { action: "check" | "return" | "accept" | "decline", id, point?, reason? } -> { ok, linked? } | { error }
  */
 import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { POINTS } from "@/lib/guide-check";
 
 function corsHeaders(): Record<string, string> {
   return {
@@ -35,11 +36,12 @@ async function resolveUser(request: Request) {
 }
 
 const Input = z.object({
-  action: z.enum(["confirm", "unconfirm", "accept", "ask", "decline"]),
+  action: z.enum(["check", "return", "accept", "decline"]),
   id: z.string().uuid(),
+  point: z.enum(POINTS).optional(),
   reason: z.string().trim().max(500).default(""),
 });
-const KNOWN = ["NOT_FOUND", "NOT_CHANGED", "NO_CERTIFICATE", "NO_CITY", "NO_ACCOUNT", "TOO_SOON"];
+const KNOWN = ["NOT_FOUND", "NOT_CHANGED", "NOT_CHECKED", "NO_CITY", "NO_ACCOUNT", "TOO_SOON"];
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { ...corsHeaders(), "Cache-Control": "no-store" } });
 
 /** null when the caller is an admin, otherwise the answer to send. */
@@ -68,7 +70,8 @@ export const Route = createFileRoute("/api/public/hooks/admin-guides")({
         if (no) return no;
         const input = Input.safeParse(await request.json().catch(() => null));
         if (!input.success || (input.data.action === "decline" && input.data.reason.length < 3)) return reply({ error: "InvalidInput" }, 400);
-        const { action, id, reason } = input.data;
+        const { action, id, reason, point } = input.data;
+        if (action === "check" && !point) return reply({ error: "InvalidInput" }, 400);
         const d = await import("@/lib/guide-decisions.server");
         try {
           if (action === "accept") {
@@ -78,8 +81,8 @@ export const Route = createFileRoute("/api/public/hooks/admin-guides")({
             return reply({ ok: true, linked });
           }
           if (action === "decline") await d.declineApplication(id, reason);
-          else if (action === "ask") await d.askCertificate(id);
-          else await d.confirmCertificate(id, action === "confirm");
+          else if (action === "return") await d.returnApplication(id);
+          else await d.checkPoint(id, point!, reason.slice(0, 300));
           return reply({ ok: true });
         } catch (e) {
           const code = e instanceof Error && KNOWN.includes(e.message) ? e.message : "Failed";

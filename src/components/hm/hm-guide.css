@@ -2794,3 +2794,41 @@
     color: #075e61;
   }
 }
+/* The way from the application to the site, and the six points of the check. */
+.way_ { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 6px 0 4px; padding: 0; font-size: 13px; line-height: 1.25; color: var(--mute); text-align: center; }
+.way_ li { position: relative; padding-top: 28px; }
+.way_ li::before { content: ""; position: absolute; z-index: 1; top: 3px; left: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; border: 2px solid #c3ccd8; background: #fff; }
+.way_ li + li::after { content: ""; position: absolute; top: 11px; right: calc(50% + 13px); left: calc(-50% + 13px); height: 2px; background: #dde4ea; }
+.way_ .ok::before, .way_ .on::before { border-color: #0a7c80; background: #0a7c80; }
+.way_ .on::before { box-shadow: 0 0 0 4px #d5eaeb; }
+.way_ .ok + li::after { background: #0a7c80; }
+.way_ .on { color: var(--ink); font-weight: 700; }
+.hm:where(.gv_) .six_ { gap: 0; border-top: 1px solid var(--line); }
+.hm:where(.gv_) .six_ section { border-radius: 0; box-shadow: none; background: none; border-bottom: 1px solid var(--line); }
+:is(.hm, .ha) .six_ .six_r { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 10px 0; text-align: left; }
+:is(.hm, .ha) .six_ .six_r > i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 15px/1 Onest, sans-serif; background: #e9eef2; color: #4b5d75; }
+:is(.hm, .ha) .six_ .six_r > i.ok { background: #dff0ef; color: #0a7c80; }
+:is(.hm, .ha) .six_ .six_r > i.no { background: #fde6e6; color: #b3261e; }
+:is(.hm, .ha) .six_ .six_r > i svg { width: 17px; height: 17px; }
+:is(.hm, .ha) .six_ .six_r > span { flex: 1; min-width: 0; }
+:is(.hm, .ha) .six_ .six_r b { display: block; font-weight: 600; }
+:is(.hm, .ha) .six_ .six_r small { display: block; font-size: 14px; line-height: 1.3; color: var(--mute); margin-top: 2px; overflow-wrap: anywhere; }
+:is(.hm, .ha) .six_ .six_r small.no { color: #b3261e; }
+:is(.hm, .ha) .six_ .six_r em, .hm .six_ .six_r > a { flex: none; font-style: normal; font-weight: 700; font-size: 15px; color: #0a7c80; }
+:is(.hm, .ha) .six_ .fm { padding: 2px 0 18px; }
+.hm .nw_e .bt:disabled { background: #e6eef2; color: #66758a; opacity: 1; }
+.six_ .six_v { white-space: pre-line; }
+.six_ .six_v a { color: #0a7c80; font-weight: 600; margin-right: 16px; }
+.six_ .six_v .no { display: block; color: #b3261e; }
+:is(.hm, .ha) .six_ .six_r em { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.six_ .six_r em button { min-height: 36px; font: inherit; color: inherit; }
+.six_ .six_r em .q { color: #55647a; font-weight: 500; }
+.pth_ { padding: 6px 0 18px; }
+.pth_ h2 { margin: 0 0 14px; }
+.pth_ .way_ { margin-bottom: 18px; }
+.pth_ .nB { width: 100%; }
+.pth_c { display: block; margin: 16px 0 12px; padding: 14px 16px; border-radius: 18px; background: #edf2f5; }
+.pth_c small { display: block; color: var(--mute); font-size: 14px; }
+.pth_c span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ha .six_ section { border-bottom: 1px solid #e3e9ed; }
+.ha .six_ { border-top: 1px solid #e3e9ed; margin: 14px 0 18px; }

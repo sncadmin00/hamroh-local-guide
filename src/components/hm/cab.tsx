@@ -25,7 +25,7 @@ export const cabPath = (c: Cab) => {
   if (c.page === "book" && c.b?.startsWith("art.")) return `/explore/${encodeURIComponent(c.b.slice(4))}`;
   if (c.page === "ai") return c.b ? `/ai/${c.b}` : c.f ? `/ai?q=${encodeURIComponent(c.f)}` : "/ai";
   const q = new URLSearchParams();
-  if (c.page === "login" || c.page === "be") { if (c.b) q.set(c.page === "login" ? "redirect" : c.b === "form" || c.b === "edit" ? c.b : "certificate", c.page === "login" ? c.b : "1"); return PATH[c.page] + (c.b ? `?${q}` : ""); }
+  if (c.page === "login" || c.page === "be") { if (c.b) q.set(c.page === "login" ? "redirect" : c.b === "edit" ? "edit" : "form", c.page === "login" ? c.b : "1"); return PATH[c.page] + (c.b ? `?${q}` : ""); }
   if (c.b && c.page === "book") { const i = c.b.indexOf("."); q.set(c.b.slice(0, i), c.b.slice(i + 1)); }
   else if (c.b) q.set("b", c.b);
   if (c.w) q.set("w", c.w);

@@ -90,6 +90,7 @@ import { Route as ApiPublicHooksGuideTripPhotoRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksGuideVoiceRouteImport } from './routes/api/public/hooks/guide-voice'
 import { Route as ApiPublicHooksLanguageTestRouteImport } from './routes/api/public/hooks/language-test'
 import { Route as ApiPublicHooksLocalEventsRouteImport } from './routes/api/public/hooks/local-events'
+import { Route as ApiPublicHooksMyApplicationRouteImport } from './routes/api/public/hooks/my-application'
 import { Route as ApiPublicHooksMyEarningsSummaryRouteImport } from './routes/api/public/hooks/my-earnings-summary'
 import { Route as ApiPublicHooksMyGuidePostSignedUrlsRouteImport } from './routes/api/public/hooks/my-guide-post-signed-urls'
 import { Route as ApiPublicHooksMyGuidePostsRouteImport } from './routes/api/public/hooks/my-guide-posts'
@@ -562,6 +563,12 @@ const ApiPublicHooksLocalEventsRoute =
     path: '/api/public/hooks/local-events',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksMyApplicationRoute =
+  ApiPublicHooksMyApplicationRouteImport.update({
+    id: '/api/public/hooks/my-application',
+    path: '/api/public/hooks/my-application',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksMyEarningsSummaryRoute =
   ApiPublicHooksMyEarningsSummaryRouteImport.update({
     id: '/api/public/hooks/my-earnings-summary',
@@ -893,6 +900,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
   '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
+  '/api/public/hooks/my-application': typeof ApiPublicHooksMyApplicationRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   '/api/public/hooks/my-guide-posts': typeof ApiPublicHooksMyGuidePostsRoute
@@ -1017,6 +1025,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
   '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
+  '/api/public/hooks/my-application': typeof ApiPublicHooksMyApplicationRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   '/api/public/hooks/my-guide-posts': typeof ApiPublicHooksMyGuidePostsRoute
@@ -1143,6 +1152,7 @@ export interface FileRoutesById {
   '/api/public/hooks/guide-voice': typeof ApiPublicHooksGuideVoiceRoute
   '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
+  '/api/public/hooks/my-application': typeof ApiPublicHooksMyApplicationRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   '/api/public/hooks/my-guide-posts': typeof ApiPublicHooksMyGuidePostsRoute
@@ -1270,6 +1280,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/guide-voice'
     | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
+    | '/api/public/hooks/my-application'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
     | '/api/public/hooks/my-guide-posts'
@@ -1394,6 +1405,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/guide-voice'
     | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
+    | '/api/public/hooks/my-application'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
     | '/api/public/hooks/my-guide-posts'
@@ -1519,6 +1531,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/guide-voice'
     | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
+    | '/api/public/hooks/my-application'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
     | '/api/public/hooks/my-guide-posts'
@@ -1642,6 +1655,7 @@ export interface RootRouteChildren {
   ApiPublicHooksGuideVoiceRoute: typeof ApiPublicHooksGuideVoiceRoute
   ApiPublicHooksLanguageTestRoute: typeof ApiPublicHooksLanguageTestRoute
   ApiPublicHooksLocalEventsRoute: typeof ApiPublicHooksLocalEventsRoute
+  ApiPublicHooksMyApplicationRoute: typeof ApiPublicHooksMyApplicationRoute
   ApiPublicHooksMyEarningsSummaryRoute: typeof ApiPublicHooksMyEarningsSummaryRoute
   ApiPublicHooksMyGuidePostSignedUrlsRoute: typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   ApiPublicHooksMyGuidePostsRoute: typeof ApiPublicHooksMyGuidePostsRoute
@@ -2255,6 +2269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksLocalEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/my-application': {
+      id: '/api/public/hooks/my-application'
+      path: '/api/public/hooks/my-application'
+      fullPath: '/api/public/hooks/my-application'
+      preLoaderRoute: typeof ApiPublicHooksMyApplicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/my-earnings-summary': {
       id: '/api/public/hooks/my-earnings-summary'
       path: '/api/public/hooks/my-earnings-summary'
@@ -2657,6 +2678,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksGuideVoiceRoute: ApiPublicHooksGuideVoiceRoute,
   ApiPublicHooksLanguageTestRoute: ApiPublicHooksLanguageTestRoute,
   ApiPublicHooksLocalEventsRoute: ApiPublicHooksLocalEventsRoute,
+  ApiPublicHooksMyApplicationRoute: ApiPublicHooksMyApplicationRoute,
   ApiPublicHooksMyEarningsSummaryRoute: ApiPublicHooksMyEarningsSummaryRoute,
   ApiPublicHooksMyGuidePostSignedUrlsRoute:
     ApiPublicHooksMyGuidePostSignedUrlsRoute,

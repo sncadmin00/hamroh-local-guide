@@ -74,6 +74,8 @@ export type GuideApplication = {
   has_certificate: boolean;
   certificate_url: string | null;
   certificate_confirmed: boolean;
+  /** What was said about each of the six points. */
+  review: unknown;
   tax_id: string | null;
   has_transport: boolean | null;
   transport_seats: number | null;

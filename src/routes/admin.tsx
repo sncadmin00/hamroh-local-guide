@@ -1,3 +1,4 @@
+import { stageOf } from "@/lib/guide-check";
 import { useEffect, useState, type ReactNode, useRef } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -112,7 +113,7 @@ function AdminPage() {
   const badge: Partial<Record<Main, number>> = {
     support: letters, more: fresh + complaints + (voices.data?.length ?? 0),
     bookings: bookings.data?.filter(isWaiting).length,
-    applications: (applications.data?.filter((a) => a.status === "pending").length ?? 0) + (docs.data?.filter(docWaits).length ?? 0),
+    applications: (applications.data?.filter((a) => stageOf(a) === "check").length ?? 0) + (docs.data?.filter(docWaits).length ?? 0),
     moderation: (tours.data?.filter((t) => t.moderation_status === "pending_review").length ?? 0) + (edits.data?.filter((e) => e.status === "pending").length ?? 0),
   };
   const number: Partial<Record<Sub, number>> = { ...counts.data, letters: fresh, reports: complaints, voices: voices.data?.length, cities: cities.data?.length, categories: categories.data?.length };
@@ -148,7 +149,7 @@ function AdminPage() {
           {!allowed ? null
             : sub ? <Section key={sub} sub={sub} lang={lang} back={<button type="button" className="ha-up" onClick={() => go("more")}>{NAV.more.long[lang]}</button>} invite={() => go("invitations")} />
             : main === "bookings" ? <Ready q={bookings} lang={lang}>{(b) => <BookingsDesk key={booking} bookings={b} reminded={recent.data?.reminded ?? []} start={booking} />}</Ready>
-            : main === "applications" ? <Ready q={applications} lang={lang}>{(a) => <GuidesDesk applications={a} cities={cities.data ?? []} categories={categories.data ?? []} asked={recent.data?.asked ?? []} inviting={tab === "invitations"} setInviting={(v) => go(v ? "invitations" : "applications")} />}</Ready>
+            : main === "applications" ? <Ready q={applications} lang={lang}>{(a) => <GuidesDesk applications={a} cities={cities.data ?? []} categories={categories.data ?? []} inviting={tab === "invitations"} setInviting={(v) => go(v ? "invitations" : "applications")} />}</Ready>
             : main === "moderation" ? <Ready q={tours} lang={lang}>{(t) => <Ready q={edits} lang={lang}>{(e) => <TourModerationPanel tours={t} edits={e} cities={cities.data ?? []} categories={categories.data ?? []} />}</Ready>}</Ready>
             : main === "support" ? <SupportPanel key={person} start={person} bookings={bookings.data ?? []} toBooking={(id) => go("bookings", id)} />
             : main === "users" ? <Ready q={users} lang={lang}>{(u) => <UsersPanel data={u} />}</Ready>

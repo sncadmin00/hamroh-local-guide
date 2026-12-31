@@ -3,7 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type Lang } from "@/lib/i18n";
-import { acceptGuideApplication, askGuideCertificate, declineGuideApplication } from "@/lib/admin-desk.functions";
+import { acceptGuideApplication, checkGuidePoint, declineGuideApplication, returnGuideApplication } from "@/lib/admin-desk.functions";
+import { canAccept, isRight, missing, POINTS, readyCount, reviewOf, stageOf, whyOf, type Point } from "@/lib/guide-check";
 import { notifyGuideApplicationStatus } from "@/lib/lifecycle-emails.functions";
 import { adminCreateCityFromProposal } from "@/lib/admin-cities.functions";
 import { badUpload } from "@/lib/upload-check";
@@ -14,12 +15,25 @@ import { CITY, Photo, type L } from "@/components/home/shared";
 import { toast } from "sonner";
 import type { Category, City, GuideApplication } from "./admin-data";
 import { A, count, R, Row, Sure, useOpen, useRun, Why, WriteTo } from "./admin-parts";
+import { categoryName } from "@/components/hm/base";
+import { POINT_NAMES, Way } from "@/components/hm/Way";
+import { useInfoWords } from "@/components/hm/info-words";
 import { GuideInvitationsPanel } from "./GuideInvitationsPanel";
 
 const REGISTRY = "https://gidlar.sayohat.uz/guides";
-const PASSED = ["B1", "B2", "C1", "C2"];
 
 const T = {
+  toCheck: { ru: "Проверить", uz: "Tekşiriş", en: "To check" },
+  withGuide: { ru: "У гида", uz: "Gidda", en: "With the guide" },
+  of6: { ru: "из 6", uz: "/ 6", en: "of 6" },
+  right: { ru: "Верно", uz: "Töğri", en: "Right" },
+  fix: { ru: "Исправить", uz: "Tuzatiş", en: "Correct" },
+  give: { ru: "Вернуть гиду", uz: "Gidga qaytariş", en: "Return to the guide" },
+  given: { ru: "Заявка у гида, письмо отправлено", uz: "Ariza gidda, xat yuborildi", en: "The guide has it, email sent" },
+  find: { ru: "Найти в реестре", uz: "Reyestrdan topiş", en: "Find in the registry" },
+  none: { ru: "Не добавлено", uz: "Qöşilmagan", en: "Not added" },
+  noRec: { ru: "нет записи", uz: "yozuv yöq", en: "no recording" },
+  noPhoto: { ru: "нет фото", uz: "surat yöq", en: "no photo" },
   wait: { ru: "Ждут проверки", uz: "Tekşiruv kutmoqda", en: "Waiting for review" },
   done: { ru: "Все проверены", uz: "Hammasi tekşirilgan", en: "All reviewed" },
   invite: { ru: "Пригласить гида", uz: "Gid taklif qiliş", en: "Invite a guide" },
@@ -27,36 +41,26 @@ const T = {
   docs: { ru: "Документы гидов", uz: "Gidlar hujjatlari", en: "Guide documents" },
   docsDone: { ru: "Проверенные документы", uz: "Tekşirilgan hujjatlar", en: "Reviewed documents" },
   past: { ru: "Прошлые заявки", uz: "Oldingi arizalar", en: "Past applications" },
-  check: { ru: "Проверить сертификат", uz: "Sertifikatni tekşiriş", en: "Check the certificate" },
   ready: { ru: "Можно принять", uz: "Qabul qilsa böladi", en: "Ready to accept" },
-  noCert: { ru: "Нет сертификата", uz: "Sertifikat yöq", en: "No certificate" },
   approved: { ru: "Принят", uz: "Qabul qilingan", en: "Accepted" },
   rejected: { ru: "Отказано", uz: "Rad etilgan", en: "Declined" },
-  langs: { ru: "Языки", uz: "Tillar", en: "Languages" },
   phone: { ru: "Телефон", uz: "Telefon", en: "Phone" },
   mail: { ru: "Почта", uz: "Poçta", en: "Email" },
   chat: { ru: "Чат Hamroh", uz: "Hamroh çati", en: "Hamroh chat" },
   passport: { ru: "Паспорт", uz: "Pasport", en: "Passport" },
   cert: { ru: "Сертификат", uz: "Sertifikat", en: "Certificate" },
-  absent: { ru: "не приложен", uz: "ilova qilinmagan", en: "not attached" },
   registry: { ru: "Найти в реестре гидов", uz: "Gidlar reyestridan topiş", en: "Find in the guide registry" },
   ok: { ru: "Подтверждён", uz: "Tasdiqlangan", en: "Confirmed" },
   confirm: { ru: "Подтвердить", uz: "Tasdiqlaş", en: "Confirm" },
-  unconfirm: { ru: "Снять подтверждение", uz: "Tasdiqni bekor qiliş", en: "Remove confirmation" },
   accept: { ru: "Принять", uz: "Qabul qiliş", en: "Accept" },
-  ask: { ru: "Попросить сертификат", uz: "Sertifikat söraş", en: "Ask for the certificate" },
-  asked: { ru: "Попросили", uz: "Söraldi", en: "Asked" },
   decline: { ru: "Отказать", uz: "Rad etiş", en: "Decline" },
-  hint: { ru: "Принять можно после проверки сертификата.", uz: "Sertifikat tekşirilgaç qabul qiliş mumkin.", en: "You can accept after checking the certificate." },
   stays: { ru: "Профиль гида останется в каталоге.", uz: "Gid profili katalogda qoladi.", en: "The guide profile stays in the catalogue." },
   why: { ru: "Причина, её увидит гид", uz: "Sabab, uni gid köradi", en: "Reason, the guide will see it" },
   confirmed: { ru: "Сертификат подтверждён", uz: "Sertifikat tasdiqlandi", en: "Certificate confirmed" },
-  removed: { ru: "Подтверждение снято", uz: "Tasdiq bekor qilindi", en: "Confirmation removed" },
   accepted: { ru: "Гид проверен, письмо отправлено", uz: "Gid tekşirilgan, xat yuborildi", en: "The guide is Verified, email sent" },
   acceptedNoMail: { ru: "Гид проверен, письмо не ушло", uz: "Gid tekşirilgan, xat ketmadi", en: "The guide is Verified, email not sent" },
   acceptedHidden: { ru: "Гид принят, но у него нет аккаунта. Пригласите его: Ещё, Гиды.", uz: "Gid qabul qilindi, lekin akkaunti yöq. Taklif qiling: Yana, Gidlar.", en: "Guide accepted but has no account. Invite them: More, Guides." },
   declined: { ru: "Отказ отправлен гиду", uz: "Rad javobi gidga yuborildi", en: "The guide has been told" },
-  willSend: { ru: "Гид получит просьбу прислать сертификат", uz: "Gid sertifikat yuboriş sörovini oladi", en: "The guide will be asked for the certificate" },
   all: { ru: "Анкета и файлы", uz: "Anketa va fayllar", en: "Full application" },
   tax: { ru: "ИНН", uz: "STIR", en: "Tax ID" },
   car: { ru: "Транспорт", uz: "Transport", en: "Transport" },
@@ -95,11 +99,10 @@ const cityName = (name: string, cities: City[], lang: Lang) => {
   const c = cities.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
   return (c && CITY[c.slug]?.name[lang]) ?? name;
 };
-const certOf = (a: GuideApplication) => (!a.has_certificate || !a.certificate_url ? "" : a.certificate_confirmed ? "ok" : "file");
 const years = (n: number, lang: Lang) => count(n, lang, ["год", "года", "лет"], "yil", ["year", "years"]);
 
-export function GuidesDesk({ applications, cities, categories, asked, inviting, setInviting }: {
-  applications: GuideApplication[]; cities: City[]; categories: Category[]; asked: string[]; inviting: boolean; setInviting: (v: boolean) => void;
+export function GuidesDesk({ applications, cities, categories, inviting, setInviting }: {
+  applications: GuideApplication[]; cities: City[]; categories: Category[]; inviting: boolean; setInviting: (v: boolean) => void;
 }) {
   const { lang } = useI18n();
   const o = useOpen();
@@ -109,21 +112,21 @@ export function GuidesDesk({ applications, cities, categories, asked, inviting, 
       <div className="hc-old"><GuideInvitationsPanel /></div>
     </>
   );
-  const pending = applications.filter((a) => a.status === "pending");
-  const past = applications.filter((a) => a.status !== "pending");
+  const at = (x: string) => applications.filter((a) => stageOf(a) === x);
+  const pending = [...at("check"), ...at("fill")], past = applications.filter((a) => !pending.includes(a));
   const row = (a: GuideApplication) => {
-    const c = certOf(a);
-    const em = a.status === "approved" ? T.approved : a.status === "rejected" ? T.rejected : c === "ok" ? T.ready : c ? T.check : T.noCert;
+    const st = stageOf(a), r = reviewOf(a.review), can = canAccept(a, r);
+    const em = st === "done" ? T.approved[lang] : st === "declined" ? T.rejected[lang] : can ? T.ready[lang] : st === "check" ? T.toCheck[lang] : `${T.withGuide[lang]}: ${readyCount(a, r)} ${T.of6[lang]}`;
     const exp = a.experience_years > 0 ? { ru: `, опыт ${years(a.experience_years, lang)}`, uz: `, ${years(a.experience_years, lang)} tajriba`, en: `, ${years(a.experience_years, lang)} of experience` }[lang] : "";
     return (
-      <Row key={a.id} open={o.open === a.id} toggle={() => o.toggle(a.id)} title={a.full_name} sub={cityName(a.city, cities, lang) + exp} em={em[lang]} hot={a.status === "pending" && c === "ok"} img={a.portrait_url} face>
-        <Application a={a} cities={cities} categories={categories} asked={asked.includes(a.id)} form={o.form} setForm={o.setForm} close={o.close} lang={lang} />
+      <Row key={a.id} open={o.open === a.id} toggle={() => o.toggle(a.id)} title={a.full_name} sub={cityName(a.city, cities, lang) + exp} em={em} hot={st === "check"} img={a.portrait_url} face>
+        <Application a={a} cities={cities} categories={categories} form={o.form} setForm={o.setForm} close={o.close} lang={lang} />
       </Row>
     );
   };
   return (
     <>
-      <div className="ha-hh"><h2>{pending.length ? T.wait[lang] : T.done[lang]}</h2><button type="button" className="hc-ln" onClick={() => setInviting(true)}>{T.invite[lang]}</button></div>
+      <div className="ha-hh"><h2>{at("check").length ? T.wait[lang] : T.done[lang]}</h2><button type="button" className="hc-ln" onClick={() => setInviting(true)}>{T.invite[lang]}</button></div>
       {pending.map(row)}
       <Documents lang={lang} />
       {past.length ? <details className="hc-past"><summary>{T.past[lang]}, {past.length}</summary><div className="ha-in">{past.map(row)}</div></details> : null}
@@ -131,18 +134,23 @@ export function GuidesDesk({ applications, cities, categories, asked, inviting, 
   );
 }
 
-function Application({ a, cities, categories, asked, form, setForm, close, lang }: {
-  a: GuideApplication; cities: City[]; categories: Category[]; asked: boolean; form: boolean; setForm: (v: boolean) => void; close: () => void; lang: Lang;
+function Application({ a, cities, categories, form, setForm, close, lang }: {
+  a: GuideApplication; cities: City[]; categories: Category[]; form: boolean; setForm: (v: boolean) => void; close: () => void; lang: Lang;
 }) {
+  const { t } = useInfoWords();
   const { busy, run } = useRun(lang, "applications", "recent", "verifications", "catalog");
-  const accept = useServerFn(acceptGuideApplication), decline = useServerFn(declineGuideApplication), ask = useServerFn(askGuideCertificate), notify = useServerFn(notifyGuideApplicationStatus);
-  const c = certOf(a);
-  const level = (l: string) => { const t = a.language_tests?.find((x) => x.language === l); return t && !t.skipped && PASSED.includes(t.level) ? ` ${t.level}` : ""; };
-  const tg = a.telegram?.trim().replace(/^(https?:\/\/)?t\.me\//i, "").replace(/^@/, "") ?? "";
-
-  const mark = async (value: boolean) => {
-    const { error } = await supabase.from("guide_applications").update({ certificate_confirmed: value }).eq("id", a.id);
-    if (error) throw error;
+  const accept = useServerFn(acceptGuideApplication), decline = useServerFn(declineGuideApplication), check = useServerFn(checkGuidePoint), back = useServerFn(returnGuideApplication), notify = useServerFn(notifyGuideApplicationStatus);
+  const [fix, setFix] = useState<"" | Point>("");
+  const st = stageOf(a), r = reviewOf(a.review), miss = missing(a), can = canAccept(a, r);
+  const names = (ids: string[] | null, list: Array<{ id: string; name: string }>) => (ids ?? []).map((id) => list.find((x) => x.id === id)?.name).filter(Boolean).join(", ");
+  const test = (l: string) => a.language_tests?.find((x) => x.language === l && !x.skipped);
+  const file = (url: string | null) => (url ? <a href={url} target="_blank" rel="noreferrer">{A.open[lang]}</a> : st === "done" ? null : T.none[lang]);
+  const body: Record<Point, ReactNode> = {
+    about: <>{a.portrait_url ? null : <span className="no">{T.noPhoto[lang]}</span>}{a.about?.trim() || T.none[lang]}</>,
+    phone: a.phone ? <a href={`tel:${a.phone.replace(/[^\d+]/g, "")}`}>{a.phone}</a> : T.none[lang],
+    places: [names(a.city_ids, cities.map((c) => ({ id: c.id, name: cityName(c.name, cities, lang) }))) || cityName(a.city, cities, lang), names(a.category_ids, categories.map((c) => ({ id: c.id, name: categoryName(c.slug, c.name, lang) })))].filter(Boolean).join(". ") || T.none[lang],
+    langs: a.languages?.length ? cap(a.languages.map((l) => `${languageName(l, lang)} ${test(l) ? test(l)!.level : `(${T.noRec[lang]})`}`).join(", ")) : T.none[lang],
+    passport: file(a.id_document_url), paper: <>{file(a.certificate_url)}{a.certificate_url ? <a href={REGISTRY} target="_blank" rel="noreferrer">{T.find[lang]}</a> : null}</>,
   };
   const yes = async () => {
     let text: L = T.accepted;
@@ -155,40 +163,39 @@ function Application({ a, cities, categories, asked, form, setForm, close, lang 
     if (ok) { toast(text[lang], { duration: text === T.accepted ? 3000 : 8000 }); close(); }
   };
   const no = (reason: string) => run(() => decline({ data: { id: a.id, reason } }), T.declined[lang]).then((ok) => { if (ok) close(); });
-  const mailto = `mailto:${a.email}?subject=${encodeURIComponent("Hamroh")}&body=${encodeURIComponent({ ru: "Здравствуйте! Пришлите, пожалуйста, сертификат гида.", uz: "Assalomu alaykum! Iltimos, gid sertifikatingizni yuboring.", en: "Hello! Please send us your guide certificate." }[lang])}`;
+  const say = (point: Point, why: string) => run(() => check({ data: { id: a.id, point, why } }), T.saved[lang]).then((ok) => { if (ok) setFix(""); });
 
   return (
     <div className="ha-bx">
       <Photo src={a.portrait_url} name={a.full_name} className="p" />
       <div>
-        {a.about?.trim() ? <p className="ha-ab">{a.about.trim()}</p> : null}
-        {a.languages?.length ? <R k={T.langs[lang]}>{cap(a.languages.map((l) => languageName(l, lang) + level(l)).join(", "))}</R> : null}
-        {tg ? <R k="Telegram">{/^\w{3,64}$/.test(tg) ? <a href={`https://t.me/${tg}`} target="_blank" rel="noreferrer">@{tg}</a> : a.telegram}</R> : null}
-        {a.phone ? <R k={T.phone[lang]}><a href={`tel:${a.phone.replace(/[^\d+]/g, "")}`}>{a.phone}</a></R> : null}
-        {a.email ? <R k={T.mail[lang]}><a href={`mailto:${a.email}`}>{a.email}</a></R> : null}
-        {a.user_id ? <R k={T.chat[lang]}><WriteTo id={a.user_id} /></R> : null}
-        {a.id_document_url ? <R k={T.passport[lang]}><a className="hc-ln" href={a.id_document_url} target="_blank" rel="noreferrer">{A.open[lang]}</a></R> : null}
-        <R k={T.cert[lang]}>{c ? <a className="hc-ln" href={a.certificate_url!} target="_blank" rel="noreferrer">{A.open[lang]}</a> : T.absent[lang]}</R>
-        {c ? (
-          <R k={<a className="ha-a" href={REGISTRY} target="_blank" rel="noreferrer">{T.registry[lang]}</a>}>
-            {c === "ok" ? <b className="ok">{T.ok[lang]}</b> : <button type="button" className="hc-ln" disabled={busy} onClick={() => void run(() => mark(true), T.confirmed[lang], () => mark(false))}>{T.confirm[lang]}</button>}
-          </R>
-        ) : null}
+        <Way at={st === "check" ? 1 : st === "done" ? 2 : 0} />
+        <div className="six_">{POINTS.map((p) => {
+          const why = whyOf(r, p), right = st === "done" || isRight(r, p), empty = miss[p].length > 0;
+          return (
+            <section key={p}>
+              <div className="six_r">
+                <i className={right ? "ok" : why || empty ? "no" : undefined}>{right ? "✓" : why || empty ? "!" : "?"}</i>
+                <span><b>{t(POINT_NAMES[p])}</b><small className="six_v">{body[p]}</small>{why ? <small className="no">{T.fix[lang]}: {why}</small> : null}</span>
+                {st === "check" ? <em>{right ? null : <button type="button" disabled={busy} onClick={() => void say(p, "")}>{T.right[lang]}</button>}{why ? null : <button type="button" className="q" onClick={() => setFix(fix === p ? "" : p)}>{T.fix[lang]}</button>}</em> : null}
+              </div>
+              {fix === p ? <Why label={T.why[lang]} button={T.fix[lang]} busy={busy} send={(x) => void say(p, x)} back={() => setFix("")} lang={lang} /> : null}
+            </section>
+          );
+        })}</div>
         {form ? <Why label={T.why[lang]} button={T.decline[lang]} busy={busy} send={no} back={() => setForm(false)} lang={lang} /> : (
           <>
-            <div className="ha-two">
-              {a.status === "approved" ? null
-                : c ? <button type="button" className="hh-btn" disabled={c !== "ok" || busy} onClick={yes}>{T.accept[lang]}</button>
-                : a.status !== "pending" ? null
-                : a.user_id ? <button type="button" className="hh-btn" disabled={asked || busy} onClick={() => void run(() => ask({ data: { id: a.id } }), T.willSend[lang])}>{asked ? T.asked[lang] : T.ask[lang]}</button>
-                : a.email ? <a className="hh-btn" href={mailto}>{T.ask[lang]}</a> : null}
-              {a.status !== "rejected" ? <button type="button" className="hc-ln" onClick={() => setForm(true)}>{T.decline[lang]}</button> : null}
-            </div>
-            {c === "file" && a.status !== "approved" ? <p className="ha-hint">{T.hint[lang]}</p> : null}
+            {st === "check" || st === "fill" ? (
+              <div className="ha-two">
+                <button type="button" className="hc-ln" disabled={busy || a.status !== "pending" || !POINTS.some((p) => miss[p].length || whyOf(r, p))} onClick={() => void run(() => back({ data: { id: a.id } }), T.given[lang])}>{T.give[lang]}</button>
+                <button type="button" className="hh-btn" disabled={!can || busy} onClick={yes}>{T.accept[lang]}</button>
+              </div>
+            ) : null}
             {a.status === "approved" ? <p className="ha-hint">{T.stays[lang]}</p> : null}
+            <div className="ha-bar">{a.user_id ? <WriteTo id={a.user_id} /> : null}{a.status !== "rejected" ? <button type="button" className="hc-ln" onClick={() => setForm(true)}>{T.decline[lang]}</button> : null}</div>
           </>
         )}
-        <details className="ha-q"><summary>{T.all[lang]}</summary><Files a={a} cities={cities} categories={categories} close={close} unconfirm={c === "ok" ? () => void run(() => mark(false), T.removed[lang], () => mark(true)) : undefined} lang={lang} /></details>
+        <details className="ha-q"><summary>{T.all[lang]}</summary>{a.email ? <R k={T.mail[lang]}><a href={`mailto:${a.email}`}>{a.email}</a></R> : null}<Files a={a} cities={cities} categories={categories} close={close} lang={lang} /></details>
       </div>
     </div>
   );
@@ -199,7 +206,7 @@ const Up = ({ accept, multiple, busy, pick, children }: { accept: string; multip
 );
 
 /** The rest of the application: files the admin may replace, tests, cities. */
-function Files({ a, cities, categories, close, unconfirm, lang }: { a: GuideApplication; cities: City[]; categories: Category[]; close: () => void; unconfirm?: () => void; lang: Lang }) {
+function Files({ a, cities, categories, close, lang }: { a: GuideApplication; cities: City[]; categories: Category[]; close: () => void; lang: Lang }) {
   const { busy, run } = useRun(lang, "applications", "cities", "counts");
   const createCity = useServerFn(adminCreateCityFromProposal);
   const [sure, setSure] = useState(false);
@@ -220,7 +227,7 @@ function Files({ a, cities, categories, close, unconfirm, lang }: { a: GuideAppl
   const P = "guide-application-photos";
   const photos = a.photo_urls ?? [];
   const names = (ids: string[] | null, list: Array<{ id: string; name: string }>) => (ids ?? []).map((id) => list.find((x) => x.id === id)?.name).filter(Boolean).join(", ");
-  const cats = names(a.category_ids, categories), where = names(a.city_ids, cities);
+  const cats = names(a.category_ids, categories.map((c) => ({ id: c.id, name: categoryName(c.slug, c.name, lang) }))), where = names(a.city_ids, cities);
 
   return (
     <div>
@@ -244,7 +251,6 @@ function Files({ a, cities, categories, close, unconfirm, lang }: { a: GuideAppl
       <R k={T.portrait[lang]}><Up accept="image/*" busy={busy} pick={(f) => void run(async () => save({ portrait_url: await put(P, f[0]!, "portrait") }), T.saved[lang])}>{a.portrait_url ? T.replace[lang] : T.add[lang]}</Up></R>
       <R k={T.cert[lang]}>
         <span className="ha-bar" style={{ margin: 0, justifyContent: "flex-end" }}>
-          {unconfirm ? <button type="button" className="hc-ln" onClick={unconfirm}>{T.unconfirm[lang]}</button> : null}
           <Up accept="image/*,application/pdf" busy={busy} pick={(f) => void run(async () => save({ certificate_url: await put(P, f[0]!, `certificate-${Date.now()}`), has_certificate: true, certificate_confirmed: false }), T.saved[lang])}>{a.certificate_url ? T.replace[lang] : T.add[lang]}</Up>
         </span>
       </R>

@@ -11,6 +11,10 @@ import { coming, earned, freeDays, guestName, hook, loadGuide, ownPrice, people,
 import { sunset } from "./guidebook";
 import { LANGS, Languages, Over } from "./Header";
 import { useLayer } from "./layers";
+import { useMine } from "./Apply";
+import { useInfoWords } from "./info-words";
+import { Way } from "./Way";
+import { POINTS, whyOf } from "@/lib/guide-check";
 import { DayCard, DayFace } from "./GuideDays";
 import { AnswerBox, BookingRow, cityOf, coverOf, GoLink, langIn, nameOf, NearLine, noteOf, tourName, useBusy, useDesk, useHere, whenOf, whoOf, type Any, type At } from "./GuideParts";
 
@@ -174,6 +178,33 @@ function TipCheck() {
   return <article className="gA"><Pic src={x.photo} name={x.name || "•"} /><span><b>{x.name}</b><small>{say("tipStill")}</small></span><div><button type="button" className="nB t" disabled={!!busy} onClick={() => void answer(true)}>{say("yes")}</button><button type="button" className="nB" disabled={!!busy} onClick={() => void answer(false)}>{say("notNow")}</button></div></article>;
 }
 
+/** The way to the site, until travellers see the guide. */
+function Path() {
+  const { g, uid, say } = useDesk();
+  const { t } = useInfoWords();
+  const ok = !!g.guide?.verified, mine = useMine(uid, !ok).data;
+  const last = useQuery({ queryKey: ["support-last", uid], enabled: ok, queryFn: async () => (await supabase.from("support_messages").select("body").eq("user_id", uid).order("created_at", { ascending: false }).limit(1).maybeSingle()).data?.body ?? "" });
+  if (!ok) {
+    const a = mine?.missing ? mine : null, n = a ? POINTS.filter((p) => !a.missing[p].length && !whyOf(a.review, p)).length : 0;
+    return <article className="pth_"><h2>{a?.stage === "check" ? t("На проверке") : t("Заявка: ¤ из 6", n)}</h2><Way at={a?.stage === "check" ? 1 : 0} /><Link className="nB t" to="/become-a-guide" search={{ form: 1 }}>{t(a?.stage === "check" ? "Изменить" : "Продолжить заявку")}</Link></article>;
+  }
+  const x = g.tours[0], s = x ? stateOf(x) : null, sent = s === "review" || s === "live" || s === "paused", days = !!x && !!g.times[x.id]?.length;
+  const row = (n: number, done: boolean, name: string, sub: string, act?: [At, string]) => <section><div className="six_r"><i className={done ? "ok" : undefined}>{done ? <Icon n="ok" /> : n}</i><span><b>{name}</b>{sub ? <small>{sub}</small> : null}</span>{act ? <GoLink to={act[0]} label={`${act[1]}: ${name}`}>{act[1]}</GoLink> : null}</div></section>;
+  return (
+    <article className="pth_">
+      <h2>{t("Вы проверены")}</h2><Way at={2} />
+      <div className="six_">
+        {row(0, true, t("Документы проверены"), "")}
+        {row(1, sent, t("Первый тур"), s && s !== "live" ? say(s) : "", [{ view: "new", id: x?.id }, t(x ? "Открыть" : "Добавить")])}
+        {row(2, days, t("Свободные дни"), days ? "" : t("Не отмечены"), [{ view: "calendar" }, t("Отметить")])}
+        {row(3, s === "live", t("Проверка тура"), t("После неё вас увидят туристы"))}
+      </div>
+      <GoLink className="pth_c" to={{ view: "support" }}><small>{t("Чат с Hamroh")}</small>{last.data ? <span>{last.data}</span> : null}</GoLink>
+      <GoLink className="nB t" to={{ view: "support" }}>{t("Написать")}</GoLink>
+    </article>
+  );
+}
+
 export function GuideHome() {
   const { g, lang, say } = useDesk();
   const { w } = useWords();
@@ -217,6 +248,7 @@ export function GuideHome() {
     <main id="home">
       <Head next={next[0]} />
       <div id="g" className="g" aria-busy={!g.ready}>
+        {g.ready && g.guide && !g.guide.published ? <Path /> : null}
         {g.ready ? order.map(([k, x]) => <GuidePart key={k}>{x}</GuidePart>) : null}
         <footer className="nF"><Skyline /><nav aria-label={w("aboutService")}><Link to="/faq">{w("faq")}</Link><Link to="/terms">{w("terms")}</Link><Link to="/privacy">{say("data")}</Link><GoLink to={{ view: "support" }}>{w("support")}</GoLink></nav></footer>
       </div>

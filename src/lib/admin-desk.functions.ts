@@ -5,7 +5,9 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createNotification } from "@/lib/notifications.server";
 import { bookingTitle } from "@/lib/booking-pdf-i18n";
 import { dayTime, emailGuide } from "@/lib/email/notice.server";
-import { acceptApplication, askCertificate, CERTIFICATE_LINK, declineApplication, localeOf, PHOTOS, type Locale } from "@/lib/guide-decisions.server";
+import { acceptApplication, checkPoint, declineApplication, getMine, localeOf, returnApplication, saveMine, type Locale } from "@/lib/guide-decisions.server";
+import { POINTS } from "@/lib/guide-check";
+import { MyChangeInput } from "@/lib/guide-application-input";
 
 /* Admin desk: reminders to guides, decisions on guide applications. */
 
@@ -67,10 +69,7 @@ export const adminRecentRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.userId);
-    const [reminders, asked] = await Promise.all([
-      supabaseAdmin.from("notifications").select("entity_id, user_id").eq("type", "booking_reminder").gt("created_at", ago(REMIND_EVERY_MS)),
-      supabaseAdmin.from("notifications").select("entity_id").eq("type", "guide_application_status").eq("link", CERTIFICATE_LINK).gt("created_at", ago(24 * 3600_000)),
-    ]);
+    const reminders = await supabaseAdmin.from("notifications").select("entity_id, user_id").eq("type", "booking_reminder").gt("created_at", ago(REMIND_EVERY_MS));
     const ids = [...new Set((reminders.data ?? []).map((r) => r.entity_id).filter((x): x is string => !!x))];
     let reminded: string[] = [];
     if (ids.length) {
@@ -79,7 +78,7 @@ export const adminRecentRequests = createServerFn({ method: "GET" })
       const guideOf = new Map((data ?? []).map((b) => [b.id, (b.guides as unknown as { user_id: string | null } | null)?.user_id]));
       reminded = (reminders.data ?? []).filter((r) => r.entity_id && guideOf.get(r.entity_id) === r.user_id).map((r) => r.entity_id as string);
     }
-    return { reminded, asked: (asked.data ?? []).map((a) => a.entity_id).filter((x): x is string => !!x) };
+    return { reminded };
   });
 
 /** Reminds the guide about an unanswered request, at most once per two hours per booking. */
@@ -175,85 +174,22 @@ export const declineGuideApplication = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ id: z.string().uuid(), reason: z.string().trim().min(3).max(500) }).parse(input))
   .handler(async ({ context, data }) => { await assertAdmin(context.userId); return declineApplication(data.id, data.reason); });
 
-export const askGuideCertificate = createServerFn({ method: "POST" })
+export const checkGuidePoint = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ id: z.string().uuid(), point: z.enum(POINTS), why: z.string().trim().max(300).default("") }).parse(input))
+  .handler(async ({ context, data }) => { await assertAdmin(context.userId); return checkPoint(data.id, data.point, data.why); });
+
+export const returnGuideApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => idInput.parse(input))
-  .handler(async ({ context, data }) => { await assertAdmin(context.userId); return askCertificate(data.id); });
+  .handler(async ({ context, data }) => { await assertAdmin(context.userId); return returnApplication(data.id); });
 
-/** The applicant's own unfinished application: does it still need a certificate? */
-async function myPending(userId: string) {
-  const { data, error } = await supabaseAdmin
-    .from("guide_applications").select("id, certificate_url").eq("user_id", userId).eq("status", "pending")
-    .order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (error) throw new Error(error.message);
-  return data;
-}
-
-const MY_FILE = z.string().max(400).regex(/^applications\/[\w.-]+$/);
-
-/** The applicant's own application while it waits, to be corrected. */
+/** The guide's own application: what is filled, missing or to be corrected. */
 export const getMyApplication = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const mine = await myPending(context.userId);
-    if (!mine) return null;
-    const { data: a, error } = await supabaseAdmin
-      .from("guide_applications").select("full_name, phone, about, experience_years, city_ids, category_ids, languages, language_tests, portrait_url, id_document_url, certificate_url")
-      .eq("id", mine.id).single();
-    if (error) throw new Error(error.message);
-    const path = a.portrait_url?.replace(new RegExp(`^.*/${PHOTOS}/`), "").split("?")[0];
-    const photo = path ? (await supabaseAdmin.storage.from(PHOTOS).createSignedUrl(decodeURIComponent(path), 3600)).data?.signedUrl ?? "" : "";
-    const tests = z.array(z.object({ language: z.string(), level: z.string().catch(""), transcript: z.string().catch(""), feedback: z.string().catch(""), skipped: z.boolean().optional().catch(undefined) })).catch([]).parse(a.language_tests);
-    return { name: a.full_name, phone: a.phone, about: a.about, years: a.experience_years, cities: a.city_ids, topics: a.category_ids, langs: a.languages, tests, photo, hasPhoto: !!a.portrait_url, id: !!a.id_document_url, paper: !!a.certificate_url };
-  });
+  .handler(async ({ context }) => getMine(context.userId));
 
-/** Corrects the applicant's own application. Only while nobody has decided on it; files not sent stay as they were. */
-export const updateMyApplication = createServerFn({ method: "POST" })
+export const saveMyApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({
-    name: z.string().trim().min(2).max(80), phone: z.string().trim().min(9).max(20), about: z.string().trim().min(20).max(1000), years: z.number().int().min(0).max(50),
-    cities: z.array(z.string().uuid()).min(1).max(30), topics: z.array(z.string().uuid()).min(1).max(3), langs: z.array(z.string().max(40)).min(1).max(20),
-    tests: z.array(z.object({ language: z.string().max(40), level: z.string().max(20), transcript: z.string().max(5000), feedback: z.string().max(3000), skipped: z.boolean().optional() })).max(20),
-    portrait: MY_FILE.optional(), id: MY_FILE.optional(), paper: MY_FILE.optional(),
-  }).parse(input))
-  .handler(async ({ context, data }) => {
-    const app = await myPending(context.userId);
-    if (!app) throw new Error("NOT_FOUND");
-    const [cities, topics] = await Promise.all([supabaseAdmin.from("cities").select("id, name").in("id", data.cities), supabaseAdmin.from("categories").select("id, name").in("id", data.topics)]);
-    if (cities.error || topics.error) throw new Error((cities.error ?? topics.error)!.message);
-    const city = cities.data.find((c) => c.id === data.cities[0]);
-    if (!city || !topics.data.length) throw new Error("NOT_FOUND");
-    const { data: changed, error } = await supabaseAdmin.from("guide_applications").update({
-      full_name: data.name, phone: data.phone, about: data.about, experience_years: data.years,
-      city: city.name, city_ids: data.cities, category_ids: data.topics, specialization: topics.data.map((c) => c.name).join(", "),
-      languages: data.langs, language_tests: data.tests.filter((x) => data.langs.includes(x.language)),
-      ...(data.portrait ? { portrait_url: supabaseAdmin.storage.from(PHOTOS).getPublicUrl(data.portrait).data.publicUrl } : {}), ...(data.id ? { id_document_url: data.id } : {}),
-      ...(data.paper ? { certificate_url: data.paper, has_certificate: true, certificate_confirmed: false } : {}),
-    }).eq("id", app.id).eq("user_id", context.userId).eq("status", "pending").select("id");
-    if (error) throw new Error(error.message);
-    if (!changed?.length) throw new Error("NOT_FOUND");
-    return { ok: true };
-  });
-
-export const getMyCertificateState = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const app = await myPending(context.userId);
-    return { pending: !!app, sent: !!app?.certificate_url };
-  });
-
-/** Adds a certificate file, already uploaded to the applications folder, to the signed-in applicant's own application. */
-export const addMyCertificate = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ path: z.string().max(300).regex(/^applications\/[\w-]+\.(pdf|jpe?g|png|webp|heic)$/i) }).parse(input))
-  .handler(async ({ context, data }) => {
-    const app = await myPending(context.userId);
-    if (!app) throw new Error("NOT_FOUND");
-    const { data: changed, error } = await supabaseAdmin
-      .from("guide_applications")
-      .update({ has_certificate: true, certificate_url: data.path, certificate_confirmed: false })
-      .eq("id", app.id).eq("status", "pending").select("id");
-    if (error) throw new Error(error.message);
-    if (!changed?.length) throw new Error("NOT_FOUND");
-    return { ok: true };
-  });
+  .inputValidator((input) => MyChangeInput.parse(input))
+  .handler(async ({ context, data }) => saveMine(context.userId, data));

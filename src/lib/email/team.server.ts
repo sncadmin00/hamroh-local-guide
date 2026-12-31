@@ -108,7 +108,7 @@ export async function tellPeopleAboutSupport() {
 /** The passport photo is needed only for the decision: afterwards the file is deleted. */
 export async function deletePassports() {
   try {
-    const { data, error } = await supabaseAdmin.from('guide_applications').select('id, id_document_url').not('id_document_url', 'is', null).neq('status', 'pending').limit(20)
+    const { data, error } = await supabaseAdmin.from('guide_applications').select('id, id_document_url').not('id_document_url', 'is', null).in('status', ['approved', 'rejected']).limit(20)
     if (error) throw error
     for (const a of data ?? []) {
       const path = decodeURIComponent(a.id_document_url!.replace(/^.*\/guide-application-photos\//, '').split('?')[0]!)

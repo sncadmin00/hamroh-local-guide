@@ -1,13 +1,14 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
+import { emailGuide } from "@/lib/email/notice.server";
+import { tellTeam } from "@/lib/email/team.server";
+import { canAccept, isFull, missing, POINTS, reviewOf, stageOf, whyOf, type Point, type Review } from "@/lib/guide-check";
 import { createNotification } from "@/lib/notifications.server";
 
 /* Decisions on guide applications. One copy for the admin panel on the site and in the app; the caller checks the admin role. */
 
 const APP_BASE_URL = "https://hamrohim.com";
-const ASK_EVERY_MS = 24 * 3600_000;
-/** The link doubles as a marker: it tells a certificate request from other application notices. */
-export const CERTIFICATE_LINK = "/become-a-guide?certificate=1";
+const FORM_LINK = "/become-a-guide?form=1";
 export const PHOTOS = "guide-application-photos";
 const VIDEOS = "guide-application-videos";
 const PUBLIC_BUCKET = "guide-photos";
@@ -20,14 +21,14 @@ async function applicantLocale(userId: string | null): Promise<Locale> {
   const { data } = await supabaseAdmin.from("profiles").select("locale").eq("id", userId).maybeSingle();
   return localeOf(data?.locale);
 }
-const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
 const T = {
-  certificate: { ru: "Пришлите сертификат гида", uz: "Gid sertifikatini yuboring", en: "Please send your guide certificate" },
-  certificateText: {
-    ru: "Без сертификата мы не можем принять вашу заявку.",
-    uz: "Sertifikatsiz arizangizni qabul qila olmaymiz.",
-    en: "We cannot accept your application without it.",
+  returned: { ru: "Исправьте заявку гида", uz: "Gid arizasini tuzating", en: "Please correct your guide application" },
+  accepted: { ru: "Вы проверенный гид", uz: "Siz tekşirilgan gidsiz", en: "You are a Verified guide" },
+  acceptedText: {
+    ru: "Добавьте первый тур и свободные дни. Туристы увидят вас, когда мы одобрим тур.",
+    uz: "Birinçi tur va boş kunlarni qöşing. Turingizni tasdiqlaganimizdan keyin sayyohlar sizni köradi.",
+    en: "Add your first tour and free days. Travellers will see you once we approve the tour.",
   },
   declined: { ru: "Заявка гида не принята", uz: "Gid arizasi qabul qilinmadi", en: "Your guide application was not accepted" },
 } satisfies Record<string, Record<Locale, string>>;
@@ -68,13 +69,13 @@ const latin = (s: string) => s.replace(/[а-яёўқғҳ]/g, (c) => LATIN[c] ?? 
 type LanguageTest = { language: string; level: string; skipped?: boolean };
 
 /**
- * Accepts an application: only with a certificate the admin has confirmed.
+ * Accepts an application: only when it is complete and the admin has marked all six points as right.
  * Creates or updates the guide profile, moves photo and video to the public bucket and makes the guide Verified.
  */
 export async function acceptApplication(id: string) {
   const app = await applicationOf(id);
   if (app.status === "approved") throw new Error("NOT_CHANGED");
-  if (!app.has_certificate || !app.certificate_url || !app.certificate_confirmed) throw new Error("NO_CERTIFICATE");
+  if (!canAccept(app, reviewOf(app.review))) throw new Error("NOT_CHECKED");
 
   let guide: { id: string; photo_url: string | null; intro_video_url: string | null; verified_languages: unknown } | null = null;
   if (app.user_id) {
@@ -92,7 +93,7 @@ export async function acceptApplication(id: string) {
 
   // Taken first, so two clicks cannot create two guides. Given back if anything below fails.
   const { data: taken, error: takeErr } = await supabaseAdmin
-    .from("guide_applications").update({ status: "approved" }).eq("id", app.id).eq("status", app.status).eq("certificate_confirmed", true).select("id");
+    .from("guide_applications").update({ status: "approved" }).eq("id", app.id).eq("status", app.status).eq("updated_at", app.updated_at).select("id");
   if (takeErr) throw new Error(takeErr.message);
   if (!taken?.length) throw new Error("NOT_CHANGED");
 
@@ -208,38 +209,113 @@ export async function declineApplication(id: string, reason: string) {
   return { ok: true, email };
 }
 
-/** Asks the applicant for the certificate, at most once a day. */
-export async function askCertificate(id: string) {
+/** The admin marks one point: right, or what to correct. Only while the application is with the admin. */
+export async function checkPoint(id: string, point: Point, why: string) {
+  const app = await applicationOf(id);
+  if (stageOf(app) !== "check") throw new Error("NOT_CHANGED");
+  const review: Review = { ...reviewOf(app.review), [point]: why ? { why } : { ok: true } };
+  const { data, error } = await supabaseAdmin.from("guide_applications").update({ review, ...(point === "paper" ? { certificate_confirmed: !why, has_certificate: true } : {}) })
+    .eq("id", id).eq("status", app.status).eq("updated_at", app.updated_at).select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("NOT_CHANGED");
+  return { ok: true };
+}
+
+const POINT: Record<Point, Record<Locale, string>> = {
+  about: { ru: "Фото и о себе", uz: "Surat va özingiz haqingizda", en: "Photo and about you" },
+  phone: { ru: "Телефон", uz: "Telefon", en: "Phone" },
+  places: { ru: "Города и темы", uz: "Şaharlar va mavzular", en: "Cities and topics" },
+  langs: { ru: "Языки", uz: "Tillar", en: "Languages" },
+  passport: { ru: "Паспорт", uz: "Pasport", en: "Passport" },
+  paper: { ru: "Сертификат гида", uz: "Gid sertifikati", en: "Guide certificate" },
+};
+const LANG: Record<string, [string, string]> = {
+  english: ["английском", "ingliz"], russian: ["русском", "rus"], uzbek: ["узбекском", "özbek"], tajik: ["таджикском", "tojik"], german: ["немецком", "nemis"], french: ["французском", "fransuz"], spanish: ["испанском", "ispan"],
+  italian: ["итальянском", "italyan"], chinese: ["китайском", "xitoy"], japanese: ["японском", "yapon"], korean: ["корейском", "koreys"], turkish: ["турецком", "turk"], arabic: ["арабском", "arab"], persian: ["персидском", "fors"],
+};
+const NEED: Record<string, Record<Locale, string>> = {
+  photo: { ru: "нет фото", uz: "surat yöq", en: "no photo" }, name: { ru: "нет имени", uz: "ism yöq", en: "no name" }, about: { ru: "нет рассказа о себе", uz: "özingiz haqingizda matn yöq", en: "nothing about you" },
+  phone: { ru: "не указан", uz: "körsatilmagan", en: "not given" }, city: { ru: "нет города", uz: "şahar yöq", en: "no city" }, topics: { ru: "нет тем", uz: "mavzular yöq", en: "no topics" }, language: { ru: "не выбраны", uz: "tanlanmagan", en: "not chosen" },
+  passport: { ru: "не добавлен", uz: "qöşilmagan", en: "not added" }, paper: { ru: "не добавлен", uz: "qöşilmagan", en: "not added" },
+};
+const need = (code: string, l: Locale) => {
+  if (!code.startsWith("record:")) return NEED[code]?.[l] ?? code;
+  const name = code.slice(7), x = LANG[name.toLowerCase()];
+  return l === "ru" ? `нет записи на ${x?.[0] ?? name}` : l === "uz" ? `${x?.[1] ?? name} tilida yozuv yöq` : `no recording in ${name}`;
+};
+
+/** Gives the application back to the guide with what is missing and what to correct. */
+export async function returnApplication(id: string) {
   const app = await applicationOf(id);
   if (app.status !== "pending") throw new Error("NOT_CHANGED");
   if (!app.user_id) throw new Error("NO_ACCOUNT");
-  const { data: recent } = await supabaseAdmin
-    .from("notifications").select("id").eq("type", "guide_application_status").eq("entity_id", app.id).eq("link", CERTIFICATE_LINK)
-    .gt("created_at", ago(ASK_EVERY_MS)).limit(1);
-  if (recent?.length) throw new Error("TOO_SOON");
-  const locale = await applicantLocale(app.user_id);
-  const { error } = await supabaseAdmin.from("notifications").insert({
-    user_id: app.user_id,
-    type: "guide_application_status",
-    entity_id: app.id,
-    entity_type: "guide_application",
-    title: T.certificate[locale],
-    body: T.certificateText[locale],
-    link: CERTIFICATE_LINK,
-    category: "system",
-  });
+  const review = reviewOf(app.review), gone = missing(app), locale = await applicantLocale(app.user_id);
+  const lines = POINTS.flatMap((p) => { const x = whyOf(review, p) || gone[p].map((c) => need(c, locale)).join(", "); return x ? [`${POINT[p][locale]}: ${x}`] : []; });
+  if (!lines.length) throw new Error("NOT_CHANGED");
+  const { data, error } = await supabaseAdmin.from("guide_applications").update({ status: "returned" }).eq("id", id).eq("status", "pending").select("id");
   if (error) throw new Error(error.message);
-  let email = false;
-  if (app.email) {
-    email = await enqueueTransactionalEmail({
-      supabase: supabaseAdmin,
-      templateName: "guide-application-status",
-      recipientEmail: app.email,
-      templateData: { fullName: app.full_name, status: "certificate", portalUrl: `${APP_BASE_URL}${CERTIFICATE_LINK}`, locale },
-      idempotencyKey: `guide-app-certificate-${app.id}-${Date.now()}`,
-    });
-  }
+  if (!data?.length) throw new Error("NOT_CHANGED");
+  await createNotification(supabaseAdmin, { userId: app.user_id, type: "guide_application_status", entityId: app.id, entityType: "guide_application", title: T.returned[locale], body: lines.join("\n"), link: FORM_LINK });
+  const email = await emailGuide(app.user_id, { key: `guide-app-returned-${app.id}-${Date.now()}`, title: T.returned[locale], lines, locale, url: `${APP_BASE_URL}${FORM_LINK}` });
   return { ok: true, email };
+}
+
+/* ---- the guide's own application ---- */
+
+/** The application the guide works on now: an unfinished one first, otherwise the last one. */
+export async function myApplication(userId: string) {
+  const { data, error } = await supabaseAdmin.from("guide_applications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20);
+  if (error) throw new Error(error.message);
+  return data.find((a) => a.status === "pending" || a.status === "returned") ?? data[0] ?? null;
+}
+
+const list = <T,>(x: unknown) => (Array.isArray(x) ? x : []) as T[];
+export type MyTest = { language: string; level: string; transcript: string; feedback: string; skipped?: boolean };
+
+/** For the guide's screen: what is filled, what is missing, what the admin asked to correct. */
+export async function getMine(userId: string) {
+  const a = await myApplication(userId);
+  if (!a) return null;
+  const stage = stageOf(a), review = reviewOf(a.review);
+  if (stage === "done" || stage === "declined") return { id: a.id, stage };
+  return {
+    id: a.id, stage, returned: a.status === "returned", missing: missing(a), review, name: a.full_name, phone: a.phone, about: a.about, years: a.experience_years,
+    cities: a.city_ids, topics: a.category_ids, langs: a.languages, tests: list<MyTest>(a.language_tests), photo: (await link(a.portrait_url)) ?? "", hasPhoto: !!a.portrait_url, id_document: !!a.id_document_url, paper: !!a.certificate_url,
+  };
+}
+
+export type MyChange = { name: string; phone: string; about: string; years: number; cities: string[]; topics: string[]; langs: string[]; tests: MyTest[]; portrait?: string; id?: string; paper?: string; send: boolean };
+/** Saves the guide's corrections. `send` gives the application to the admin and works only when nothing is missing. */
+export async function saveMine(userId: string, x: MyChange) {
+  const app = await myApplication(userId);
+  if (!app || (app.status !== "pending" && app.status !== "returned")) throw new Error("NOT_FOUND");
+  const [cities, topics] = await Promise.all([supabaseAdmin.from("cities").select("id, name").in("id", x.cities), supabaseAdmin.from("categories").select("id, name").in("id", x.topics)]);
+  if (cities.error || topics.error) throw new Error((cities.error ?? topics.error)!.message);
+  const next = {
+    full_name: x.name, phone: x.phone, about: x.about, experience_years: x.years, city: cities.data.find((c) => c.id === x.cities[0])?.name ?? app.city, city_ids: x.cities.filter((id) => cities.data.some((c) => c.id === id)),
+    category_ids: x.topics.filter((id) => topics.data.some((c) => c.id === id)), specialization: topics.data.map((c) => c.name).join(", "), languages: x.langs, language_tests: x.tests.filter((t) => x.langs.includes(t.language)),
+    portrait_url: x.portrait ? supabaseAdmin.storage.from(PHOTOS).getPublicUrl(x.portrait).data.publicUrl : app.portrait_url,
+    id_document_url: x.id ?? app.id_document_url, certificate_url: x.paper ?? app.certificate_url,
+  };
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const kept = (t: unknown) => list<MyTest>(t).map((q) => [q.language, q.level, q.transcript, !!q.skipped]).sort();
+  const changed: Record<Point, boolean> = {
+    about: !!x.portrait || next.full_name !== app.full_name || next.about !== app.about || next.experience_years !== app.experience_years, phone: next.phone !== app.phone,
+    places: !same(next.city_ids, app.city_ids) || !same(next.category_ids, app.category_ids), langs: !same(next.languages, app.languages) || !same(kept(next.language_tests), kept(app.language_tests)), passport: !!x.id, paper: !!x.paper,
+  };
+  // A corrected point is looked at again.
+  const review = reviewOf(app.review);
+  for (const p of POINTS) if (changed[p]) delete review[p];
+  const full = isFull({ ...next, status: "pending" }) && !POINTS.some((p) => whyOf(review, p));
+  if (x.send && !full) throw new Error("NOT_FULL");
+  const status = x.send || (stageOf(app) === "check" && full) ? "pending" : "returned";
+  const { data, error } = await supabaseAdmin.from("guide_applications")
+    .update({ ...next, review, status, has_certificate: !!next.certificate_url, ...(changed.paper ? { certificate_confirmed: false } : {}) })
+    .eq("id", app.id).eq("status", app.status).eq("updated_at", app.updated_at).select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("NOT_CHANGED");
+  if (x.send) await tellTeam({ key: `team-application-${app.id}-${Date.now()}`, title: "Гид отправил заявку на проверку", lines: [next.full_name, next.city], tab: "applications" });
+  return { ok: true };
 }
 
 /** Letter and notification about the decision. */
@@ -250,10 +326,7 @@ export async function tellApplicant(id: string, status: "approved" | "rejected")
     .eq("id", id)
     .maybeSingle();
   if (!app?.email) return { ok: false };
-
-  const { data: profile } = app.user_id
-    ? await supabaseAdmin.from("profiles").select("locale").eq("id", app.user_id).maybeSingle()
-    : { data: null };
+  const locale = await applicantLocale(app.user_id);
   const portalUrl =
     status === "approved"
       ? `${APP_BASE_URL}/guide`
@@ -268,7 +341,7 @@ export async function tellApplicant(id: string, status: "approved" | "rejected")
         fullName: app.full_name,
         status: status,
         portalUrl,
-        locale: localeOf(profile?.locale),
+        locale,
       },
       idempotencyKey: `guide-app-status-${app.id}-${status}`,
     });
@@ -283,24 +356,14 @@ export async function tellApplicant(id: string, status: "approved" | "rejected")
       type: "guide_application_status",
       entityId: app.id,
       entityType: "guide_application",
-      title: status === "approved" ? "Your guide application was approved" : "Your guide application was not approved",
-      body: status === "approved"
-        ? "You are a Verified guide. Add your first tour, travellers will see you once we approve it."
-        : "Thanks for applying. See details in your account.",
+      title: status === "approved" ? T.accepted[locale] : T.declined[locale],
+      body: status === "approved" ? T.acceptedText[locale] : null,
       icon: status === "approved" ? "🎉" : "ℹ️",
       link: status === "approved" ? "/guide" : "/become-a-guide",
     });
   }
 
   return { ok: true };
-}
-
-/** The admin has found the guide in the registry. Only a waiting application with a file can be confirmed. */
-export async function confirmCertificate(id: string, value: boolean) {
-  const { data, error } = await supabaseAdmin
-    .from("guide_applications").update({ certificate_confirmed: value }).eq("id", id).neq("status", "approved").eq("has_certificate", true).not("certificate_url", "is", null).select("id");
-  if (error) throw new Error(error.message);
-  if (!data?.length) throw new Error("NOT_CHANGED");
 }
 
 async function link(value: string | null, bucket = PHOTOS): Promise<string | null> {
@@ -312,11 +375,11 @@ async function link(value: string | null, bucket = PHOTOS): Promise<string | nul
 /** Applications for the app. Links open for an hour. */
 export async function listForApp() {
   const apps = await supabaseAdmin.from("guide_applications")
-      .select("id, full_name, email, phone, city, languages, language_tests, experience_years, about, status, created_at, user_id, portrait_url, id_document_url, has_certificate, certificate_url, certificate_confirmed")
+      .select("id, full_name, email, phone, city, languages, language_tests, experience_years, about, status, created_at, user_id, portrait_url, id_document_url, city_ids, category_ids, certificate_url, review")
       .order("created_at", { ascending: false }).limit(200);
   if (apps.error) throw new Error(apps.error.message);
   const applications = await Promise.all(apps.data.map(async (a) => ({
-    ...a, portrait_url: await link(a.portrait_url), id_document_url: await link(a.id_document_url), certificate_url: await link(a.certificate_url),
+    ...a, stage: stageOf(a), missing: missing(a), review: reviewOf(a.review), portrait_url: await link(a.portrait_url), id_document_url: await link(a.id_document_url), certificate_url: await link(a.certificate_url),
   })));
   return { applications };
 }
