@@ -182,7 +182,7 @@ export const SITE_LANGUAGE: Record<Lang, string> = { ru: "Russian", en: "English
 /** The guide's languages. A tick stands by those checked with a test. */
 export function Tongues({ langs, checked, lang }: { langs: string[]; checked?: Record<string, string>; lang: Lang }) {
   const mark = <svg className="lok_" viewBox="0 0 24 24" role="img" aria-label={word(lang, "langVerified")}><path d="M5 13l5 5L19.500 7" /></svg>;
-  return <>{sortLangs(langs).map((l, i) => { const n = languageName(l, lang); return <Fragment key={l}>{i ? ", " : ""}{i ? n : cap(n)}{checked?.[l] ? <>{"\u00a0"}{mark}</> : null}</Fragment>; })}</>;
+  return <>{sortLangs(langs).map((l, i) => { const n = languageName(l, lang); return <Fragment key={l}>{i ? ", " : ""}{checked?.[l] ? <span className="lok">{i ? n : cap(n)} {mark}</span> : i ? n : cap(n)}</Fragment>; })}</>;
 }
 
 /* ---------- small shared pieces ---------- */

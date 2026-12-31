@@ -318,4 +318,5 @@
 .hm.hm .hm-mem .xpi + .tci { padding-top: 22px !important; }
 .hm.hm .aic .trh:not([href^="/explore"]) :is(img, .hm-letter) { border-radius: 18px; }
 .hm.hm #lay > .sheet:has(> .hm-chat > .hm-ai) { background-size: 260px !important; background-position: calc(100% + 124px) -150px !important; }
+.hm.hm .lok { white-space:nowrap; }
 .hm.hm .lok_ { width:15px; height:15px; flex:none; display:inline-block; vertical-align:-2px; fill:none; stroke:#00a5a8; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }

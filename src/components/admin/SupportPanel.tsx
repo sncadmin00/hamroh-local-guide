@@ -46,7 +46,7 @@ async function newcomer(id: string) {
     supabase.from("guide_applications").select("full_name").eq("user_id", id).order("created_at", { ascending: false }).limit(1),
   ]);
   const want = w.data?.[0]?.full_name;
-  return { id, name: want || g.data?.name || p.data?.full_name || "", photo: g.data?.photo_url ?? null, guide: !!g.data, wants: !g.data && !!want, lines: [] as Line[], fresh: 0, closed: false };
+  return { id, name: p.data?.full_name || g.data?.name || want || "", photo: g.data?.photo_url ?? null, guide: !!g.data, wants: !g.data && !!want, lines: [] as Line[], fresh: 0, closed: false };
 }
 
 /** Everybody who wrote to Hamroh on the left, the chat on the right. On a phone the chat takes the whole screen. */
