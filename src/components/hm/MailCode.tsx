@@ -12,16 +12,16 @@ export function MailCode({ first = "", done }: { first?: string; done: (email: s
   const { lang, t } = useInfoWords();
   const [mail, setMail] = useState(realEmail(first)), [id, setId] = useState(""), [code, setCode] = useState(""), [busy, setBusy] = useState(false);
   const ready = id ? /^\d{6}$/.test(code) : /^\S+@\S+\.\S+$/.test(mail.trim());
-  const go = async () => {
-    if (busy || !ready) return;
+  const go = async (again = false) => {
+    if (busy || !ready && !again) return;
     setBusy(true);
     try {
-      const r = await hook("my-contact-email", { email: mail.trim(), locale: lang, ...(id ? { id, code } : {}) });
+      const r = await hook("my-contact-email", { email: mail.trim(), locale: lang, ...(id && !again ? { id, code } : {}) });
       if (r.json?.ok || r.json?.error === "ALREADY") {
         const { data } = await supabase.auth.refreshSession();
         toast(t("Почта подтверждена")); done(r.json.email ?? data.user?.email ?? mail.trim()); return;
       }
-      if (r.json?.id) { setId(r.json.id); setCode(""); }
+      if (r.json?.id) { setId(r.json.id); setCode(""); toast(t("Код отправлен на почту")); }
       else toast.error(t(WHY[r.json?.error] ?? "Не получилось. Попробуйте ещё раз."));
     } catch { toast.error(t("Не получилось. Попробуйте ещё раз.")); } finally { setBusy(false); }
   };
@@ -32,6 +32,7 @@ export function MailCode({ first = "", done }: { first?: string; done: (email: s
       <label>{t("Почта")}<input type="email" inputMode="email" autoComplete="email" maxLength={200} value={mail} readOnly={!!id} onKeyDown={enter} onChange={(e) => setMail(e.target.value)} /></label>
       {id ? <label>{t("Код из письма")}<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onKeyDown={enter} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} /></label> : null}
       <button type="button" className="bt" disabled={busy || !ready} onClick={() => void go()}>{t(id ? "Подтвердить" : "Получить код")}</button>
+      {id ? <button type="button" className="g_m" disabled={busy} onClick={() => void go(true)}>{t("Отправить ещё раз")}</button> : null}
       {id ? <button type="button" className="g_m" disabled={busy} onClick={() => setId("")}>{t("Другая почта")}</button> : null}
     </>
   );

@@ -16,7 +16,7 @@ import { CabContext, CabLink } from "./cab";
 import type { Room } from "./Cabinet";
 import { Mic } from "./dictate";
 import { MailCode } from "./MailCode";
-import { realEmail } from "@/lib/real-email";
+import { provenEmail, realEmail } from "@/lib/real-email";
 import { base64 } from "./guide-files";
 import { useInfoWords, type InfoWord } from "./info-words";
 import { POINT_NAMES, Way } from "./Way";
@@ -88,8 +88,8 @@ export function ApplyPage({ uid, data, cab }: Room) {
   if (mine.isPending) return null;
   const a = mine.data, email = data.user?.email ?? "";
   if (a?.stage === "done") return <div className="scr"><div className="in"><h2>{t("Вы проверены")}</h2><Way at={2} /><a className="bt" href="/guide">{t("Кабинет гида")}<Icon n="go" /></a></div></div>;
-  if (a?.missing) return a.stage === "check" && cab.b !== "edit" ? <Sent a={a} /> : <ApplyForm key={a.id} uid={uid} email={email} full="" old={a} />;
-  return <ApplyForm uid={uid} email={email} full={String(data.user?.user_metadata?.full_name ?? data.user?.user_metadata?.name ?? "")} />;
+  if (a?.missing) return a.stage === "check" && cab.b !== "edit" ? <Sent a={a} /> : <ApplyForm key={a.id} uid={uid} email={email} proven={provenEmail(data.user)} full="" old={a} />;
+  return <ApplyForm uid={uid} email={email} proven={provenEmail(data.user)} full={String(data.user?.user_metadata?.full_name ?? data.user?.user_metadata?.name ?? "")} />;
 }
 
 function Sent({ a }: { a: Old }) {
@@ -105,12 +105,12 @@ function Sent({ a }: { a: Old }) {
 
 const draftOf = (o: Old): Draft => ({ ...EMPTY, name: o.name, phone: o.phone, about: o.about, years: o.years, cities: o.cities, topics: o.topics, langs: o.langs, tests: Object.fromEntries(o.tests.filter((x) => !x.skipped).map((x) => [x.language, x])) });
 
-function ApplyForm({ uid, email: account, full, old }: { uid: string; email: string; full: string; old?: Old }) {
+function ApplyForm({ uid, email: account, proven, full, old }: { uid: string; email: string; proven: string; full: string; old?: Old }) {
   const cab = useContext(CabContext), change = useServerFn(saveMyApplication);
   const { lang, t } = useInfoWords();
   const client = useQueryClient();
   const fill = useServerFn(readApplication), assess = useServerFn(assessLanguageTest), tell = useServerFn(notifyAdminsOfGuideApplication), came = useServerFn(markInvitationRegistered);
-  const [fixed, setFixed] = useState(""), email = realEmail(fixed || account);
+  const [fixed, setFixed] = useState(""), email = fixed || proven;
   const [d, setD] = useState<Draft>(() => old ? draftOf(old) : read(uid) ?? { ...EMPTY, name: invite()?.name || full });
   const [files, setF] = useState<Files>(() => (old ? undefined : kept[uid]) ?? { voices: {} });
   const [op, setOp] = useState<"" | Point>(""), [filled, setFilled] = useState(false), [again, setAgain] = useState(false), [busy, setBusy] = useState<"" | "ai" | "save" | "send">("");
@@ -307,7 +307,7 @@ function ApplyForm({ uid, email: account, full, old }: { uid: string; email: str
               ) : k === "phone" ? (
                 <>
                   <label>{t("Телефон")}<input type="tel" inputMode="tel" maxLength={20} autoComplete="tel" placeholder="+998" value={d.phone} onChange={(e) => up({ phone: e.target.value.replace(/[^\d+()\s-]/g, "") })} /></label>
-                  {email ? <label>{t("Почта")}<input type="email" value={email} readOnly /></label> : <MailCode first={old?.email} done={(x) => { setFixed(x); void client.refetchQueries({ queryKey: ["my-application", uid] }); }} />}
+                  {email ? <label>{t("Почта")}<input type="email" value={email} readOnly /></label> : <MailCode first={realEmail(account) || old?.email} done={(x) => { setFixed(x); void client.refetchQueries({ queryKey: ["my-application", uid] }); }} />}
                   <p className="nt">{t("Телефон и почту видит только администратор")}</p>
                 </>
               ) : k === "places" ? (

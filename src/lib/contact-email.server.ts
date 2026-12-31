@@ -1,9 +1,9 @@
 import { createHash, randomInt, timingSafeEqual } from "crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendNotice } from "@/lib/email/notice.server";
-import { realEmail } from "@/lib/real-email";
+import { provenEmail } from "@/lib/real-email";
 
-/* An account without a real address gets one: a code goes to the address, then it becomes the address of the account. */
+/* An account without a proven address gets one: a code goes to the address, then it becomes the address of the account. */
 
 const TABLE = "payout_change_challenges", PURPOSE = "contact_email";
 const LETTER = {
@@ -13,11 +13,12 @@ const LETTER = {
 };
 const hash = (userId: string, email: string, code: string) => createHash("sha256").update(`${userId}:${email}:${code}`).digest("hex");
 
-/** Only for accounts without a real address: others change it in the profile with a link. */
+/** Only for accounts without a proven address: others change it in the profile with a link. */
 async function needsOne(userId: string) {
   const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
   if (error) throw new Error(error.message);
-  if (realEmail(data.user?.email)) throw new Error("ALREADY");
+  if (provenEmail(data.user)) throw new Error("ALREADY");
+  return (data.user?.email ?? "").toLowerCase();
 }
 
 export async function sendContactCode(userId: string, email: string, locale: "ru" | "uz" | "en") {
@@ -37,7 +38,7 @@ export async function sendContactCode(userId: string, email: string, locale: "ru
 }
 
 export async function confirmContactEmail(userId: string, email: string, id: string, code: string) {
-  await needsOne(userId);
+  const own = await needsOne(userId);
   const { data: c, error } = await supabaseAdmin.from(TABLE).select("id, code_hash, attempts, expires_at, consumed_at").eq("id", id).eq("user_id", userId).eq("purpose", PURPOSE).maybeSingle();
   if (error) throw new Error(error.message);
   if (!c || c.consumed_at || c.attempts >= 5 || Date.parse(c.expires_at) < Date.now()) throw new Error("BAD_CODE");
@@ -48,8 +49,8 @@ export async function confirmContactEmail(userId: string, email: string, id: str
   await supabaseAdmin.from(TABLE).update({ verified_at: now, consumed_at: now }).eq("id", c.id);
   const { data: taken, error: askErr } = await supabaseAdmin.rpc("email_taken", { _email: email });
   if (askErr) throw new Error(askErr.message);
-  if (taken) throw new Error("TAKEN");
-  const { error: bad } = await supabaseAdmin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+  if (taken && email !== own) throw new Error("TAKEN");
+  const { error: bad } = await supabaseAdmin.auth.admin.updateUserById(userId, { email, email_confirm: true, app_metadata: { contact_email: email } });
   if (bad) throw new Error(bad.message);
   // The database copies the address of the account into the application.
   const { error: e } = await supabaseAdmin.from("guide_applications").update({ email }).eq("user_id", userId);

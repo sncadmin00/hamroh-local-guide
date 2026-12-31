@@ -223,7 +223,7 @@ export async function checkPoint(id: string, point: Point, why: string) {
 
 const POINT: Record<Point, Record<Locale, string>> = {
   about: { ru: "Фото и о себе", uz: "Surat va özingiz haqingizda", en: "Photo and about you" },
-  phone: { ru: "Телефон и почта", uz: "Telefon va poçta", en: "Phone and email" },
+  phone: { ru: "Личные данные", uz: "Şaxsiy maʼlumotlar", en: "Personal details" },
   places: { ru: "Города и темы", uz: "Şaharlar va mavzular", en: "Cities and topics" },
   langs: { ru: "Языки", uz: "Tillar", en: "Languages" },
   passport: { ru: "Паспорт", uz: "Pasport", en: "Passport" },
