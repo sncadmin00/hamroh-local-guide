@@ -1007,6 +1007,7 @@ export type Database = {
           city_ids: string[]
           created_at: string
           email: string
+          email_confirmed: boolean
           experience_years: number
           full_name: string
           has_certificate: boolean
@@ -1040,6 +1041,7 @@ export type Database = {
           city_ids?: string[]
           created_at?: string
           email: string
+          email_confirmed?: boolean
           experience_years?: number
           full_name: string
           has_certificate?: boolean
@@ -1072,6 +1074,7 @@ export type Database = {
           city_ids?: string[]
           created_at?: string
           email?: string
+          email_confirmed?: boolean
           experience_years?: number
           full_name?: string
           has_certificate?: boolean
@@ -3920,6 +3923,7 @@ export type Database = {
         Args: { _body?: Json; _path: string }
         Returns: undefined
       }
+      email_taken: { Args: { _email: string }; Returns: boolean }
       generate_guide_referral_code: { Args: { _base: string }; Returns: string }
       generate_user_referral_code: {
         Args: Record<PropertyKey, never>
