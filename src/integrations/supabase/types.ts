@@ -54,25 +54,6 @@ export type Database = {
         }
         Relationships: []
       }
-      ai_guest_usage: {
-        Row: {
-          created_at: string
-          id: string
-          who: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          who: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          who?: string
-        }
-        Relationships: []
-      }
       ai_messages: {
         Row: {
           created_at: string
@@ -129,6 +110,12 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
+        Relationships: []
+      }
+      ai_guest_usage: {
+        Row: { created_at: string; id: string; who: string }
+        Insert: { created_at?: string; id?: string; who: string }
+        Update: { created_at?: string; id?: string; who?: string }
         Relationships: []
       }
       ai_usage_log: {
@@ -358,7 +345,6 @@ export type Database = {
       }
       booking_messages: {
         Row: {
-          auto: boolean
           body: string
           booking_id: string
           created_at: string
@@ -370,7 +356,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          auto?: boolean
           body: string
           booking_id: string
           created_at?: string
@@ -381,7 +366,6 @@ export type Database = {
           sender_role: string
         }
         Update: {
-          auto?: boolean
           body?: string
           booking_id?: string
           created_at?: string
@@ -635,35 +619,35 @@ export type Database = {
       }
       categories: {
         Row: {
+          name_i18n: Json | null
           created_at: string
           description: string
           icon: string
           id: string
           name: string
-          name_i18n: Json | null
           slug: string
           sort_order: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          name_i18n?: Json | null
           created_at?: string
           description?: string
           icon?: string
           id?: string
           name: string
-          name_i18n?: Json | null
           slug: string
           sort_order?: number
           updated_at?: string
         }
         Update: {
+          name_i18n?: Json | null
           created_at?: string
           description?: string
           icon?: string
           id?: string
           name?: string
-          name_i18n?: Json | null
           slug?: string
           sort_order?: number
           updated_at?: string
@@ -672,38 +656,38 @@ export type Database = {
       }
       cities: {
         Row: {
+          name_i18n: Json | null
           approved: boolean
           created_at: string
           id: string
           lat: number
           lng: number
           name: string
-          name_i18n: Json | null
           slug: string
           sort_order: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          name_i18n?: Json | null
           approved?: boolean
           created_at?: string
           id?: string
           lat: number
           lng: number
           name: string
-          name_i18n?: Json | null
           slug: string
           sort_order?: number
           updated_at?: string
         }
         Update: {
+          name_i18n?: Json | null
           approved?: boolean
           created_at?: string
           id?: string
           lat?: number
           lng?: number
           name?: string
-          name_i18n?: Json | null
           slug?: string
           sort_order?: number
           updated_at?: string
@@ -999,15 +983,16 @@ export type Database = {
       }
       guide_applications: {
         Row: {
+          team_told_at: string | null
           about: string
           category_ids: string[]
           certificate_confirmed: boolean
+          email_confirmed: boolean
           certificate_url: string | null
           city: string
           city_ids: string[]
           created_at: string
           email: string
-          email_confirmed: boolean
           experience_years: number
           full_name: string
           has_certificate: boolean
@@ -1020,11 +1005,10 @@ export type Database = {
           photo_urls: string[]
           portrait_url: string | null
           proposed_cities: string[]
-          review: NonNullable<Json>
+          review: Json
           specialization: string
           status: string
           tax_id: string | null
-          team_told_at: string | null
           telegram: string
           transport_seats: number | null
           updated_at: string
@@ -1033,15 +1017,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          team_told_at?: string | null
           about?: string
           category_ids?: string[]
           certificate_confirmed?: boolean
+          email_confirmed?: boolean
           certificate_url?: string | null
           city: string
           city_ids?: string[]
           created_at?: string
           email: string
-          email_confirmed?: boolean
           experience_years?: number
           full_name: string
           has_certificate?: boolean
@@ -1054,11 +1039,10 @@ export type Database = {
           photo_urls?: string[]
           portrait_url?: string | null
           proposed_cities?: string[]
-          review?: NonNullable<Json>
+          review?: Json
           specialization?: string
           status?: string
           tax_id?: string | null
-          team_told_at?: string | null
           telegram?: string
           transport_seats?: number | null
           updated_at?: string
@@ -1066,15 +1050,16 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          team_told_at?: string | null
           about?: string
           category_ids?: string[]
           certificate_confirmed?: boolean
+          email_confirmed?: boolean
           certificate_url?: string | null
           city?: string
           city_ids?: string[]
           created_at?: string
           email?: string
-          email_confirmed?: boolean
           experience_years?: number
           full_name?: string
           has_certificate?: boolean
@@ -1087,11 +1072,10 @@ export type Database = {
           photo_urls?: string[]
           portrait_url?: string | null
           proposed_cities?: string[]
-          review?: NonNullable<Json>
+          review?: Json
           specialization?: string
           status?: string
           tax_id?: string | null
-          team_told_at?: string | null
           telegram?: string
           transport_seats?: number | null
           updated_at?: string
@@ -1168,106 +1152,6 @@ export type Database = {
           },
         ]
       }
-      guide_cities: {
-        Row: {
-          blocks: NonNullable<Json>
-          city_id: string | null
-          credit: Json | null
-          days: Json | null
-          how_to_get: Json | null
-          lat: number
-          lng: number
-          name: NonNullable<Json>
-          photo: string | null
-          photo_pos: string | null
-          published: boolean
-          slug: string
-          sort_order: number
-        }
-        ComputedFields: never
-        Insert: {
-          blocks?: NonNullable<Json>
-          city_id?: string | null
-          credit?: Json | null
-          days?: Json | null
-          how_to_get?: Json | null
-          lat: number
-          lng: number
-          name: NonNullable<Json>
-          photo?: string | null
-          photo_pos?: string | null
-          published?: boolean
-          slug: string
-          sort_order?: number
-        }
-        Update: {
-          blocks?: NonNullable<Json>
-          city_id?: string | null
-          credit?: Json | null
-          days?: Json | null
-          how_to_get?: Json | null
-          lat?: number
-          lng?: number
-          name?: NonNullable<Json>
-          photo?: string | null
-          photo_pos?: string | null
-          published?: boolean
-          slug?: string
-          sort_order?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "guide_cities_city_id_fkey"
-            columns: ["city_id"]
-            isOneToOne: false
-            referencedRelation: "cities"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      guide_city_routes: {
-        Row: {
-          car_min: number
-          flight_min: number | null
-          from_slug: string
-          km: number
-          to_slug: string
-          train_min: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          car_min: number
-          flight_min?: number | null
-          from_slug: string
-          km: number
-          to_slug: string
-          train_min?: number | null
-        }
-        Update: {
-          car_min?: number
-          flight_min?: number | null
-          from_slug?: string
-          km?: number
-          to_slug?: string
-          train_min?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "guide_city_routes_from_slug_fkey"
-            columns: ["from_slug"]
-            isOneToOne: false
-            referencedRelation: "guide_cities"
-            referencedColumns: ["slug"]
-          },
-          {
-            foreignKeyName: "guide_city_routes_to_slug_fkey"
-            columns: ["to_slug"]
-            isOneToOne: false
-            referencedRelation: "guide_cities"
-            referencedColumns: ["slug"]
-          },
-        ]
-      }
       guide_client_notes: {
         Row: {
           client_email: string | null
@@ -1315,46 +1199,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      guide_facts: {
-        Row: {
-          big: NonNullable<Json>
-          caption: NonNullable<Json>
-          col: number
-          id: string
-          key: string
-          published: boolean
-          sort_order: number
-          source_name: Json | null
-          source_url: string | null
-          text: NonNullable<Json>
-        }
-        ComputedFields: never
-        Insert: {
-          big: NonNullable<Json>
-          caption: NonNullable<Json>
-          col?: number
-          id?: string
-          key: string
-          published?: boolean
-          sort_order?: number
-          source_name?: Json | null
-          source_url?: string | null
-          text: NonNullable<Json>
-        }
-        Update: {
-          big?: NonNullable<Json>
-          caption?: NonNullable<Json>
-          col?: number
-          id?: string
-          key?: string
-          published?: boolean
-          sort_order?: number
-          source_name?: Json | null
-          source_url?: string | null
-          text?: NonNullable<Json>
-        }
-        Relationships: []
       }
       guide_google_calendar: {
         Row: {
@@ -1579,77 +1423,6 @@ export type Database = {
           },
         ]
       }
-      guide_questions: {
-        Row: {
-          blocks: NonNullable<Json>
-          city_slugs: string[]
-          key: string
-          published: boolean
-          sort_order: number
-          story_slugs: string[]
-          title: NonNullable<Json>
-          tour_ids: string[]
-        }
-        ComputedFields: never
-        Insert: {
-          blocks?: NonNullable<Json>
-          city_slugs?: string[]
-          key: string
-          published?: boolean
-          sort_order?: number
-          story_slugs?: string[]
-          title: NonNullable<Json>
-          tour_ids?: string[]
-        }
-        Update: {
-          blocks?: NonNullable<Json>
-          city_slugs?: string[]
-          key?: string
-          published?: boolean
-          sort_order?: number
-          story_slugs?: string[]
-          title?: NonNullable<Json>
-          tour_ids?: string[]
-        }
-        Relationships: []
-      }
-      guide_stories: {
-        Row: {
-          credit: Json | null
-          photo: string | null
-          photo_pos: string | null
-          published: boolean
-          slug: string
-          sort_order: number
-          text: NonNullable<Json>
-          title: NonNullable<Json>
-          tour_ids: string[]
-        }
-        ComputedFields: never
-        Insert: {
-          credit?: Json | null
-          photo?: string | null
-          photo_pos?: string | null
-          published?: boolean
-          slug: string
-          sort_order?: number
-          text: NonNullable<Json>
-          title: NonNullable<Json>
-          tour_ids?: string[]
-        }
-        Update: {
-          credit?: Json | null
-          photo?: string | null
-          photo_pos?: string | null
-          published?: boolean
-          slug?: string
-          sort_order?: number
-          text?: NonNullable<Json>
-          title?: NonNullable<Json>
-          tour_ids?: string[]
-        }
-        Relationships: []
-      }
       guide_time_blocks: {
         Row: {
           created_at: string
@@ -1697,6 +1470,10 @@ export type Database = {
       }
       guides: {
         Row: {
+          voice_rejected_reason: string | null
+          voice_submitted_at: string | null
+          voice_pending_path: string | null
+          voice_url: string | null
           avg_response_minutes: number | null
           bio: string
           buffer_minutes: number
@@ -1745,13 +1522,13 @@ export type Database = {
           user_id: string | null
           verified: boolean
           verified_languages: NonNullable<Json>
-          voice_pending_path: string | null
-          voice_rejected_reason: string | null
-          voice_submitted_at: string | null
-          voice_url: string | null
         }
         ComputedFields: never
         Insert: {
+          voice_rejected_reason?: string | null
+          voice_submitted_at?: string | null
+          voice_pending_path?: string | null
+          voice_url?: string | null
           avg_response_minutes?: number | null
           bio?: string
           buffer_minutes?: number
@@ -1800,12 +1577,12 @@ export type Database = {
           user_id?: string | null
           verified?: boolean
           verified_languages?: NonNullable<Json>
-          voice_pending_path?: string | null
-          voice_rejected_reason?: string | null
-          voice_submitted_at?: string | null
-          voice_url?: string | null
         }
         Update: {
+          voice_rejected_reason?: string | null
+          voice_submitted_at?: string | null
+          voice_pending_path?: string | null
+          voice_url?: string | null
           avg_response_minutes?: number | null
           bio?: string
           buffer_minutes?: number
@@ -1854,10 +1631,6 @@ export type Database = {
           user_id?: string | null
           verified?: boolean
           verified_languages?: NonNullable<Json>
-          voice_pending_path?: string | null
-          voice_rejected_reason?: string | null
-          voice_submitted_at?: string | null
-          voice_url?: string | null
         }
         Relationships: [
           {
@@ -2401,10 +2174,11 @@ export type Database = {
       }
       place_suggestions: {
         Row: {
+          place_id: string | null
+          checked_at: string | null
           address: string
           admin_note: string | null
           category: string
-          checked_at: string | null
           city_id: string | null
           city_name: string
           contact_email: string
@@ -2416,7 +2190,6 @@ export type Database = {
           lng: number | null
           name: string
           photo_url: string | null
-          place_id: string | null
           raw_query: string
           source: string
           source_url: string
@@ -2425,10 +2198,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          place_id?: string | null
+          checked_at?: string | null
           address?: string
           admin_note?: string | null
           category?: string
-          checked_at?: string | null
           city_id?: string | null
           city_name?: string
           contact_email?: string
@@ -2440,7 +2214,6 @@ export type Database = {
           lng?: number | null
           name: string
           photo_url?: string | null
-          place_id?: string | null
           raw_query?: string
           source?: string
           source_url?: string
@@ -2448,10 +2221,11 @@ export type Database = {
           submitted_by?: string | null
         }
         Update: {
+          place_id?: string | null
+          checked_at?: string | null
           address?: string
           admin_note?: string | null
           category?: string
-          checked_at?: string | null
           city_id?: string | null
           city_name?: string
           contact_email?: string
@@ -2463,7 +2237,6 @@ export type Database = {
           lng?: number | null
           name?: string
           photo_url?: string | null
-          place_id?: string | null
           raw_query?: string
           source?: string
           source_url?: string
@@ -2485,40 +2258,6 @@ export type Database = {
             referencedRelation: "guides"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "place_suggestions_place_id_fkey"
-            columns: ["place_id"]
-            isOneToOne: false
-            referencedRelation: "places"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      place_visits: {
-        Row: {
-          created_at: string
-          place_id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          place_id: string
-          user_id?: string
-        }
-        Update: {
-          created_at?: string
-          place_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "place_visits_place_id_fkey"
-            columns: ["place_id"]
-            isOneToOne: false
-            referencedRelation: "places"
-            referencedColumns: ["id"]
-          },
         ]
       }
       places: {
@@ -2527,28 +2266,17 @@ export type Database = {
           body_md: string
           category: string
           city_id: string
-          closed_weekdays: number[]
-          closes_at: number | null
-          closes_at_sunset: boolean
           created_at: string
-          credit: Json | null
           id: string
           lat: number | null
           lng: number | null
           name: string
-          name_i18n: Json | null
-          opens_at: number | null
-          opens_at_sunset: boolean
-          photo_pos: string | null
           photo_url: string | null
           published: boolean
           short_description: string
           slug: string
           sort_order: number
           tags: string[]
-          text_i18n: Json | null
-          tip: Json | null
-          title_i18n: Json | null
           updated_at: string
         }
         ComputedFields: never
@@ -2557,28 +2285,17 @@ export type Database = {
           body_md?: string
           category?: string
           city_id: string
-          closed_weekdays?: number[]
-          closes_at?: number | null
-          closes_at_sunset?: boolean
           created_at?: string
-          credit?: Json | null
           id?: string
           lat?: number | null
           lng?: number | null
           name: string
-          name_i18n?: Json | null
-          opens_at?: number | null
-          opens_at_sunset?: boolean
-          photo_pos?: string | null
           photo_url?: string | null
           published?: boolean
           short_description?: string
           slug: string
           sort_order?: number
           tags?: string[]
-          text_i18n?: Json | null
-          tip?: Json | null
-          title_i18n?: Json | null
           updated_at?: string
         }
         Update: {
@@ -2586,28 +2303,17 @@ export type Database = {
           body_md?: string
           category?: string
           city_id?: string
-          closed_weekdays?: number[]
-          closes_at?: number | null
-          closes_at_sunset?: boolean
           created_at?: string
-          credit?: Json | null
           id?: string
           lat?: number | null
           lng?: number | null
           name?: string
-          name_i18n?: Json | null
-          opens_at?: number | null
-          opens_at_sunset?: boolean
-          photo_pos?: string | null
           photo_url?: string | null
           published?: boolean
           short_description?: string
           slug?: string
           sort_order?: number
           tags?: string[]
-          text_i18n?: Json | null
-          tip?: Json | null
-          title_i18n?: Json | null
           updated_at?: string
         }
         Relationships: [
@@ -2933,53 +2639,6 @@ export type Database = {
           },
         ]
       }
-      support_messages: {
-        Row: {
-          body: string
-          created_at: string
-          from_team: boolean
-          id: string
-          read_at: string | null
-          team_told_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          body: string
-          created_at?: string
-          from_team?: boolean
-          id?: string
-          read_at?: string | null
-          team_told_at?: string | null
-          user_id: string
-        }
-        Update: {
-          body?: string
-          created_at?: string
-          from_team?: boolean
-          id?: string
-          read_at?: string | null
-          team_told_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      support_threads: {
-        Row: {
-          closed_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          closed_at?: string | null
-          user_id: string
-        }
-        Update: {
-          closed_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -3003,6 +2662,42 @@ export type Database = {
           metadata?: Json | null
           reason?: string
         }
+        Relationships: []
+      }
+      support_messages: {
+        Row: {
+          body: string
+          created_at: string
+          from_team: boolean
+          id: string
+          read_at: string | null
+          team_told_at: string | null
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          from_team?: boolean
+          id?: string
+          read_at?: string | null
+          team_told_at?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          from_team?: boolean
+          id?: string
+          read_at?: string | null
+          team_told_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      support_threads: {
+        Row: { closed_at: string | null; user_id: string }
+        Insert: { closed_at?: string | null; user_id: string }
+        Update: { closed_at?: string | null; user_id?: string }
         Relationships: []
       }
       telegram_accounts: {
@@ -3147,84 +2842,6 @@ export type Database = {
           },
         ]
       }
-      tour_meeting_changes: {
-        Row: {
-          first_at: string
-          last_at: string
-          old_lat: number | null
-          old_lng: number | null
-          old_point: string | null
-          tour_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          first_at?: string
-          last_at?: string
-          old_lat?: number | null
-          old_lng?: number | null
-          old_point?: string | null
-          tour_id: string
-        }
-        Update: {
-          first_at?: string
-          last_at?: string
-          old_lat?: number | null
-          old_lng?: number | null
-          old_point?: string | null
-          tour_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tour_meeting_changes_tour_id_fkey"
-            columns: ["tour_id"]
-            isOneToOne: true
-            referencedRelation: "tours"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tour_revisions: {
-        Row: {
-          data: NonNullable<Json>
-          moderated_at: string | null
-          moderated_by: string | null
-          reason: string | null
-          status: string
-          submitted_at: string
-          tour_id: string
-          version: string
-        }
-        ComputedFields: never
-        Insert: {
-          data: NonNullable<Json>
-          moderated_at?: string | null
-          moderated_by?: string | null
-          reason?: string | null
-          status?: string
-          submitted_at?: string
-          tour_id: string
-          version?: string
-        }
-        Update: {
-          data?: NonNullable<Json>
-          moderated_at?: string | null
-          moderated_by?: string | null
-          reason?: string | null
-          status?: string
-          submitted_at?: string
-          tour_id?: string
-          version?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tour_revisions_tour_id_fkey"
-            columns: ["tour_id"]
-            isOneToOne: true
-            referencedRelation: "tours"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       tour_schedules: {
         Row: {
           created_at: string
@@ -3266,6 +2883,10 @@ export type Database = {
       }
       tours: {
         Row: {
+          wear_en: string | null
+          wear_uz: string | null
+          wear_ru: string | null
+          wear: string
           base_language: string
           children_free_under: number
           city_id: string | null
@@ -3332,13 +2953,13 @@ export type Database = {
           title_uz: string
           transport_included: boolean
           updated_at: string
-          wear: string
-          wear_en: string | null
-          wear_ru: string | null
-          wear_uz: string | null
         }
         ComputedFields: never
         Insert: {
+          wear_en?: string | null
+          wear_uz?: string | null
+          wear_ru?: string | null
+          wear?: string
           base_language?: string
           children_free_under?: number
           city_id?: string | null
@@ -3405,12 +3026,12 @@ export type Database = {
           title_uz?: string
           transport_included?: boolean
           updated_at?: string
-          wear?: string
-          wear_en?: string | null
-          wear_ru?: string | null
-          wear_uz?: string | null
         }
         Update: {
+          wear_en?: string | null
+          wear_uz?: string | null
+          wear_ru?: string | null
+          wear?: string
           base_language?: string
           children_free_under?: number
           city_id?: string | null
@@ -3477,10 +3098,6 @@ export type Database = {
           title_uz?: string
           transport_included?: boolean
           updated_at?: string
-          wear?: string
-          wear_en?: string | null
-          wear_ru?: string | null
-          wear_uz?: string | null
         }
         Relationships: [
           {
@@ -3590,18 +3207,17 @@ export type Database = {
       }
       trip_plans: {
         Row: {
-          cities: NonNullable<Json>
+          cities: Json
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
-          cities?: NonNullable<Json>
+          cities?: Json
           updated_at?: string
           user_id: string
         }
         Update: {
-          cities?: NonNullable<Json>
+          cities?: Json
           updated_at?: string
           user_id?: string
         }
@@ -3910,27 +3526,22 @@ export type Database = {
       }
     }
     Functions: {
-      apply_tour_revision: {
-        Args: {
-          _admin: string
-          _cover_url?: string
-          _tour_id: string
-          _version: string
-        }
-        Returns: boolean
-      }
-      call_site_job: {
-        Args: { _body?: Json; _path: string }
-        Returns: undefined
-      }
       email_taken: { Args: { _email: string }; Returns: boolean }
+      tour_stats: {
+        Args: never
+        Returns: {
+          advance_bookings: number
+          bookings: number | null
+          published_at: string | null
+          tour_id: string
+        }[]
+      }
       generate_guide_referral_code: { Args: { _base: string }; Returns: string }
       generate_user_referral_code: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
       get_wallet_summary: { Args: { _wallet_id: string }; Returns: Json }
-      guide_is_public: { Args: { p_guide: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -3938,16 +3549,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_approved_tour_photo: {
-        Args: { _bucket: string; _name: string }
-        Returns: boolean
-      }
       is_guide_owner: {
         Args: { _guide_id: string; _user_id: string }
         Returns: boolean
       }
-      is_job_token: { Args: { _token: string }; Returns: boolean }
-      mask_contacts: { Args: { p_text: string }; Returns: string }
       match_article_chunks: {
         Args: { match_count?: number; query_embedding: string }
         Returns: {
@@ -3957,10 +3562,6 @@ export type Database = {
           content: string
           similarity: number
         }[]
-      }
-      pin_moved: {
-        Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
-        Returns: boolean
       }
       recompute_guide_completed_tours: {
         Args: { _guide_id: string }
@@ -3975,20 +3576,6 @@ export type Database = {
         Returns: undefined
       }
       recompute_tour_rating: { Args: { _tour_id: string }; Returns: undefined }
-      same_place_words: { Args: { _a: string; _b: string }; Returns: boolean }
-      send_meeting_changes: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
-      tour_stats: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          advance_bookings: number
-          bookings: number
-          published_at: string
-          tour_id: string
-        }[]
-      }
       validate_group_tiers: { Args: { _tiers: Json }; Returns: boolean }
     }
     Enums: {

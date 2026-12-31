@@ -91,6 +91,7 @@ import { Route as ApiPublicHooksGuideVoiceRouteImport } from './routes/api/publi
 import { Route as ApiPublicHooksLanguageTestRouteImport } from './routes/api/public/hooks/language-test'
 import { Route as ApiPublicHooksLocalEventsRouteImport } from './routes/api/public/hooks/local-events'
 import { Route as ApiPublicHooksMyApplicationRouteImport } from './routes/api/public/hooks/my-application'
+import { Route as ApiPublicHooksMyContactEmailRouteImport } from './routes/api/public/hooks/my-contact-email'
 import { Route as ApiPublicHooksMyEarningsSummaryRouteImport } from './routes/api/public/hooks/my-earnings-summary'
 import { Route as ApiPublicHooksMyGuidePostSignedUrlsRouteImport } from './routes/api/public/hooks/my-guide-post-signed-urls'
 import { Route as ApiPublicHooksMyGuidePostsRouteImport } from './routes/api/public/hooks/my-guide-posts'
@@ -569,6 +570,12 @@ const ApiPublicHooksMyApplicationRoute =
     path: '/api/public/hooks/my-application',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksMyContactEmailRoute =
+  ApiPublicHooksMyContactEmailRouteImport.update({
+    id: '/api/public/hooks/my-contact-email',
+    path: '/api/public/hooks/my-contact-email',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksMyEarningsSummaryRoute =
   ApiPublicHooksMyEarningsSummaryRouteImport.update({
     id: '/api/public/hooks/my-earnings-summary',
@@ -901,6 +908,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-application': typeof ApiPublicHooksMyApplicationRoute
+  '/api/public/hooks/my-contact-email': typeof ApiPublicHooksMyContactEmailRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   '/api/public/hooks/my-guide-posts': typeof ApiPublicHooksMyGuidePostsRoute
@@ -1026,6 +1034,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-application': typeof ApiPublicHooksMyApplicationRoute
+  '/api/public/hooks/my-contact-email': typeof ApiPublicHooksMyContactEmailRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   '/api/public/hooks/my-guide-posts': typeof ApiPublicHooksMyGuidePostsRoute
@@ -1153,6 +1162,7 @@ export interface FileRoutesById {
   '/api/public/hooks/language-test': typeof ApiPublicHooksLanguageTestRoute
   '/api/public/hooks/local-events': typeof ApiPublicHooksLocalEventsRoute
   '/api/public/hooks/my-application': typeof ApiPublicHooksMyApplicationRoute
+  '/api/public/hooks/my-contact-email': typeof ApiPublicHooksMyContactEmailRoute
   '/api/public/hooks/my-earnings-summary': typeof ApiPublicHooksMyEarningsSummaryRoute
   '/api/public/hooks/my-guide-post-signed-urls': typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   '/api/public/hooks/my-guide-posts': typeof ApiPublicHooksMyGuidePostsRoute
@@ -1281,6 +1291,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-application'
+    | '/api/public/hooks/my-contact-email'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
     | '/api/public/hooks/my-guide-posts'
@@ -1406,6 +1417,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-application'
+    | '/api/public/hooks/my-contact-email'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
     | '/api/public/hooks/my-guide-posts'
@@ -1532,6 +1544,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/language-test'
     | '/api/public/hooks/local-events'
     | '/api/public/hooks/my-application'
+    | '/api/public/hooks/my-contact-email'
     | '/api/public/hooks/my-earnings-summary'
     | '/api/public/hooks/my-guide-post-signed-urls'
     | '/api/public/hooks/my-guide-posts'
@@ -1656,6 +1669,7 @@ export interface RootRouteChildren {
   ApiPublicHooksLanguageTestRoute: typeof ApiPublicHooksLanguageTestRoute
   ApiPublicHooksLocalEventsRoute: typeof ApiPublicHooksLocalEventsRoute
   ApiPublicHooksMyApplicationRoute: typeof ApiPublicHooksMyApplicationRoute
+  ApiPublicHooksMyContactEmailRoute: typeof ApiPublicHooksMyContactEmailRoute
   ApiPublicHooksMyEarningsSummaryRoute: typeof ApiPublicHooksMyEarningsSummaryRoute
   ApiPublicHooksMyGuidePostSignedUrlsRoute: typeof ApiPublicHooksMyGuidePostSignedUrlsRoute
   ApiPublicHooksMyGuidePostsRoute: typeof ApiPublicHooksMyGuidePostsRoute
@@ -2276,6 +2290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksMyApplicationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/my-contact-email': {
+      id: '/api/public/hooks/my-contact-email'
+      path: '/api/public/hooks/my-contact-email'
+      fullPath: '/api/public/hooks/my-contact-email'
+      preLoaderRoute: typeof ApiPublicHooksMyContactEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/my-earnings-summary': {
       id: '/api/public/hooks/my-earnings-summary'
       path: '/api/public/hooks/my-earnings-summary'
@@ -2679,6 +2700,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksLanguageTestRoute: ApiPublicHooksLanguageTestRoute,
   ApiPublicHooksLocalEventsRoute: ApiPublicHooksLocalEventsRoute,
   ApiPublicHooksMyApplicationRoute: ApiPublicHooksMyApplicationRoute,
+  ApiPublicHooksMyContactEmailRoute: ApiPublicHooksMyContactEmailRoute,
   ApiPublicHooksMyEarningsSummaryRoute: ApiPublicHooksMyEarningsSummaryRoute,
   ApiPublicHooksMyGuidePostSignedUrlsRoute:
     ApiPublicHooksMyGuidePostSignedUrlsRoute,

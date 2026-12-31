@@ -4,18 +4,17 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndRedirect } from "@/lib/auth";
-import { getMyTelegramAccount, updateMyTelegramEmail } from "@/lib/telegram.functions";
+import { realEmail as real } from "@/lib/real-email";
 import { cap, count, Icon, Obj, useWords, type IconName } from "./base";
 import { CabLink, type CabPage } from "./cab";
 import { useCabWords } from "./cab-words";
 import type { Room } from "./Cabinet";
+import { MailCode } from "./MailCode";
 import { useDiaries } from "./Diary";
 import { LANGS, Languages, userName } from "./Header";
 import { set } from "./store";
 import type { Word } from "./words";
 
-// Accounts created through Telegram get a technical address nobody should see.
-const real = (email?: string | null) => (email && !email.endsWith("@telegram.hamrohim.com") ? email : "");
 const ROWS: { page: CabPage; art: string; word: Word }[] = [{ page: "trip", art: "klyuch", word: "myBookings" }, { page: "fav", art: "granat", word: "saved" }, { page: "diary", art: "dnevnik", word: "diary" }, { page: "wallet", art: "koshelek", word: "wallet" }];
 type Edit = "" | "name" | "mail" | "pass";
 
@@ -24,15 +23,13 @@ export function ProfilePage({ uid, data: { user } }: Room) {
   const { c } = useCabWords();
   const client = useQueryClient();
   const [langs, setLangs] = useState(false), [edit, setEdit] = useState<Edit>(""), [value, setValue] = useState(""), [old, setOld] = useState(""), [busy, setBusy] = useState(false);
-  const telegram = useServerFn(getMyTelegramAccount), telegramMail = useServerFn(updateMyTelegramEmail);
-  const tg = useQuery({ queryKey: ["my-telegram", uid], queryFn: () => telegram() });
   const ids = useQuery({ queryKey: ["my-identities", uid], queryFn: async () => (await supabase.auth.getUserIdentities()).data?.identities ?? [] });
   const push = useQuery({
     queryKey: ["push-on", uid],
     queryFn: async () => { const { data } = await supabase.from("notification_preferences").select("bookings_push,messages_push").eq("user_id", uid).maybeSingle(); return data ? data.bookings_push || data.messages_push : true; },
   });
   if (!user) return null;
-  const account = tg.data?.account, login = real(user.email), mail = login || account?.email || "", name = (user.user_metadata?.full_name ?? user.user_metadata?.name ?? "") as string;
+  const login = real(user.email), mail = login, name = (user.user_metadata?.full_name ?? user.user_metadata?.name ?? "") as string;
   const hasPassword = !!login && !!ids.data?.some((i) => i.provider === "email");
 
   const toggle = async () => {
@@ -51,9 +48,7 @@ export function ProfilePage({ uid, data: { user } }: Room) {
       let said = c("saved");
       if (edit === "name") { const { error } = await supabase.auth.updateUser({ data: { full_name: v } }); if (error) throw error; }
       else if (edit === "mail" && v !== mail) {
-        // A Telegram-only account keeps signing in with Telegram; the address is for letters.
-        if (!login && account) { await telegramMail({ data: { email: v } }); void tg.refetch(); }
-        else { const { error } = await supabase.auth.updateUser({ email: v }); if (error) throw error; said = c("mailSent"); }
+        const { error } = await supabase.auth.updateUser({ email: v }); if (error) throw error; said = c("mailSent");
       } else if (edit === "pass") {
         if (hasPassword) { const { error } = await supabase.auth.signInWithPassword({ email: login, password: old }); if (error) throw error; }
         const { error } = await supabase.auth.updateUser({ password: value }); if (error) throw error;
@@ -77,7 +72,7 @@ export function ProfilePage({ uid, data: { user } }: Room) {
       <button type="button" className="uR" aria-haspopup="dialog" onClick={() => setLangs(true)}><i><Icon n="glb" /></i><span><b>{w("language")}</b><small>{LANGS.find((l) => l[0] === lang)![2]}</small></span><Icon n="go" /></button>
       <button type="button" className="uR uN" role="switch" aria-checked={!!push.data} disabled={push.isPending} onClick={() => void toggle()}><i><Icon n="bell" /></i><span><b>{w("notifications")}</b></span><u /></button>
       {row("usr", c("name"), name, "name", name, form(<input required maxLength={80} autoComplete="name" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={c("name")} />))}
-      {row("mail", c("email"), mail, "mail", mail, form(<input type="email" required autoComplete="email" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={c("email")} />))}
+      {row("mail", c("email"), mail, "mail", mail, !login ? <div className="fm uF"><MailCode done={() => setEdit("")} /></div> : form(<input type="email" required autoComplete="email" autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={c("email")} />))}
       {login ? row("key", c("password"), "", "pass", "", form(<>{hasPassword ? <input type="password" required autoComplete="current-password" autoFocus value={old} onChange={(e) => setOld(e.target.value)} placeholder={c("oldPassword")} aria-label={c("oldPassword")} /> : null}<input type="password" required minLength={8} autoComplete="new-password" value={value} onChange={(e) => setValue(e.target.value)} placeholder={c("newPassword")} aria-label={c("newPassword")} /></>)) : null}
       <button type="button" className="nB" onClick={() => signOutAndRedirect("/")}>{w("signOut")}</button>
       <CabLink className="trl r" to={{ page: "me", w: "delete" }}>{w("deleteAccount")}</CabLink>

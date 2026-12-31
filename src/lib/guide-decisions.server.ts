@@ -223,7 +223,7 @@ export async function checkPoint(id: string, point: Point, why: string) {
 
 const POINT: Record<Point, Record<Locale, string>> = {
   about: { ru: "Фото и о себе", uz: "Surat va özingiz haqingizda", en: "Photo and about you" },
-  phone: { ru: "Телефон", uz: "Telefon", en: "Phone" },
+  phone: { ru: "Телефон и почта", uz: "Telefon va poçta", en: "Phone and email" },
   places: { ru: "Города и темы", uz: "Şaharlar va mavzular", en: "Cities and topics" },
   langs: { ru: "Языки", uz: "Tillar", en: "Languages" },
   passport: { ru: "Паспорт", uz: "Pasport", en: "Passport" },
@@ -235,7 +235,7 @@ const LANG: Record<string, [string, string]> = {
 };
 const NEED: Record<string, Record<Locale, string>> = {
   photo: { ru: "нет фото", uz: "surat yöq", en: "no photo" }, name: { ru: "нет имени", uz: "ism yöq", en: "no name" }, about: { ru: "нет рассказа о себе", uz: "özingiz haqingizda matn yöq", en: "nothing about you" },
-  phone: { ru: "не указан", uz: "körsatilmagan", en: "not given" }, city: { ru: "нет города", uz: "şahar yöq", en: "no city" }, topics: { ru: "нет тем", uz: "mavzular yöq", en: "no topics" }, language: { ru: "не выбраны", uz: "tanlanmagan", en: "not chosen" },
+  phone: { ru: "нет телефона", uz: "telefon yöq", en: "no phone" }, email: { ru: "почта не подтверждена", uz: "poçta tasdiqlanmagan", en: "email not confirmed" }, city: { ru: "нет города", uz: "şahar yöq", en: "no city" }, topics: { ru: "нет тем", uz: "mavzular yöq", en: "no topics" }, language: { ru: "не выбраны", uz: "tanlanmagan", en: "not chosen" },
   passport: { ru: "не добавлен", uz: "qöşilmagan", en: "not added" }, paper: { ru: "не добавлен", uz: "qöşilmagan", en: "not added" },
 };
 const need = (code: string, l: Locale) => {
@@ -279,7 +279,7 @@ export async function getMine(userId: string) {
   const stage = stageOf(a), review = reviewOf(a.review);
   if (stage === "done" || stage === "declined") return { id: a.id, stage };
   return {
-    id: a.id, stage, returned: a.status === "returned", missing: missing(a), review, name: a.full_name, phone: a.phone, about: a.about, years: a.experience_years,
+    id: a.id, stage, returned: a.status === "returned", missing: missing(a), review, name: a.full_name, phone: a.phone, email: a.email, about: a.about, years: a.experience_years,
     cities: a.city_ids, topics: a.category_ids, langs: a.languages, tests: list<MyTest>(a.language_tests), photo: (await link(a.portrait_url)) ?? "", hasPhoto: !!a.portrait_url, id_document: !!a.id_document_url, paper: !!a.certificate_url,
   };
 }
@@ -306,7 +306,7 @@ export async function saveMine(userId: string, x: MyChange) {
   // A corrected point is looked at again.
   const review = reviewOf(app.review);
   for (const p of POINTS) if (changed[p]) delete review[p];
-  const full = isFull({ ...next, status: "pending" }) && !POINTS.some((p) => whyOf(review, p));
+  const full = isFull({ ...next, email_confirmed: app.email_confirmed, status: "pending" }) && !POINTS.some((p) => whyOf(review, p));
   if (x.send && !full) throw new Error("NOT_FULL");
   const status = x.send || (stageOf(app) === "check" && full) ? "pending" : "returned";
   const { data, error } = await supabaseAdmin.from("guide_applications")
@@ -375,7 +375,7 @@ async function link(value: string | null, bucket = PHOTOS): Promise<string | nul
 /** Applications for the app. Links open for an hour. */
 export async function listForApp() {
   const apps = await supabaseAdmin.from("guide_applications")
-      .select("id, full_name, email, phone, city, languages, language_tests, experience_years, about, status, created_at, user_id, portrait_url, id_document_url, city_ids, category_ids, certificate_url, review")
+      .select("id, full_name, email, phone, city, languages, language_tests, experience_years, about, status, created_at, user_id, portrait_url, id_document_url, city_ids, category_ids, certificate_url, review, email_confirmed")
       .order("created_at", { ascending: false }).limit(200);
   if (apps.error) throw new Error(apps.error.message);
   const applications = await Promise.all(apps.data.map(async (a) => ({

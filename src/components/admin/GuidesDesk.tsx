@@ -45,6 +45,7 @@ const T = {
   approved: { ru: "Принят", uz: "Qabul qilingan", en: "Accepted" },
   rejected: { ru: "Отказано", uz: "Rad etilgan", en: "Declined" },
   phone: { ru: "Телефон", uz: "Telefon", en: "Phone" },
+  unsure: { ru: "Почта не подтверждена", uz: "Poçta tasdiqlanmagan", en: "Email not confirmed" },
   mail: { ru: "Почта", uz: "Poçta", en: "Email" },
   chat: { ru: "Чат Hamroh", uz: "Hamroh çati", en: "Hamroh chat" },
   passport: { ru: "Паспорт", uz: "Pasport", en: "Passport" },
@@ -147,7 +148,7 @@ function Application({ a, cities, categories, form, setForm, close, lang }: {
   const file = (url: string | null) => (url ? <a href={url} target="_blank" rel="noreferrer">{A.open[lang]}</a> : st === "done" ? null : T.none[lang]);
   const body: Record<Point, ReactNode> = {
     about: <>{a.portrait_url ? null : <span className="no">{T.noPhoto[lang]}</span>}{a.about?.trim() || T.none[lang]}</>,
-    phone: a.phone ? <a href={`tel:${a.phone.replace(/[^\d+]/g, "")}`}>{a.phone}</a> : T.none[lang],
+    phone: <>{a.phone ? <a href={`tel:${a.phone.replace(/[^\d+]/g, "")}`}>{a.phone}</a> : T.none[lang]}{a.email ? <a href={`mailto:${a.email}`}>{a.email}</a> : null}{a.email_confirmed ? null : <span className="no">{T.unsure[lang]}</span>}</>,
     places: [names(a.city_ids, cities.map((c) => ({ id: c.id, name: cityName(c.name, cities, lang) }))) || cityName(a.city, cities, lang), names(a.category_ids, categories.map((c) => ({ id: c.id, name: categoryName(c.slug, c.name, lang) })))].filter(Boolean).join(". ") || T.none[lang],
     langs: a.languages?.length ? cap(a.languages.map((l) => `${languageName(l, lang)} ${test(l) ? test(l)!.level : `(${T.noRec[lang]})`}`).join(", ")) : T.none[lang],
     passport: file(a.id_document_url), paper: <>{file(a.certificate_url)}{a.certificate_url ? <a href={REGISTRY} target="_blank" rel="noreferrer">{T.find[lang]}</a> : null}</>,
@@ -195,7 +196,7 @@ function Application({ a, cities, categories, form, setForm, close, lang }: {
             <div className="ha-bar">{a.user_id ? <WriteTo id={a.user_id} /> : null}{a.status !== "rejected" ? <button type="button" className="hc-ln" onClick={() => setForm(true)}>{T.decline[lang]}</button> : null}</div>
           </>
         )}
-        <details className="ha-q"><summary>{T.all[lang]}</summary>{a.email ? <R k={T.mail[lang]}><a href={`mailto:${a.email}`}>{a.email}</a></R> : null}<Files a={a} cities={cities} categories={categories} close={close} lang={lang} /></details>
+        <details className="ha-q"><summary>{T.all[lang]}</summary><Files a={a} cities={cities} categories={categories} close={close} lang={lang} /></details>
       </div>
     </div>
   );

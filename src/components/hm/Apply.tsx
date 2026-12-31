@@ -15,6 +15,8 @@ import { cap, categoryName, cityName, Icon, languageName, type IconName, learn }
 import { CabContext, CabLink } from "./cab";
 import type { Room } from "./Cabinet";
 import { Mic } from "./dictate";
+import { MailCode } from "./MailCode";
+import { realEmail } from "@/lib/real-email";
 import { base64 } from "./guide-files";
 import { useInfoWords, type InfoWord } from "./info-words";
 import { POINT_NAMES, Way } from "./Way";
@@ -103,11 +105,12 @@ function Sent({ a }: { a: Old }) {
 
 const draftOf = (o: Old): Draft => ({ ...EMPTY, name: o.name, phone: o.phone, about: o.about, years: o.years, cities: o.cities, topics: o.topics, langs: o.langs, tests: Object.fromEntries(o.tests.filter((x) => !x.skipped).map((x) => [x.language, x])) });
 
-function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full: string; old?: Old }) {
+function ApplyForm({ uid, email: account, full, old }: { uid: string; email: string; full: string; old?: Old }) {
   const cab = useContext(CabContext), change = useServerFn(saveMyApplication);
   const { lang, t } = useInfoWords();
   const client = useQueryClient();
   const fill = useServerFn(readApplication), assess = useServerFn(assessLanguageTest), tell = useServerFn(notifyAdminsOfGuideApplication), came = useServerFn(markInvitationRegistered);
+  const [fixed, setFixed] = useState(""), email = realEmail(fixed || account);
   const [d, setD] = useState<Draft>(() => old ? draftOf(old) : read(uid) ?? { ...EMPTY, name: invite()?.name || full });
   const [files, setF] = useState<Files>(() => (old ? undefined : kept[uid]) ?? { voices: {} });
   const [op, setOp] = useState<"" | Point>(""), [filled, setFilled] = useState(false), [again, setAgain] = useState(false), [busy, setBusy] = useState<"" | "ai" | "save" | "send">("");
@@ -144,7 +147,7 @@ function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full
   const silent = d.langs.filter((l) => !spoken(l));
   const miss: Record<Point, string> = {
     about: need(!files.photo && !old?.hasPhoto && t("фото"), d.name.trim().length < 2 && t("имя"), d.about.trim().length < 20 && t("о себе")),
-    phone: d.phone.replace(/\D/g, "").length < 9 ? t("Не указан") : "",
+    phone: d.phone.replace(/\D/g, "").length < 9 ? need(t("телефон"), !email && t("почта")) : email ? "" : t("Подтвердите почту"),
     places: need(!d.cities.length && t("город"), !d.topics.length && t("темы")),
     langs: !d.langs.length ? need(t("язык")) : silent.length ? t("Нет записи на ¤", silent.map(inLang).join(", ")) : "",
     passport: files.id || old?.id_document ? "" : t("Не добавлен"),
@@ -153,7 +156,7 @@ function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full
   const why = (p: Point) => (old ? whyOf(old.review, p) : "");
   const bad = (p: Point) => miss[p] || (why(p) && t("Исправить: ¤", why(p)));
   const left = POINTS.filter((p) => bad(p)), checking_ = old?.stage === "check";
-  const sum: Record<Point, string> = { about: `${d.name.trim()}${d.years ? `, ${years(d.years, lang, t)}` : ""}`, phone: d.phone, places: [cityList, topicList].filter(Boolean).join(". "), langs: langList, passport: "", paper: "" };
+  const sum: Record<Point, string> = { about: `${d.name.trim()}${d.years ? `, ${years(d.years, lang, t)}` : ""}`, phone: [d.phone, email].filter(Boolean).join(", "), places: [cityList, topicList].filter(Boolean).join(". "), langs: langList, passport: "", paper: "" };
 
   const ai = async (e: FormEvent) => {
     e.preventDefault();
@@ -304,7 +307,8 @@ function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full
               ) : k === "phone" ? (
                 <>
                   <label>{t("Телефон")}<input type="tel" inputMode="tel" maxLength={20} autoComplete="tel" placeholder="+998" value={d.phone} onChange={(e) => up({ phone: e.target.value.replace(/[^\d+()\s-]/g, "") })} /></label>
-                  <p className="nt">{t("Телефон видит только администратор")}</p>
+                  {email ? <label>{t("Почта")}<input type="email" value={email} readOnly /></label> : <MailCode first={old?.email} done={(x) => { setFixed(x); void client.refetchQueries({ queryKey: ["my-application", uid] }); }} />}
+                  <p className="nt">{t("Телефон и почту видит только администратор")}</p>
                 </>
               ) : k === "places" ? (
                 <>

@@ -9,7 +9,7 @@ export type Stage = "fill" | "check" | "done" | "declined";
 
 export type Checked = {
   status: string; full_name: string; about: string | null; phone: string | null; portrait_url: string | null; city_ids: string[] | null; category_ids: string[] | null;
-  languages: string[] | null; language_tests: unknown; id_document_url: string | null; certificate_url: string | null;
+  languages: string[] | null; language_tests: unknown; id_document_url: string | null; certificate_url: string | null; email_confirmed: boolean;
 };
 
 type Test = { language: string; skipped?: boolean };
@@ -19,7 +19,7 @@ export function missing(a: Checked): Record<Point, string[]> {
   const list = (...x: (string | false)[]) => x.filter(Boolean) as string[];
   return {
     about: list(!a.portrait_url && "photo", a.full_name.trim().length < 2 && "name", (a.about ?? "").trim().length < 20 && "about"),
-    phone: list((a.phone ?? "").replace(/\D/g, "").length < 9 && "phone"),
+    phone: list((a.phone ?? "").replace(/\D/g, "").length < 9 && "phone", !a.email_confirmed && "email"),
     places: list(!a.city_ids?.length && "city", !a.category_ids?.length && "topics"),
     langs: langs.length ? langs.filter((l) => !tests.some((t) => t?.language === l && !t.skipped)).map((l) => `record:${l}`) : ["language"],
     passport: list(!a.id_document_url && "passport"),
