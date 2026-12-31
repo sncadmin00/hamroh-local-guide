@@ -1019,6 +1019,7 @@ export type Database = {
           photo_urls: string[]
           portrait_url: string | null
           proposed_cities: string[]
+          review: NonNullable<Json>
           specialization: string
           status: string
           tax_id: string | null
@@ -1051,6 +1052,7 @@ export type Database = {
           photo_urls?: string[]
           portrait_url?: string | null
           proposed_cities?: string[]
+          review?: NonNullable<Json>
           specialization?: string
           status?: string
           tax_id?: string | null
@@ -1082,6 +1084,7 @@ export type Database = {
           photo_urls?: string[]
           portrait_url?: string | null
           proposed_cities?: string[]
+          review?: NonNullable<Json>
           specialization?: string
           status?: string
           tax_id?: string | null
