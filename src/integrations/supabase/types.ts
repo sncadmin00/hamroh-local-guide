@@ -926,6 +926,7 @@ export type Database = {
       }
       feedback: {
         Row: {
+          closed_at: string | null
           created_at: string
           email: string
           id: string
@@ -936,6 +937,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          closed_at?: string | null
           created_at?: string
           email: string
           id?: string
@@ -945,6 +947,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          closed_at?: string | null
           created_at?: string
           email?: string
           id?: string
@@ -2708,6 +2711,7 @@ export type Database = {
           guide_id: string
           guide_reply: string | null
           guide_reply_at: string | null
+          hidden: boolean
           id: string
           photos: string[]
           rating: number
@@ -2723,6 +2727,7 @@ export type Database = {
           guide_id: string
           guide_reply?: string | null
           guide_reply_at?: string | null
+          hidden?: boolean
           id?: string
           photos?: string[]
           rating: number
@@ -2737,6 +2742,7 @@ export type Database = {
           guide_id?: string
           guide_reply?: string | null
           guide_reply_at?: string | null
+          hidden?: boolean
           id?: string
           photos?: string[]
           rating?: number
@@ -2919,6 +2925,7 @@ export type Database = {
           from_team: boolean
           id: string
           read_at: string | null
+          team_told_at: string | null
           user_id: string
         }
         ComputedFields: never
@@ -2928,6 +2935,7 @@ export type Database = {
           from_team?: boolean
           id?: string
           read_at?: string | null
+          team_told_at?: string | null
           user_id: string
         }
         Update: {
@@ -2936,6 +2944,7 @@ export type Database = {
           from_team?: boolean
           id?: string
           read_at?: string | null
+          team_told_at?: string | null
           user_id?: string
         }
         Relationships: []
