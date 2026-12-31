@@ -131,7 +131,7 @@ export function Viewer({ data, view, open, swap, showList, close, back }: {
   const from = todayIso(), last = monthsAhead(addDays(from, AHEAD));
   const langs = sortLangs([...new Set((guides ? catalog.guides : catalog.tours).flatMap((x) => x.langs))]);
   const cities = catalog.cities.filter((c) => (guides ? catalog.guides : catalog.tours).some((x) => x.cityId === c.id));
-  const kinds = (categories.data ?? []).filter((k) => catalog.tours.some((t) => t.cats.some((c) => c.slug === k.slug)));
+  const kinds = (categories.data ?? []).filter((k) => k.slug === filter.category || catalog.tours.some((t) => matches(t, { ...filter, category: k.slug })));
   const fits = (f: Filter) => (guides ? catalog.guides.some((g) => guideMatches(g, f)) : catalog.tours.some((t) => matches(t, f)));
   const opt = (key: string, text: string, on: boolean, patch: Partial<Filter>) => (
     <button key={key} type="button" aria-pressed={on} disabled={!on && !fits({ ...filter, ...patch })} onClick={() => { setTouched(true); change(patch); }}>{text}</button>

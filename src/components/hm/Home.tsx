@@ -106,7 +106,10 @@ export function Home({ data, open, search }: { data: HomeData; open: Open; searc
   const base = narrowed ? free.filter(fit) : free;
   const filter = { ...NO_FILTER, cities: s.cities, category: s.category, day, to };
   const list = orderTours(base.filter((t) => matches(t, filter)), s.tourOrder);
-  const kinds = (categories.data ?? []).filter((k) => base.some((t) => (!s.cities.length || s.cities.includes(t.cityId)) && t.cats.some((c) => c.slug === k.slug)));
+  const kinds = (categories.data ?? []).filter((k) => base.some((t) => matches(t, { ...filter, category: k.slug })));
+  // A chosen category goes away together with its last tour in these cities and dates.
+  const lost = !!s.category && !!categories.data && catalog.tours.length > 0 && !kinds.some((k) => k.slug === s.category);
+  useEffect(() => { if (lost) set({ category: "" }); }, [lost]);
   const people = orderGuides(catalog.guides.filter((g) => (!narrowed || g.cityId in s.plan || g.tours.some(fit)) && guideMatches(g, filter)), s.guideOrder);
   const daysOf = (t: Tour) => { const d = day ? freeDays(t, day, to) : narrowed && s.plan[t.cityId]?.a ? tripDays(t, s.plan) : null; return d?.length ? d : null; };
 
