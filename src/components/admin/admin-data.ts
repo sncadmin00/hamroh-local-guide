@@ -1,6 +1,7 @@
+import { learn } from "@/components/hm/base";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListBookings } from "@/lib/admin-desk.functions";
+import { adminFreePeriods, adminListBookings } from "@/lib/admin-desk.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminBooking } from "./BookingsDesk";
 import type { Rec } from "./Drawer";
@@ -14,6 +15,7 @@ export type City = {
   lat: number;
   lng: number;
   sort_order: number;
+  name_i18n?: unknown;
 };
 
 export type Guide = {
@@ -34,6 +36,7 @@ export type Guide = {
   verified_languages: Record<string, string> | null;
   user_id: string | null;
   published: boolean;
+  commission_free_until: string | null;
 };
 
 export type Article = {
@@ -46,15 +49,6 @@ export type Article = {
   published: boolean;
   published_at: string | null;
   sort_order: number;
-};
-
-export type Embed = {
-  id: string;
-  platform: "instagram" | "tiktok" | "youtube" | "x";
-  url: string;
-  caption: string;
-  sort_order: number;
-  visible: boolean;
 };
 
 export type GuideApplication = {
@@ -131,6 +125,7 @@ export type Category = {
   icon: string;
   description: string;
   sort_order: number;
+  name_i18n?: unknown;
 };
 
 export type GuideCategoryLink = { guide_id: string; category_id: string };
@@ -202,19 +197,18 @@ export const useApplicationRows = (on: boolean) => useQuery({
   queryKey: ["admin", "applications"], enabled: on,
   queryFn: async () => signApplicationMedia(await rows<GuideApplication>(supabase.from("guide_applications").select("*").order("created_at", { ascending: false }))),
 });
-export const useCityRows = (on: boolean) => useQuery({ queryKey: ["admin", "cities"], enabled: on, queryFn: () => rows<City>(supabase.from("cities").select("*").order("sort_order")) });
-export const useCategoryRows = (on: boolean) => useQuery({ queryKey: ["admin", "categories"], enabled: on, queryFn: () => rows<Category>(supabase.from("categories").select("*").order("sort_order")) });
+export const useCityRows = (on: boolean) => useQuery({ queryKey: ["admin", "cities"], enabled: on, queryFn: async () => learn("city", await rows<City>(supabase.from("cities").select("*").order("sort_order"))) });
+export const useCategoryRows = (on: boolean) => useQuery({ queryKey: ["admin", "categories"], enabled: on, queryFn: async () => learn("category", await rows<Category>(supabase.from("categories").select("*").order("sort_order"))) });
 
 const GUIDE_FIELDS = "id, slug, name, city_id, photo_url, tagline, bio, languages, specialties, price_per_day, rating, reviews, verified, instant_book, sort_order, created_at, updated_at, user_id, locale, referral_code, extra_city_ids, verified_languages, identity_verified, identity_submitted_at, intro_video_url, intro_video_verified, intro_video_submitted_at, completed_tours_count, avg_response_minutes, has_transport, transport_seats, cover_url, licensed, licensed_at, buffer_minutes, published";
 
 /** Everything the sections under «More» need; loaded only when one of them opens. */
-export const useCatalog = (on: boolean) => useQuery({
+export const useCatalog = (on: boolean) => { const free = useServerFn(adminFreePeriods); return useQuery({
   queryKey: ["admin", "catalog"], enabled: on,
   queryFn: async () => {
-    const [guides, articles, embeds, guideCategories, places, placeGuides, suggestions, languages, tours, contacts, spotlights, articleCities, embedCities] = await Promise.all([
+    const [guides, articles, guideCategories, places, placeGuides, suggestions, languages, tours, contacts, articleCities, periods] = await Promise.all([
       rows<Guide>(supabase.from("guides").select(GUIDE_FIELDS).order("sort_order")),
       rows<Article>(supabase.from("articles").select("*").order("sort_order").order("created_at", { ascending: false })),
-      rows<Embed>(supabase.from("social_embeds").select("*").order("sort_order")),
       allRows<GuideCategoryLink>((a, b) => supabase.from("guide_categories").select("guide_id, category_id").order("guide_id").order("category_id").range(a, b)),
       allRows<Place>((a, b) => supabase.from("places").select("*").order("sort_order").order("created_at", { ascending: false }).order("id").range(a, b)),
       allRows<PlaceGuideLink>((a, b) => supabase.from("place_guides").select("place_id, guide_id").order("place_id").order("guide_id").range(a, b)),
@@ -222,19 +216,18 @@ export const useCatalog = (on: boolean) => useQuery({
       rows<Language>(supabase.from("languages").select("*").order("sort_order")),
       allRows<Rec>((a, b) => supabase.from("tours").select("*, tour_categories(category_id), tour_schedules(weekday, start_time, is_active)").order("sort_order").order("id").range(a, b)),
       rows<Rec>(supabase.from("emergency_contacts").select("*").order("sort_order").order("label")),
-      rows<Rec>(supabase.from("spotlights").select("*").order("sort_order")),
       rows<{ article_id: string; city_id: string }>(supabase.from("article_cities").select("article_id, city_id")),
-      rows<{ embed_id: string; city_id: string }>(supabase.from("social_embed_cities").select("embed_id, city_id")),
+      free(),
     ]);
-    return { guides, articles, embeds, guideCategories, places, placeGuides, suggestions, languages, tours, contacts, spotlights, articleCities, embedCities };
+    return { guides: guides.map((g) => ({ ...g, commission_free_until: periods.find((p) => p.id === g.id)?.commission_free_until ?? null })), articles, guideCategories, places, placeGuides, suggestions, languages, tours, contacts, articleCities };
   },
-});
+}); };
 
 /** Numbers next to the section names. */
 export const useCounts = (on: boolean) => useQuery({
   queryKey: ["admin", "counts"], enabled: on,
   queryFn: async () => {
-    const names = { guides: "guides", tours: "tours", languages: "languages", articles: "articles", social: "social_embeds", places: "places", spotlights: "spotlights", emergency: "emergency_contacts" } as const;
+    const names = { guides: "guides", tours: "tours", languages: "languages", articles: "articles", places: "places", emergency: "emergency_contacts" } as const;
     return Object.fromEntries(await Promise.all(Object.entries(names).map(async ([k, table]) => [k, (await supabase.from(table).select("id", { count: "exact", head: true })).count ?? 0]))) as Record<keyof typeof names, number>;
   },
 });

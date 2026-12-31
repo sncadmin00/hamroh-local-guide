@@ -56,6 +56,16 @@ async function bookingWithGuide(id: string) {
   return { ...data, guide: data.guides as unknown as { name: string; user_id: string | null; locale: string | null } | null };
 }
 
+/** Until when each guide pays no commission: the column is closed for direct reading. */
+export const adminFreePeriods = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.userId);
+    const { data, error } = await supabaseAdmin.from("guides").select("id, commission_free_until");
+    if (error) throw new Error(error.message);
+    return data;
+  });
+
 /** All bookings with the travellers' contacts. Only the admin gets them, and only through the server. */
 export const adminListBookings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

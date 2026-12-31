@@ -30,6 +30,34 @@ export async function tellTeamAboutTour(tourId: string, edited = false) {
   })
 }
 
+/** Every new guide application, from the site and from the app: one letter each. */
+export async function tellTeamAboutApplications() {
+  try {
+    const before = new Date(Date.now() - 60_000).toISOString()
+    const { data, error } = await supabaseAdmin.from('guide_applications')
+      .select('id, full_name, email, phone, telegram, city, languages, specialization, experience_years, about')
+      .is('team_told_at', null).lte('created_at', before).order('created_at').limit(50)
+    if (error) throw error
+    for (const a of data ?? []) {
+      // Marked first: a failed letter must not come back every minute.
+      const { error: e } = await supabaseAdmin.from('guide_applications').update({ team_told_at: new Date().toISOString() }).eq('id', a.id)
+      if (e) throw e
+      await enqueueTransactionalEmail({
+        supabase: supabaseAdmin,
+        templateName: 'guide-application-admin',
+        recipientEmail: TEAM,
+        templateData: {
+          fullName: a.full_name, email: a.email, phone: a.phone, telegram: a.telegram, city: a.city, languages: a.languages,
+          specialization: a.specialization, experienceYears: a.experience_years, about: a.about, reviewUrl: 'https://hamrohim.com/admin?tab=applications',
+        },
+        idempotencyKey: `guide-app-${a.id}`,
+      })
+    }
+  } catch (e) {
+    console.error('application letters to the team failed', e)
+  }
+}
+
 /** Unread questions to support: one letter per person, however many lines they wrote. */
 export async function tellTeamAboutSupport() {
   try {

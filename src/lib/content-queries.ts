@@ -1,3 +1,4 @@
+import { learn } from "@/components/hm/base";
 import { uzText } from "@/lib/uz-letters";
 import { useQuery, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,10 +13,10 @@ export type CityRow = CityInfo & { id: string; slug: string; sort_order: number 
 async function fetchCities(): Promise<CityRow[]> {
   const { data, error } = await supabase
     .from("cities")
-    .select("id, name, slug, lat, lng, sort_order")
+    .select("id, name, name_i18n, slug, lat, lng, sort_order")
     .order("sort_order", { ascending: true });
   if (error) throw error;
-  return (data ?? []).map((c) => ({
+  return learn("city", data ?? []).map((c) => ({
     id: c.id,
     name: c.name,
     slug: c.slug,
@@ -134,10 +135,10 @@ export function useCategories() {
     queryFn: async (): Promise<Category[]> => {
       const { data, error } = await supabase
         .from("categories")
-        .select("id, slug, name, icon, description, sort_order")
+        .select("id, slug, name, name_i18n, icon, description, sort_order")
         .order("sort_order", { ascending: true });
       if (error) throw error;
-      return (data ?? []) as Category[];
+      return learn("category", (data ?? []) as Category[]);
     },
   });
 }

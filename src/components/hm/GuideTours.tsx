@@ -4,13 +4,13 @@ import { useBlocker } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { MeetMap } from "@/components/home/MeetMap";
-import { categoryName, count, digits, Icon, languageName, money, Obj, Pic, WEEK, type IconName } from "./base";
+import { categoryName, count, digits, Icon, languageName, learn, money, Obj, Pic, WEEK, type IconName } from "./base";
 import { hook, loadGuide, markOf, ownPrice, reasonOf, saveTimes, stateOf } from "./guide-data";
 import { publicUrl, put } from "./guide-files";
 import { PhotoButton, Steps, Tile } from "./GuideForm";
 import type { GuideWord } from "./guide-words";
 import { Mic } from "./dictate";
-import { halfOf, pickMode, priceGap, toldPrice } from "./tour-fill";
+import { halfOf, pickMode, priceGap, toldPrice, tongueOf, translated } from "./tour-fill";
 import { Chip, Chips, cityOf, coverOf, Fold, GoLink, tourName, useBusy, useDesk, type Any, type At } from "./GuideParts";
 
 const TourMapPicker = lazy(() => import("@/components/TourMapPicker"));
@@ -22,14 +22,14 @@ export function ToursPage() {
   const { g, lang, say, cities } = useDesk();
   const { busy, run } = useBusy();
   const ids = g.tours.map((x) => x.id).join();
-  const topics = useQuery({ queryKey: ["guide-topics", ids], enabled: !!ids, queryFn: async () => ((await supabase.from("tour_categories").select("tour_id,categories(slug,name)").in("tour_id", ids.split(","))).data ?? []) as Any[] });
+  const topics = useQuery({ queryKey: ["guide-topics", ids], enabled: !!ids, queryFn: async () => ((await supabase.from("tour_categories").select("tour_id,categories(slug,name,name_i18n)").in("tour_id", ids.split(","))).data ?? []) as Any[] });
   return (
     <div className="scr"><div className="in">
       <small className="kk">{cityOf(cities, g.guide?.city_id, lang)}</small><h2>{say("myTours")}</h2>
       {g.tours.length ? null : <div className="tr0"><Obj n="verblyud" /><p>{say("addTour")}</p></div>}
       {g.tours.map((x) => {
         const s = stateOf(x), mark = markOf(x), why = reasonOf(x), draft = s === "draft" || s === "fix", price = ownPrice(x), hours = Number(x.duration_hours) || 0, mine = g.times[x.id] ?? [];
-        const names = (topics.data ?? []).filter((q) => q.tour_id === x.id && q.categories).map((q) => categoryName(q.categories.slug, q.categories.name, lang)).join(", ");
+        const names = (topics.data ?? []).filter((q) => q.tour_id === x.id && q.categories).map((q) => (learn("category", [q.categories]), q)).map((q) => categoryName(q.categories.slug, q.categories.name, lang)).join(", ");
         return (
           <article className="g_o" key={x.id}>
             <Pic src={coverOf(x, cities)} name={tourName(x, lang, say)} />{mark === "live" ? null : <em className="nw_g wait">{say(mark)}</em>}
@@ -94,7 +94,7 @@ function Tell({ busy, done, fill }: { busy: boolean; done: number; fill: (text: 
 type Tier = { min: string; max: string; price: string };
 type Form = {
   title: string; brief: string; sees: string; inc: string; out: string; topics: string[]; city: string | null; meet: string; lat: number | null; lng: number | null; hours: number; days: number[]; times: string[];
-  modes: string[]; fixed: string; per: string; tiers: Tier[]; guests: number; kids: number; langs: string[]; extra: Record<string, number>; wear: string; car: boolean; cover: string | null;
+  modes: string[]; fixed: string; per: string; tiers: Tier[]; guests: number; kids: number; langs: string[]; extra: Record<string, number>; wear: string; car: boolean; cover: string | null; tr: boolean;
 };
 
 export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?: boolean) => void }) {
@@ -113,11 +113,11 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
     let on = true;
     void (async () => {
       const [c, tc] = await Promise.all([
-        supabase.from("categories").select("id,slug,name").order("sort_order"),
+        supabase.from("categories").select("id,slug,name,name_i18n").order("sort_order"),
         id ? supabase.from("tour_categories").select("category_id").eq("tour_id", id) : Promise.resolve({ data: [] as { category_id: string }[] }),
       ]);
       if (!on) return;
-      setCats(c.data ?? []);
+      setCats(learn("category", c.data ?? []));
       // An approved tour opens with its waiting edit on top.
       const t: Any = x && { ...x, ...x.rev?.data }, waits: string | undefined = x?.rev?.data.cover_path;
       closed.current = waits ?? null;
@@ -132,7 +132,7 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
         hours: Number(x?.duration_hours) || (x ? 2 : 0), days: id && g.days[id]?.length ? g.days[id]! : open ? [0, 1, 2, 3, 4, 5, 6] : rest.days || [], times: id && g.times[id]?.length ? g.times[id]! : rest.times || [],
         modes: x?.pricing_modes?.length ? x.pricing_modes : ["fixed"], fixed: Number(x?.fixed_price) ? String(x.fixed_price) : "", per: Number(x?.per_person_price) ? String(x.per_person_price) : "",
         tiers: (x?.group_tiers || []).map((q: Any) => ({ min: String(q.min), max: String(q.max), price: String(q.price) })),
-        guests: x?.fixed_max_guests || x?.max_guests || 6, kids: x?.children_free_under ?? 0, langs: x?.languages || g.guide?.languages || [], extra: x?.language_multipliers || {}, wear: text("wear"), car: !!t?.transport_included, cover: waits ? x!.rev.photo : t?.cover_url || null,
+        guests: x?.fixed_max_guests || x?.max_guests || 6, kids: x?.children_free_under ?? 0, langs: x?.languages || g.guide?.languages || [], extra: x?.language_multipliers || {}, wear: text("wear"), car: !!t?.transport_included, cover: waits ? x!.rev.photo : t?.cover_url || null, tr: translated(t, k),
         ...(!x?.pricing_modes?.length && rest.modes && { modes: rest.modes, fixed: rest.fixed, per: rest.per, tiers: rest.tiers }),
       };
       was.current = JSON.stringify(v);
@@ -145,12 +145,14 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
   const guard = useBlocker({ shouldBlockFn: () => dirty && !free.current, enableBeforeUnload: () => dirty && !free.current, withResolver: true });
   if (!f) return <div className="scr" aria-busy="true"><div className="in" /></div>;
 
+  // A draft follows the language it is written in, not the language of the site.
+  const tongue = !x || ["draft", "fix"].includes(stateOf(x)) ? tongueOf(`${f.title}\n${f.brief}\n${f.sees}`, base.current) : base.current;
   const set = (v: Partial<Form>) => setF((p) => ({ ...p!, ...v }));
   const state = x ? stateOf(x) : "draft", mark = x && markOf(x), draft = state === "draft" || state === "fix";
   const tiers = f.tiers.filter((q) => num(q.min) && num(q.max) >= num(q.min) && num(q.price));
   const prices = [...(f.modes.includes("fixed") ? [num(f.fixed)] : []), ...(f.modes.includes("per_person") ? [num(f.per)] : []), ...(f.modes.includes("by_group") ? (tiers.length ? tiers.map((q) => num(q.price)) : [0]) : [])];
   // The price is set for this language; the others may cost more.
-  const priceLang: string = f.langs.includes(x?.pricing_base_language) ? x.pricing_base_language : f.langs.includes(base.current) ? base.current : f.langs[0] || base.current;
+  const priceLang: string = f.langs.includes(x?.pricing_base_language) ? x.pricing_base_language : f.langs.includes(tongue) ? tongue : f.langs[0] || tongue;
   const badPrice = priceGap(f, prices, MIN_PRICE);
   const only = (l: (string | false)[]) => l.filter(Boolean) as string[];
   const need: Record<string, string[]> = {
@@ -171,7 +173,7 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
       ...(tour && { id: tour, ...(closed.current ? { cover_path: closed.current } : { cover_url: cover ?? f.cover }) }), ...(!draft && x?.rev !== undefined && { revision: true }), ...(f.city && { city_id: f.city }),
       category_ids: f.topics, meeting_point: f.meet.trim(), meeting_lat: f.lat, meeting_lng: f.lng, transport_included: f.car, published: published ?? !!x?.published,
       title: f.title.trim(), short_description: f.brief.trim(), highlights: lines(f.sees), included: lines(f.inc), not_included: lines(f.out),
-      base_language: base.current, pricing_base_language: priceLang,
+      base_language: tongue, skip_translate: !f.tr, pricing_base_language: priceLang,
       duration_hours: f.hours, ...((f.wear.trim() || (x && "wear" in x)) && { wear: f.wear.trim() }), languages: f.langs, language_multipliers: Object.fromEntries(f.langs.filter((l) => f.extra[l]).map((l) => [l, f.extra[l]])),
       // An unfinished price is left out, so a started draft can be saved at any moment.
       ...(!badPrice && {
@@ -190,6 +192,9 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
       else if (photo) { const path = `${uid}/${tour}/cover.jpg`; await put("tour-photos", path, photo.blob, true); cover = publicUrl("tour-photos", path); }
       if (id || photo) waiting.current = (await post(body(tour, cover))).revision?.status === "pending";
     } catch { if (tour && !id) await loadGuide(); toast.error(say("failed")); return null; }
+    // Just turned on for a tour on the site: its words are translated at once, a changed text waits for the team with its own translation.
+    if (f.tr && !JSON.parse(was.current).tr && !draft) { const r = await hook("retranslate-tour", { id: tour }); if (!r.json?.ok) toast.error(say("failed")); }
+    base.current = tongue;
     const v = { ...f, cover };
     was.current = JSON.stringify(v);
     setF(v); setPhoto(null);
@@ -222,7 +227,7 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
     if (!f.title.trim()) { toast.error(say("needTitle")); return; }
     const city = cities.find((c) => c.id === f.city)?.name, clip = (s: string) => lines(s).map((q) => q.slice(0, 200)).slice(0, 20);
     const r = await hook("generate-tour-description", {
-      title: f.title.trim(), length: "short", language: CODE[base.current] || "auto", ...(city && { city }), ...(f.topics.length && { categories: cats.filter((c) => f.topics.includes(c.id)).map((c) => c.name) }),
+      title: f.title.trim(), length: "short", language: CODE[tongue] || "auto", ...(city && { city }), ...(f.topics.length && { categories: cats.filter((c) => f.topics.includes(c.id)).map((c) => c.name) }),
       ...(f.sees.trim() && { highlights: clip(f.sees) }), ...(f.inc.trim() && { included: clip(f.inc) }),
     });
     if (!r.json?.description) return false;
@@ -295,7 +300,6 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
             <PhotoButton title={say(f.cover || photo ? "otherPhoto" : "addPhoto")} onPick={(blob) => setPhoto({ blob, url: URL.createObjectURL(blob) })} />
             <label>{say("title")}<input maxLength={120} autoComplete="off" value={f.title} onChange={(e) => set({ title: e.target.value })} /></label>
             {area(say("brief"), "brief", 4, 500)}
-            <p className="nt">{say("yourLang")}</p>
             <button type="button" className="bt s" disabled={!!busy} onClick={() => void write()}><Icon n="wand" />{say(f.brief.trim() ? "otherText" : "writeText")}</button>
             <small>{say("topics")}</small>
             <Chips label={say("topics")}>{cats.map((c) => <Chip key={c.id} on={f.topics.includes(c.id)} onClick={() => { if (!f.topics.includes(c.id) && f.topics.length > 2) toast(say("three")); else set({ topics: flip(f.topics, c.id) }); }}>{categoryName(c.slug, c.name, lang)}</Chip>)}</Chips>
@@ -340,6 +344,7 @@ export function TourForm({ id: first, go }: { id?: string; go: (to: At, replace?
         </div>
         <div className="nw_e">
           {draft && all.length ? <p className="g_w">{say("left", { x: names(all) })}</p> : null}
+          <button type="button" className="uR uN" role="switch" aria-checked={f.tr} onClick={() => set({ tr: !f.tr })}><i><Icon n="lng" /></i><span><b>{say(`tr_${CODE[tongue] || "ru"}` as GuideWord)}</b></span><u /></button>
           <button type="button" className="bt" disabled={!!busy} onClick={() => void main()}>{say(draft ? "send" : "save")}{draft ? <Icon n="go" /> : null}</button>
           {draft && dirty && f.title.trim() ? <button type="button" className="bt s" disabled={!!busy} onClick={() => void run("keep", async () => { if (await save()) { toast.success(say("saved")); leave(); } })}>{say("saveDraft")}</button> : null}
           {state === "live" || state === "paused" ? <button type="button" className="bt s" disabled={!!busy} onClick={() => void pause()}>{say(state === "live" ? "pause" : "unpause")}</button> : null}

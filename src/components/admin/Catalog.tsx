@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { sum } from "@/lib/money";
 import type { L } from "@/components/home/shared";
-import { categoryName, cityName, Icon, languageName } from "@/components/hm/base";
+import { categoryName, cityName, Icon, languageName, WEEK } from "@/components/hm/base";
 import { approveCitySuggestion, listCitySuggestions, rejectCitySuggestion } from "@/lib/admin-cities.functions";
 import { inviteGuideToPortal } from "@/lib/admin-portal.functions";
 import { reindexArticle } from "@/lib/articles-rag.functions";
@@ -17,7 +17,7 @@ import { useBookingRows, useCatalog, useCategoryRows, useCityRows, type City } f
 
 /* Guides, tours, cities, places and the small lists: one list and one editor for all of them. */
 
-export const CATALOG = ["guides", "tours", "cities", "places", "categories", "languages", "spotlights", "articles", "social", "emergency"] as const;
+export const CATALOG = ["guides", "tours", "cities", "places", "categories", "languages", "articles", "emergency"] as const;
 export type CatalogKey = (typeof CATALOG)[number];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the table name comes from the section, the generated types need a literal
@@ -46,6 +46,8 @@ const l = (ru: string, uz: string, en: string): L => ({ ru, uz, en });
 const NAME = l("Название", "Nomi", "Name"), TEXT = l("Текст", "Matn", "Text"), CITY_ = l("Город", "Şahar", "City"), GUIDE = l("Гид", "Gid", "Guide"), CITIES = l("Города", "Şaharlar", "Cities"), LANGS = l("Языки", "Tillar", "Languages");
 const tours = (n: number, lang: Lang) => count(n, lang, ["тур", "тура", "туров"], "tur", ["tour", "tours"]), guidesN = (n: number, lang: Lang) => count(n, lang, ["гид", "гида", "гидов"], "gid", ["guide", "guides"]);
 const LANGUAGES: Lang[] = ["ru", "en", "uz"];
+/** The released app and the page address know rows by their English name. */
+const english = (w: Words) => (w.en || w.ru || w.uz || "").trim();
 const trimmed = (w: Words) => Object.fromEntries(LANGUAGES.map((k) => [k, (w[k] ?? "").trim()]).filter(([, v]) => v)) as Words;
 
 /** Days and times of a tour as the form keeps them: every day has every time. */
@@ -133,12 +135,13 @@ function useSections(on: boolean, open: string | null) {
           { k: "cats", label: l("Темы", "Mavzular", "Topics"), type: "many", options: catOptions, link: { table: "guide_categories", own: "guide_id", other: "category_id" } },
           { k: "price_per_day", label: l("Цена за день, сум", "Kunlik narx, söm", "Price per day, soum"), type: "num" },
           { k: "verified", label: l("Документы проверены", "Hujjatlar tekşirilgan", "Documents checked"), type: "switch" }, { k: "instant_book", label: l("Бронь без ответа гида", "Gid javobisiz bron", "Booking without the guide’s answer"), type: "switch" },
+          { k: "commission_free_until", label: l("Комиссия 0% до", "0% komissiya muddati", "0% commission until"), type: "date" },
         ],
         extra: (_d, _set, r) => (r && !r.user_id ? <Access id={r.id} lang={lang} /> : null),
         held: (r) => no([[c.tours.filter((t) => t.guide_id === r.id).length, tours] as const, [bookings.data!.filter((b) => (b as Rec).guide_id === r.id).length, (n: number) => count(n, lang, ["бронь", "брони", "броней"], "bron", ["booking", "bookings"])] as const].filter(([n]) => n).map(([n, f]) => f(n, lang)).join(", ")),
       },
       tours: {
-        table: "tours", rows: c.tours.map((t) => ({ ...t, cats: (t.tour_categories ?? []).map((x: Rec) => x.category_id) })), one: l("Тур", "Tur", "Tour"), folder: "tours", photo: "cover_url", needPhoto: true, shown: "published", hidden: l("Скрыт", "Yaşirin", "Hidden"),
+        table: "tours", rows: c.tours.map((t) => ({ ...t, cats: (t.tour_categories ?? []).map((x: Rec) => x.category_id) })), one: l("Тур", "Tur", "Tour"), folder: "tours", photo: "cover_url", needPhoto: true, order: true, shown: "published", hidden: l("Скрыт", "Yaşirin", "Hidden"),
         name: tourName, img: (r) => r.cover_url, cityOf: (r) => r.city_id, note: (r) => (Number(r.price_from) > 0 ? sum(Number(r.price_from), lang) : ""),
         sub: (r) => [cityOf(r.city_id), c.guides.find((g) => g.id === r.guide_id)?.name].filter(Boolean).join(", "),
         fields: [
@@ -170,8 +173,8 @@ function useSections(on: boolean, open: string | null) {
       cities: {
         table: "cities", rows: cities.data!, one: CITY_, fresh: l("Новый город", "Yangi şahar", "New city"), order: true,
         name: (r) => cityName(r.slug, r.name, lang), img: (r) => PICTURE[r.slug] ?? null, sub: (r) => guidesN(c.guides.filter((g) => g.city_id === r.id).length, lang), note: (r) => tours(c.tours.filter((t) => t.city_id === r.id).length, lang),
-        fields: [{ k: "name", label: NAME, must: true }, { k: "lat", label: l("Широта", "Kenglik", "Latitude"), type: "num", must: true }, { k: "lng", label: l("Долгота", "Uzunlik", "Longitude"), type: "num", must: true }],
-        write: (d, r) => (r ? {} : { slug: slugOf(d.name) }),
+        fields: [{ k: "name_i18n", store: "json", label: NAME, tr: true, must: true }, { k: "lat", label: l("Широта", "Kenglik", "Latitude"), type: "num", must: true }, { k: "lng", label: l("Долгота", "Uzunlik", "Longitude"), type: "num", must: true }],
+        write: (d, r) => ({ name: english(d.name_i18n), ...(r ? {} : { slug: slugOf(english(d.name_i18n)) }) }),
         held: (r) => no([[c.guides.filter((g) => g.city_id === r.id).length, guidesN] as const, [c.tours.filter((t) => t.city_id === r.id).length, tours] as const].filter(([n]) => n).map(([n, f]) => f(n, lang)).join(", ")),
       },
       places: {
@@ -184,15 +187,18 @@ function useSections(on: boolean, open: string | null) {
           { k: "guides", label: l("Гид рядом", "Yaqindagi gid", "Guide nearby"), type: "many", options: guideOptions, link: { table: "place_guides", own: "place_id", other: "guide_id" } },
           { k: "address", label: l("Адрес", "Manzil", "Address") }, { k: "lat", label: l("Широта", "Kenglik", "Latitude"), type: "num", nil: true }, { k: "lng", label: l("Долгота", "Uzunlik", "Longitude"), type: "num", nil: true },
           { k: "opens_at", label: l("Открывается", "Oçiladi", "Opens"), type: "time" }, { k: "closes_at", label: l("Закрывается", "Yopiladi", "Closes"), type: "time" },
+          { k: "closed_weekdays", label: l("Выходные дни", "Dam oliş kunlari", "Closed on"), type: "many", options: [1, 2, 3, 4, 5, 6, 0].map((x) => ({ id: String(x), name: WEEK[lang][(x + 6) % 7]! })) },
+          { k: "tags", label: l("Метки", "Belgilar", "Tags"), type: "lines" },
           { k: "credit", store: "json", label: l("Автор фото", "Surat muallifi", "Photo by"), tr: true },
         ],
-        write: (d, r) => ({ ...(r ? {} : { slug: `${slugOf((d.name_i18n as Words).en || (d.name_i18n as Words).ru || "")}-${crypto.randomUUID().slice(0, 4)}`, sort_order: c.places.length }), ...(d.photo_new ? { photo_pos: null } : {}) }),
+        read: (r) => ({ closed_weekdays: ((r?.closed_weekdays ?? []) as number[]).map(String) }),
+        write: (d, r) => ({ closed_weekdays: (d.closed_weekdays as string[]).map(Number).sort(), ...(r ? {} : { slug: `${slugOf((d.name_i18n as Words).en || (d.name_i18n as Words).ru || "")}-${crypto.randomUUID().slice(0, 4)}`, sort_order: c.places.length }), ...(d.photo_new ? { photo_pos: null } : {}) }),
       },
       categories: {
         table: "categories", rows: categories.data!, one: l("Категория", "Toifa", "Category"), fresh: l("Новая категория", "Yangi toifa", "New category"), order: true,
         name: (r) => categoryName(r.slug, r.name, lang), note: (r) => tours(c.tours.filter((t) => (t.tour_categories ?? []).some((x: Rec) => x.category_id === r.id)).length, lang),
-        fields: [{ k: "name", label: NAME, must: true }, { k: "description", label: TEXT, type: "area" }],
-        write: (d, r) => (r ? {} : { slug: slugOf(d.name), icon: "tag" }),
+        fields: [{ k: "name_i18n", store: "json", label: NAME, tr: true, must: true }, { k: "description", label: TEXT, type: "area" }],
+        write: (d, r) => ({ name: english(d.name_i18n), ...(r ? {} : { slug: slugOf(english(d.name_i18n)), icon: "tag" }) }),
         held: (r) => no((() => { const n = c.tours.filter((t) => (t.tour_categories ?? []).some((x: Rec) => x.category_id === r.id)).length; return n ? tours(n, lang) : ""; })()),
       },
       languages: {
@@ -201,29 +207,13 @@ function useSections(on: boolean, open: string | null) {
         fields: [{ k: "name", label: l("Название по-английски", "Inglizça nomi", "Name in English"), must: true }, { k: "code", label: l("Код, две буквы", "Kod, ikki harf", "Two-letter code"), max: 5, nil: true }],
         held: (r) => no((() => { const n = c.guides.filter((g) => (g.languages ?? []).includes(r.name)).length; return n ? guidesN(n, lang) : ""; })()),
       },
-      spotlights: {
-        table: "spotlights", rows: c.spotlights, one: l("Подборка", "Töplam", "Spotlight"), fresh: l("Новая подборка", "Yangi töplam", "New spotlight"), folder: "spotlights", photo: "image_url", needPhoto: true, order: true, shown: "is_active", hidden: T.hid,
-        name: (r) => r[`title_${lang}`] || r.title_ru || r.title_en || r.title_uz, sub: (r) => r[`description_${lang}`] || r.description_ru, img: (r) => r.image_url, note: (r) => BADGE.find(([k]) => k === r.badge)?.[1][lang] ?? "",
-        fields: [
-          { k: "title", label: NAME, tr: true, must: true }, { k: "description", label: TEXT, tr: true, type: "area" },
-          { k: "kind", label: l("О чём", "Nima haqida", "About"), type: "one", must: true, options: KIND.map(([id, x]) => ({ id, name: x[lang] })) }, { k: "badge", label: l("Метка", "Belgi", "Label"), type: "one", options: BADGE.map(([id, x]) => ({ id, name: x[lang] })) },
-          { k: "guide_id", label: GUIDE, type: "one", options: guideOptions }, { k: "tour_id", label: l("Тур", "Tur", "Tour"), type: "one", options: c.tours.map((t) => ({ id: t.id, name: tourName(t) })) },
-          { k: "href", label: l("Страница сайта", "Sayt sahifasi", "Page of the site") }, { k: "expires_at", label: l("Показывать до", "Qaysi kungaça körsatiş", "Show until"), type: "date" },
-        ],
-        write: (d) => ({ href: d.href?.trim() || "/", title: undefined, description: undefined }),
-      },
       articles: {
         table: "articles", rows: c.articles.map((a) => ({ ...a, cities: link(c.articleCities, "article_id", a.id, "city_id") })), one: l("Статья", "Maqola", "Article"), fresh: l("Новая статья", "Yangi maqola", "New article"), folder: "articles", photo: "cover_url", needPhoto: true, order: true, shown: "published", hidden: l("Скрыта", "Yaşirin", "Hidden"),
-        name: (r) => r.title, sub: (r) => r.excerpt, img: (r) => r.cover_url,
-        fields: [{ k: "title", label: NAME, must: true }, { k: "excerpt", label: l("Коротко", "Qisqaça", "In short"), type: "area" }, { k: "body_md", label: TEXT, type: "area", must: true }, { k: "cities", label: CITIES, type: "many", options: cityOptions, link: { table: "article_cities", own: "article_id", other: "city_id" } }],
-        write: (d, r) => ({ ...(r ? {} : { slug: slugOf(d.title) }), ...(d.on !== !!r?.published || !r ? { published_at: d.on ? new Date().toISOString() : null } : {}) }),
+        name: (r) => text(r.title_i18n, lang) || r.title, sub: (r) => text(r.excerpt_i18n, lang) || r.excerpt, img: (r) => r.cover_url,
+        fields: [{ k: "title_i18n", base: "title", store: "json", label: NAME, tr: true, must: true }, { k: "excerpt_i18n", base: "excerpt", store: "json", label: l("Коротко", "Qisqaça", "In short"), tr: true, type: "area" }, { k: "body_i18n", base: "body_md", store: "json", label: TEXT, tr: true, type: "area", must: true }, { k: "cities", label: CITIES, type: "many", options: cityOptions, link: { table: "article_cities", own: "article_id", other: "city_id" } }],
+        write: (d, r) => ({ ...(r ? {} : { slug: slugOf(english(d.title_i18n)) }), ...(d.on !== !!r?.published || !r ? { published_at: d.on ? new Date().toISOString() : null } : {}) }),
         // The assistant reads articles from its own index. Without it the article itself is still saved.
         after: async (id) => { await reindexArticle({ data: { articleId: id } }).catch((e) => console.error(e)); },
-      },
-      social: {
-        table: "social_embeds", rows: c.embeds.map((e) => ({ ...e, cities: link(c.embedCities, "embed_id", e.id, "city_id") })), one: l("Соцсеть", "Ijtimoiy tarmoq", "Social link"), fresh: l("Новая ссылка", "Yangi havola", "New link"), order: true, shown: "visible", hidden: l("Скрыта", "Yaşirin", "Hidden"),
-        name: (r) => r.caption || r.url, sub: (r) => (r.caption ? r.url : ""), note: (r) => NET.find((x) => x.id === r.platform)?.name ?? "",
-        fields: [{ k: "platform", label: l("Где", "Qayerda", "Where"), type: "one", options: NET, must: true }, { k: "url", label: l("Ссылка", "Havola", "Link"), type: "url", must: true }, { k: "caption", label: l("Подпись", "Izoh", "Caption") }, { k: "cities", label: CITIES, type: "many", options: cityOptions, link: { table: "social_embed_cities", own: "embed_id", other: "city_id" } }],
       },
       emergency: {
         table: "emergency_contacts", rows: c.contacts, one: l("Контакт", "Kontakt", "Contact"), fresh: l("Новый контакт", "Yangi kontakt", "New contact"), order: true, shown: "is_published", hidden: l("Скрыт", "Yaşirin", "Hidden"),
@@ -244,9 +234,6 @@ function useSections(on: boolean, open: string | null) {
 
 const PICTURE: Record<string, string> = Object.fromEntries([["samarkand"], ["tashkent"], ["bukhara", "buhara"], ["khiva", "hiva"], ["fergana"], ["termez"], ["andijan"], ["kokand"], ["margilan"], ["muynak"], ["namangan"], ["nukus"], ["nurata"], ["rishtan"], ["shahrisabz"]].map(([k, f]) => [k, `/hm/g-${f ?? k}.webp`]));
 const PLACE: Array<[string, L]> = [["attraction", l("Интересное место", "Qiziqarli joy", "Sight")], ["food", l("Еда", "Taom", "Food")], ["activity", l("Занятие", "Maşğulot", "Activity")], ["shopping", l("Покупки", "Xarid", "Shopping")], ["route", l("Маршрут", "Yönaliş", "Route")], ["nightlife", l("Вечером", "Keçqurun", "Evening")]];
-const BADGE: Array<[string, L]> = [["new", l("Новое", "Yangi", "New")], ["featured", l("Выбор Hamroh", "Hamroh tanlovi", "Hamroh’s choice")], ["trending", l("Популярное", "Ommabop", "Popular")], ["limited", l("Скоро закончится", "Tez tugaydi", "Ending soon")]];
-const KIND: Array<[string, L]> = [["news", l("Новость", "Yangilik", "News")], ["new_guide", l("Новый гид", "Yangi gid", "New guide")], ["new_tour", l("Новый тур", "Yangi tur", "New tour")], ["new_route", l("Новый маршрут", "Yangi yönaliş", "New route")]];
-const NET = [{ id: "instagram", name: "Instagram" }, { id: "tiktok", name: "TikTok" }, { id: "youtube", name: "YouTube" }, { id: "x", name: "X" }];
 const SERVICE: Array<[string, L]> = [["police", l("Полиция", "Politsiya", "Police")], ["ambulance", l("Скорая", "Tez yordam", "Ambulance")], ["fire", l("Пожарные", "Öt öçiruvçilar", "Fire service")], ["tourist_police", l("Туристическая полиция", "Turistik politsiya", "Tourist police")], ["embassy", l("Посольство", "Elçixona", "Embassy")], ["consulate", l("Консульство", "Konsullik", "Consulate")], ["representation", l("Представительство", "Vakolatxona", "Mission")], ["other", l("Другое", "Boşqa", "Other")]];
 
 export function Catalog({ sub, back, invite }: { sub: CatalogKey; back: ReactNode; invite: () => void }) {

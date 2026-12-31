@@ -34,3 +34,18 @@ export function halfOf(f: Price & { days: number[]; times: string[] }, gap: stri
   };
   return Object.keys(h).length ? h : null;
 }
+
+/** The language the guide really writes in: a Russian screen does not make an Uzbek text Russian. */
+export function tongueOf(text: string, ui: string): string {
+  if (/[ўқғҳ]/i.test(text)) return "Uzbek";
+  if (/[а-яё]/i.test(text)) return "Russian";
+  if (!/[a-z]/i.test(text)) return ui;
+  if (/[öğşç]/i.test(text)) return "Uzbek";
+  if (/\b(the|and|of|with|for|walk)\b/i.test(text)) return "English";
+  if (/[og]['ʻʼ’‘`]|\b(va|bilan|uchun|uçun|sayohat|sayr|shahar|boylab|qadimiy|eski|tur[iu]|bozor[iu]?|kun[iu]?|bir|ikki|uch)\b/i.test(text)) return "Uzbek";
+  if (/\b(the|and|of|in|with|to|a|for|tour|walk|day)\b/i.test(text)) return "English";
+  return ui === "Russian" ? "English" : ui;
+}
+/** Whether a saved tour already has its words in another language. `own`: ru, uz or en. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const translated = (t: any, own: string): boolean => !!t && ["title", "short_description"].some((n) => ["ru", "uz", "en"].some((l) => l !== own && t[`${n}_${l}`] && t[`${n}_${l}`] !== (t[`${n}_${own}`] || t[n])));

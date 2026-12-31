@@ -61,12 +61,12 @@ const NAV: Record<Main, { long: L; short: L; icon: string }> = {
 const NAME: Record<Sub, L> = {
   guides: { ru: "Гиды", uz: "Gidlar", en: "Guides" }, tours: { ru: "Туры", uz: "Turlar", en: "Tours" }, cities: { ru: "Города", uz: "Şaharlar", en: "Cities" },
   places: { ru: "Места", uz: "Joylar", en: "Places" }, categories: { ru: "Категории", uz: "Toifalar", en: "Categories" }, languages: A.language,
-  spotlights: { ru: "Подборки", uz: "Töplamlar", en: "Spotlights" }, articles: { ru: "Статьи", uz: "Maqolalar", en: "Articles" },
-  social: { ru: "Соцсети", uz: "Ijtimoiy tarmoqlar", en: "Social media" }, statements: { ru: "Расчёты с гидами", uz: "Gidlar bilan hisob-kitob", en: "Guide payments" }, letters: { ru: "Письма с сайта", uz: "Saytdan xatlar", en: "Letters from the site" }, reviews: { ru: "Отзывы", uz: "Şarhlar", en: "Reviews" }, reports: { ru: "Жалобы", uz: "Şikoyatlar", en: "Reports" }, voices: { ru: "Голоса гидов", uz: "Gidlar ovozi", en: "Guide voices" }, emergency: { ru: "Экстренные контакты", uz: "Favqulodda kontaktlar", en: "Emergency contacts" },
+  articles: { ru: "Статьи", uz: "Maqolalar", en: "Articles" },
+  statements: { ru: "Расчёты с гидами", uz: "Gidlar bilan hisob-kitob", en: "Guide payments" }, letters: { ru: "Письма с сайта", uz: "Saytdan xatlar", en: "Letters from the site" }, reviews: { ru: "Отзывы", uz: "Şarhlar", en: "Reviews" }, reports: { ru: "Жалобы", uz: "Şikoyatlar", en: "Reports" }, voices: { ru: "Голоса гидов", uz: "Gidlar ovozi", en: "Guide voices" }, emergency: { ru: "Экстренные контакты", uz: "Favqulodda kontaktlar", en: "Emergency contacts" },
 };
 const GROUPS: Array<[L, Array<Sub | "users" | "book">]> = [
   [{ ru: "Каталог", uz: "Katalog", en: "Catalogue" }, ["guides", "tours", "cities", "places", "categories", "languages"]],
-  [{ ru: "Главная страница", uz: "Boş sahifa", en: "Home page" }, ["spotlights", "articles", "social"]],
+  [{ ru: "Главная страница", uz: "Boş sahifa", en: "Home page" }, ["articles"]],
   [{ ru: "Работа", uz: "Iş", en: "Work" }, ["letters", "reviews", "reports", "voices", "statements", "users", "book", "emergency"]],
 ];
 const NAV_LABEL: L = { ru: "Разделы админки", uz: "Admin bölimlari", en: "Admin sections" };

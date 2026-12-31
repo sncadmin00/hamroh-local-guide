@@ -1,11 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { enqueueTransactionalEmail } from "@/lib/email/enqueue.server";
 import { createNotifications } from "@/lib/notifications.server";
 import { getOptionalUserId } from "@/lib/optional-auth.server";
 
-const APP_BASE_URL = "https://hamrohim.com";
 
 /**
  * Notifies all admins that a new guide application was submitted.
@@ -31,7 +29,7 @@ export const notifyAdminsOfGuideApplication = createServerFn({ method: "POST" })
       .eq("role", "admin");
 
     const adminUserIds = (roleRows ?? []).map((r) => r.user_id as string);
-    if (adminUserIds.length === 0) return { ok: true, sent: 0 };
+    if (adminUserIds.length === 0) return { ok: true };
 
     // In-app fan-out for all admins (independent of email deliverability)
     await createNotifications(supabaseAdmin, adminUserIds, {
@@ -43,35 +41,8 @@ export const notifyAdminsOfGuideApplication = createServerFn({ method: "POST" })
       icon: "📝",
       link: "/admin",
     });
-
-
-    // Email goes to the company inbox, not to admins' personal addresses.
-    const ADMIN_NOTIFY_EMAIL = "hello@hamrohim.com";
-    let sent = 0;
-    try {
-      const ok = await enqueueTransactionalEmail({
-        supabase: supabaseAdmin,
-        templateName: "guide-application-admin",
-        recipientEmail: ADMIN_NOTIFY_EMAIL,
-        templateData: {
-          fullName: app.full_name,
-          email: app.email,
-          phone: app.phone,
-          telegram: app.telegram,
-          city: app.city,
-          languages: app.languages,
-          specialization: app.specialization,
-          experienceYears: app.experience_years,
-          about: app.about,
-          reviewUrl: `${APP_BASE_URL}/admin`,
-        },
-        idempotencyKey: `guide-app-${app.id}`,
-      });
-      if (ok) sent = 1;
-    } catch (e) {
-      console.error("Admin notify failed", e);
-    }
-    return { ok: true, sent };
+    // The letter to the team goes out with the minute job, the same way for the site and the app.
+    return { ok: true };
   });
 
 const subscribeSchema = z.object({

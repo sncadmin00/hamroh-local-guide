@@ -137,8 +137,15 @@ export const hm = (t: string) => t.slice(0, 5);
 export const list = (xs: string[], lang: Lang) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${word(lang, "and")} ${xs.at(-1)}`);
 
 /* ---------- places and languages ---------- */
+/** Names from the admin, learned as the rows load; the words below serve until then. */
+type Named = { slug?: string | null; name_i18n?: unknown };
+const TOLD = { city: new Map<string, Partial<Record<Lang, string>>>(), category: new Map<string, Partial<Record<Lang, string>>>() };
+export function learn<R extends Named>(kind: keyof typeof TOLD, rows: R[]): R[] {
+  for (const r of rows) if (r.slug && r.name_i18n) TOLD[kind].set(r.slug, r.name_i18n as Partial<Record<Lang, string>>);
+  return rows;
+}
 const CITY_NAMES: Record<string, Word> = { samarkand: "samarkand", bukhara: "bukhara", tashkent: "tashkent" };
-export const cityName = (slug: string | null | undefined, fallback: string, lang: Lang) => (slug && CITY_NAMES[slug] ? word(lang, CITY_NAMES[slug]) : fallback);
+export const cityName = (slug: string | null | undefined, fallback: string, lang: Lang) => (slug && (TOLD.city.get(slug)?.[lang] || (CITY_NAMES[slug] ? word(lang, CITY_NAMES[slug]) : TOLD.city.get(slug)?.ru))) || fallback;
 /** "Ещё в Самарканде": the name in the right case. */
 export const moreIn = (slug: string, fallback: string, lang: Lang) => {
   if (lang === "ru") return word(lang, "moreIn", { samarkand: "Самарканде", bukhara: "Бухаре", tashkent: "Ташкенте" }[slug] ?? fallback);
@@ -150,7 +157,7 @@ const DRAWN: Record<string, string> = { bukhara: "buhara", khiva: "hiva" };
 const HAS_DRAWING = new Set(["andijan", "bukhara", "fergana", "khiva", "kokand", "margilan", "muynak", "namangan", "nukus", "nurata", "rishtan", "samarkand", "shahrisabz", "tashkent", "termez"]);
 export const cityDrawing = (slug: string) => (HAS_DRAWING.has(slug) ? `/hm/g-${DRAWN[slug] ?? slug}.webp` : "/hm/o-metka.webp");
 export const CATEGORY_WORDS: Record<string, Word> = { "history-heritage": "history", "food-culture": "food", "local-life": "localLife", "city-tours": "cityTours", "nature-adventure": "nature", gastro: "food", mountains: "mountains", "old-city": "history", crafts: "crafts", culture: "culture", photo: "photo" };
-export const categoryName = (slug: string, fallback: string, lang: Lang) => (CATEGORY_WORDS[slug] ? word(lang, CATEGORY_WORDS[slug]) : fallback);
+export const categoryName = (slug: string, fallback: string, lang: Lang) => TOLD.category.get(slug)?.[lang] || (CATEGORY_WORDS[slug] ? word(lang, CATEGORY_WORDS[slug]) : TOLD.category.get(slug)?.ru) || fallback;
 
 const LANGS: Record<string, [string, string, string]> = {
   Russian: ["русский", "rus", "Russian"], English: ["английский", "ingliz", "English"], German: ["немецкий", "nemis", "German"], French: ["французский", "fransuz", "French"],

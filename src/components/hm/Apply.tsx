@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/i18n";
 import { assessLanguageTest } from "@/lib/language-test.functions";
 import { notifyAdminsOfGuideApplication } from "@/lib/newsletter.functions";
 import { badUpload } from "@/lib/upload-check";
-import { cap, categoryName, cityName, Icon, languageName, type IconName } from "./base";
+import { cap, categoryName, cityName, Icon, languageName, type IconName, learn } from "./base";
 import { CabContext, CabLink } from "./cab";
 import type { Room } from "./Cabinet";
 import { Mic } from "./dictate";
@@ -159,9 +159,9 @@ function ApplyForm({ uid, email, full, old }: { uid: string; email: string; full
   const lists = useQuery({
     queryKey: ["application-lists"], staleTime: 3600000,
     queryFn: async () => {
-      const [a, b, c] = await Promise.all([supabase.from("cities").select("id,slug,name").order("sort_order"), supabase.from("categories").select("id,slug,name").order("sort_order"), supabase.from("languages").select("name").eq("is_active", true).order("sort_order")]);
+      const [a, b, c] = await Promise.all([supabase.from("cities").select("id,slug,name,name_i18n").order("sort_order"), supabase.from("categories").select("id,slug,name,name_i18n").order("sort_order"), supabase.from("languages").select("name").eq("is_active", true).order("sort_order")]);
       if (a.error || b.error || c.error) throw a.error ?? b.error ?? c.error;
-      return { cities: a.data, topics: b.data, langs: c.data.map((x) => x.name) };
+      return { cities: learn("city", a.data), topics: learn("category", b.data), langs: c.data.map((x) => x.name) };
     },
   });
   const cities = lists.data?.cities ?? [], topics = lists.data?.topics ?? [], langs = lists.data?.langs ?? [];

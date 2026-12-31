@@ -497,6 +497,18 @@ export async function upsertTourCore(input: UpsertTourInput, userId: string, { r
     // then let manual overrides win.
     for (const lng of ["ru", "en", "uz"] as const) writeLocaleFromSource(lng);
     for (const lng of ["ru", "en", "uz"] as const) applyManualOverride(lng);
+  } else if (skipTranslate) {
+    // The guide does not want a translation: changed words are shown as written in every language, never an old text.
+    // Words that did not change keep the translation they have.
+    const own = mapBaseLanguage(eff.base_language), flat = (v: unknown) => (Array.isArray(v) ? v.join("\n") : String(v ?? "")).trim();
+    const moved = own !== mapBaseLanguage(current?.base_language ?? "Russian");
+    for (const f of [...LOCALE_FIELDS, "wear"] as const) {
+      if ((input as any)[f] === undefined) continue;
+      if (!moved && [current?.[f], current?.[`${f}_${own}`]].some((v) => flat(v) === flat(eff[f]))) continue;
+      for (const lng of ["ru", "en", "uz"] as const) payload[`${f}_${lng}`] = eff[f];
+      if (f === "short_description") for (const lng of ["ru", "en", "uz"] as const) payload[`description_md_${lng}`] = "";
+    }
+    for (const lng of ["ru", "en", "uz"] as const) applyManualOverride(lng);
   } else if (hasAnyManual) {
     // Pure manual edit on an existing tour: write only the overridden columns,
     // leave other locales untouched.
