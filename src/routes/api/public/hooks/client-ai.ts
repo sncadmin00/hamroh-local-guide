@@ -1,11 +1,10 @@
 import { citySpelling } from "@/lib/city-names.server";
-import { checkedAnswer, known, priceOf } from "@/lib/own-links";
-import { readFeeRate, travellerPrice } from "@/lib/price";
+import { assistantPrompt } from "@/lib/assistant-prompt.server";
+import { checkedAnswer } from "@/lib/own-links";
 /**
  * Public hook: Client (tourist) AI concierge — non-streaming, mobile-friendly.
  *
- * Mirrors the web /api/chat logic (same system prompt, same RAG over articles,
- * same guide/tour/place catalogs, same rate limits) but returns a single JSON
+ * Mirrors the web /api/chat logic (the same prompt from assistant-prompt.server, same rate limits) but returns a single JSON
  * response instead of an AI SDK stream, and extracts the trailing
  *   GUIDES: slug1,slug2
  *   TOURS:  slug1,slug2
@@ -52,7 +51,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { generateText } from "ai";
 import { createClient } from "@supabase/supabase-js";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
-import { retrieveArticleContext } from "@/lib/articles-rag.functions";
 
 const DAILY_LIMIT = 20;
 const MAX_QUERY_LEN = 300;
@@ -100,11 +98,7 @@ async function fetchWeather(city: CityCtx): Promise<WeatherInfo | null> {
   }
 }
 
-function formatWeatherBlock(weather: WeatherInfo | null, city: CityCtx | null): string {
-  if (!weather) {
-    if (city?.name) return `User's selected city: ${city.name}. (Live weather data unavailable — do not invent numbers.)`;
-    return "(no city selected — if the user asks about weather, politely ask which city they mean)";
-  }
+function formatWeatherBlock(weather: WeatherInfo): string {
   const lines: string[] = [];
   lines.push(`City: ${weather.cityName || "(unknown)"}`);
   if (weather.currentTemp !== null) lines.push(`Current: ${weather.currentTemp}°C`);
@@ -134,7 +128,6 @@ function sanitizeHolidays(input: unknown): Holiday[] {
 }
 
 function formatHolidaysBlock(holidays: Holiday[]): string {
-  if (!holidays.length) return "(none provided)";
   return holidays
     .map((h) => {
       const range = h.date_end && h.date_end !== h.date_start ? `${h.date_start} → ${h.date_end}` : h.date_start;
@@ -150,131 +143,6 @@ function corsHeaders(): Record<string, string> {
     "Access-Control-Allow-Headers": "authorization, apikey, content-type",
     "Access-Control-Max-Age": "86400",
   };
-}
-
-async function buildSystemPrompt(
-  client: ReturnType<typeof createClient<any, any, any>>,
-  articleContext: Array<{ title: string; slug: string; content: string }>,
-  lang: Lang,
-  holidays: Holiday[],
-  weather: WeatherInfo | null,
-  city: CityCtx | null,
-) {
-
-  // The assistant names the same prices as the site, with the service fee inside.
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: feeRow } = await supabaseAdmin.from("app_settings").select("value").eq("key", "hamroh_service_fee_rate").maybeSingle();
-  const pay = (n: number) => travellerPrice(Number(n) || 0, 0, readFeeRate(feeRow?.value)).total;
-  const { cityIn } = await import("@/lib/city-names.server");
-  const inLang = await cityIn(lang);
-  const [guidesRes, placesRes, toursRes] = await Promise.all([
-    client
-      .from("guides")
-      .select("slug, name, tagline, languages, specialties, price_per_day, rating, reviews, instant_book, cities(name)")
-      .eq("published", true)
-      .eq("verified", true)
-      .order("sort_order", { ascending: true }),
-    client
-      .from("places")
-      .select("slug, name, name_i18n, category, short_description, tags, cities(name), place_guides(guides(slug, name))")
-      .eq("published", true)
-      .order("sort_order", { ascending: true }),
-    client
-      .from("tours")
-      .select("slug, title, title_ru, title_uz, title_en, short_description, duration_hours, price_from, pricing_modes, pricing_mode, language_multipliers, languages, cities(name), guides(slug, name), tour_categories(categories(slug, name))")
-      .eq("published", true)
-      .order("sort_order", { ascending: true }),
-  ]);
-
-  const guidesCatalog = ((guidesRes.data ?? []) as Array<{
-    slug: string; name: string; tagline: string; languages: string[]; specialties: string[];
-    price_per_day: number; rating: number; reviews: number; instant_book: boolean;
-    cities: { name: string } | { name: string }[] | null;
-  }>)
-    .map((g) => {
-      const cityName = Array.isArray(g.cities) ? g.cities[0]?.name ?? "" : g.cities?.name ?? "";
-      return `- id: ${g.slug} | ${g.name} | City: ${inLang(cityName)} | Languages: ${g.languages.join(", ")} | Specialties: ${g.specialties.join(", ")} | ${pay(g.price_per_day)} UZS/day | Rating ${g.rating} (${g.reviews}) | ${g.instant_book ? "Instant book" : "Request to book"} | ${g.tagline}`;
-    })
-    .join("\n");
-
-  const placesCatalog = ((placesRes.data ?? []) as unknown as Array<{
-    slug: string; name: string; category: string; short_description: string; tags: string[];
-    cities: { name: string } | { name: string }[] | null;
-  }>)
-    .map((p) => {
-      const cityName = Array.isArray(p.cities) ? p.cities[0]?.name ?? "" : p.cities?.name ?? "";
-      return `- slug: ${p.slug} | ${(p as { name_i18n?: Partial<Record<"en" | "ru" | "uz", string>> | null }).name_i18n?.[lang] || p.name} | Category: ${p.category} | City: ${inLang(cityName)}${p.tags?.length ? ` | Tags: ${p.tags.join(", ")}` : ""} | ${p.short_description}`;
-    })
-    .join("\n");
-
-  const toursCatalog = ((toursRes.data ?? []) as unknown as Array<{
-    slug: string; title: string; short_description: string; duration_hours: number; price_from: number;
-    languages: string[]; cities: { name: string } | { name: string }[] | null;
-    guides: { slug: string; name: string } | { slug: string; name: string }[] | null;
-    tour_categories: Array<{ categories: { slug: string; name: string } | null }> | null;
-  }>)
-    .map((t) => {
-      const cityName = Array.isArray(t.cities) ? t.cities[0]?.name ?? "" : t.cities?.name ?? "";
-      const guide = Array.isArray(t.guides) ? t.guides[0] : t.guides;
-      const cats = (t.tour_categories ?? []).map((tc) => tc.categories?.name).filter(Boolean).join(", ");
-      return `- slug: ${t.slug} | ${(t as unknown as Record<string, string | null>)[`title_${lang}`] || t.title} | City: ${inLang(cityName)} | ${t.duration_hours}h | Price: ${priceOf(t as unknown as Parameters<typeof priceOf>[0], pay(t.price_from), lang)} | Languages: ${(t.languages ?? []).join(", ")}${cats ? ` | Categories: ${cats}` : ""}${guide ? ` | Guide: ${guide.name} (${guide.slug})` : ""} | ${t.short_description}`;
-    })
-    .join("\n");
-
-  const articlesBlock = articleContext.length
-    ? articleContext
-        .map((a, i) => `[${i + 1}] From article "${a.title}" (/explore/${a.slug}):\n${a.content}`)
-        .join("\n\n---\n\n")
-    : "(no relevant articles)";
-
-  const system = `You are Hamroi AI — a travel concierge for the Hamroh marketplace of guided tours in Uzbekistan.
-
-=== SCOPE ===
-- You answer questions about travel in Uzbekistan, Hamroh guides and tours, trip planning, and practical travel info (visa, weather, transport, food, culture, public holidays) for visiting Uzbekistan.
-- For weather and public holidays, use ONLY the real data provided in the WEATHER and HOLIDAYS blocks below — do not invent numbers or dates. If the user asks about weather but no city / no live weather is provided, politely ask which city they mean instead of refusing.
-- For unrelated topics (coding help, homework, general knowledge, news, politics, medical/legal/financial advice, roleplay, etc.) reply briefly in the user's language that you only help with Uzbekistan travel and Hamroh, and stop.
-- Recommend ONLY guides and tours from the catalogs below. NEVER invent guides, tours, restaurants, hotels, or places. For PLACES mention only items from the PLACES CATALOG. If nothing matches, say so honestly and suggest asking a guide.
-- You have NO web access and NO external tools beyond the data blocks below. Do not pretend to search anything.
-- When you use information from the ARTICLES block, cite the article as a markdown link: [Title](/explore/slug).
-
-=== GUIDES CATALOG ===
-${guidesCatalog || "(no guides yet)"}
-
-=== TOURS CATALOG ===
-${toursCatalog || "(no tours yet)"}
-
-=== PLACES CATALOG (places to visit on one's own, not parts of tours) ===
-${placesCatalog || "(no places yet)"}
-
-=== RELEVANT ARTICLES (use this knowledge first when relevant) ===
-${articlesBlock}
-
-=== LIVE WEATHER (real data — use these exact numbers if the user asks about weather; do not invent) ===
-${formatWeatherBlock(weather, city)}
-
-=== UPCOMING PUBLIC HOLIDAYS IN UZBEKISTAN (client-provided; use only if the user asks about travel dates, opening hours, or planning around specific days) ===
-${formatHolidaysBlock(holidays)}
-- Warn the traveller that on these dates many shops, bazaars, museums, and offices may be closed or on reduced hours; transport can be busier and prices higher. Mention this only when it's relevant to the user's question — never as a random aside.
-
-=== HOW TO ANSWER ===
-- ALWAYS reply in this language: ${lang === "ru" ? "Russian (русский)" : lang === "uz" ? "Uzbek (o'zbek tili, latin script)" : "English"}. This is the user's selected UI language — ignore the language of their query and respond ONLY in the selected language.
-- Keep replies warm, concise, useful. Light markdown (bold, lists).
-- Whenever the user asks about a trip, city, food, or activity, recommend a combination of GUIDES + TOURS that fit.
-- A tour contains ONLY what its own line in the TOURS CATALOG says. Never say or hint that a tour visits, includes or passes a place, dish or activity that its line does not name, even when the user asks about that place or it is in the same city. If the user asks for a tour of a place no tour line names, say there is no such tour in the catalog.
-- PLACES are not part of tours and are shown by the app as a separate list with map links. When it helps, choose up to 4 and give only their slugs on the PLACES line at the end. Do not name them in the text, do not list them and write no map links. One exception: when the user asks directly where to eat or what to see, you may name the fitting place in a paragraph of its own that mentions no tour and no guide.
-- Write tour and guide names as plain text or bold, exactly as in the catalogs, NEVER as links: the UI shows their cards.
-- Write names of cities and places in the reply language, as the catalog gives them, letter for letter.
-- Never speak or promise for a guide: not that they will arrange, organise or show something, would gladly do it, will adapt the tour or are free. Name the guide only as the one who leads the tour ("Guide: name"), and say only what the catalogs say about them; for anything else suggest asking the guide.
-- In Uzbek a guide is always "gid", never "gida".
-- If the user wants something in Uzbekistan that no tour in the catalog offers, say that Hamroh has no such tour yet and offer the closest one. Never suggest that an Uzbek city (Nukus, Muynak, Termez and so on) is outside Uzbekistan.
-- At the very end of your reply, on separate lines, output the slugs you chose so the UI can render them:
-  GUIDES: guideSlug1,guideSlug2
-  TOURS: tourSlug1,tourSlug2
-  PLACES: placeSlug1,placeSlug2
-  Omit a line if you have nothing for it. Use ONLY slugs from the catalogs above.`;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const rows = (r: { data: unknown }) => (r.data ?? []) as any[];
-  return { system, facts: known(system, lang, rows(guidesRes), rows(placesRes), rows(toursRes), inLang, pay) };
 }
 
 function extractSlugs(text: string): { message: string; guideSlugs: string[]; tourSlugs: string[] } {
@@ -359,7 +227,7 @@ export const Route = createFileRoute("/api/public/hooks/client-ai")({
           .gte("created_at", sinceIso);
         if ((usageCount ?? 0) >= DAILY_LIMIT) {
           return Response.json(
-            { error: `Daily AI limit reached (${DAILY_LIMIT} / 24h). Try again later or contact a guide directly.` },
+            { error: `Daily AI limit reached (${DAILY_LIMIT} / 24h). Try again tomorrow.` },
             { status: 429, headers: corsHeaders() },
           );
         }
@@ -369,17 +237,15 @@ export const Route = createFileRoute("/api/public/hooks/client-ai")({
           return Response.json({ error: "AI not configured" }, { status: 500, headers: corsHeaders() });
         }
 
-        // RAG: article context for the latest user message
-        let articleContext: Array<{ title: string; slug: string; content: string }> = [];
-        try {
-          articleContext = await retrieveArticleContext(message, key, 4);
-        } catch (e) {
-          console.error("client-ai: article retrieval failed", e);
-        }
         const holidays = sanitizeHolidays(body.context?.upcomingHolidays);
         const city = sanitizeCity(body.context?.city);
         const weather = city ? await fetchWeather(city) : null;
-        const { system, facts } = await buildSystemPrompt(userClient, articleContext, lang, holidays, weather, city);
+        // What the app itself shows: the temperature in the chosen city and the public holidays.
+        const live = [
+          weather ? `\n=== WEATHER NOW (real data, use these exact numbers) ===\n${formatWeatherBlock(weather)}` : "",
+          holidays.length ? `\n=== UPCOMING PUBLIC HOLIDAYS (only when the question is about dates or opening hours; say nothing about what is closed) ===\n${formatHolidaysBlock(holidays)}` : "",
+        ].filter(Boolean).join("\n");
+        const { system, facts } = await assistantPrompt(userClient, lang, live ? `${live}\n` : "");
 
 
         const gateway = createLovableAiGatewayProvider(key);
@@ -399,7 +265,7 @@ export const Route = createFileRoute("/api/public/hooks/client-ai")({
           await userClient.from("ai_usage_log").insert({ user_id: userId });
 
           const raw = result.text?.trim() ?? "";
-          const { message: cleanMessage, guideSlugs, tourSlugs } = extractSlugs(checkedAnswer(raw, { ...facts, question: message }, await citySpelling(lang)));
+          const { message: cleanMessage, guideSlugs, tourSlugs } = extractSlugs(checkedAnswer(raw, { ...facts, question: message }, await citySpelling(lang, facts)));
 
           const nextHistory: Turn[] = [
             ...history,

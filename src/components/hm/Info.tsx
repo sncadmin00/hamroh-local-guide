@@ -10,6 +10,7 @@ import { getRates } from "@/lib/usd-rate.functions";
 import { ERASE } from "@/lib/delete-account-content";
 import { Icon, money, Obj, useWords, type IconName } from "./base";
 import { CabLink, type Cab } from "./cab";
+import { deg, FACTS, FAQ, MONTHS } from "./visitor-facts";
 import { newLetters, useInfoWords, type InfoWord } from "./info-words";
 
 const Page = ({ title, children }: { title: string; children: ReactNode }) => <div className="scr"><div className="in"><h2>{title}</h2>{children}</div></div>;
@@ -30,12 +31,6 @@ export function AboutPage() {
   );
 }
 
-const FAQ: [InfoWord, InfoWord][] = [
-  ["Бронирование", "День и время выбираются на странице тура. Заявка уходит гиду, он подтверждает её или предлагает другое время."],
-  ["Проверка гидов", "Hamroh проверяет личность, сертификат и языки гида. После этого у гида появляется отметка «Проверен»."],
-  ["Цена", "Цену тура устанавливает гид. Она видна до бронирования."], ["Связь с гидом", "Чат с гидом открывается внутри брони."],
-  ["Отмена", "Бесплатно за 48 часов до тура."], ["Языки", "Язык тура выбирается при брони, вместе с числом гостей."],
-];
 export function FaqPage() {
   const { t } = useInfoWords();
   return (
@@ -71,25 +66,8 @@ export function OfferPage() {
   );
 }
 
-const MONTHS = [[7, -1], [10, 0], [15, 5], [21, 10], [27, 14], [32, 18], [34, 20], [33, 18], [28, 13], [21, 8], [14, 4], [9, 0]];
-const deg = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}°`;
 const MONEY = ["USD", "EUR", "GBP", "RUB"] as const;
 const clock = () => new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" });
-type Fact = [key: string, icon: IconName, title: InfoWord, small: InfoWord, text: InfoWord];
-const FACTS: Fact[] = [
-  ["in", "ok", "Въезд", "виза по паспорту", "Паспорт действует ещё не менее 3 месяцев после въезда. Регистрация нужна в течение 3 дней: в отеле её делает персонал, в частном доме хозяин."],
-  ["id", "note", "Паспорт", "всегда с собой", "Это требование закона, полиция может проверить документы."],
-  ["we", "sun", "Погода", "по месяцам", "Самарканд, обычно днём и ночью"],
-  ["mo", "wal", "Деньги", "карта и наличные", "Карты принимают в крупных отелях и ресторанах, на базарах нужны сумы. Обменники не берут повреждённые купюры и доллары старше 2013 года."],
-  ["ob", "wal", "Обмен денег", "банк или официальный обменник", "Обмен с рук запрещён. Мелкие купюры нужны для базара и такси."],
-  ["me", "plus", "Лекарства", "рецепт с собой", "Рецептурные лекарства вносят в таможенную декларацию. Препараты с кодеином тоже."],
-  ["si", "tel", "Связь", "eSIM или местная SIM", "eSIM работает сразу после прилёта. Местную SIM оформляют по паспорту в аэропорту или офисе оператора."],
-  ["tr", "rail", "Транспорт", "поезд и такси", "Ташкент – Самарканд чуть больше 2 часов на скоростном поезде. По городу такси через Yandex Go, цена видна до поездки. В Ташкенте есть метро."],
-  ["so", "plug", "Розетки", "типы C и F", "Для британских и американских вилок нужен переходник."],
-  ["od", "shd", "В мавзолеях и мечетях", "закрытые плечи и колени", "В дом и на ковёр входят без обуви."],
-  ["ti", "clk", "Время", "в Ташкенте", "UTC+5 круглый год."],
-];
-
 function Rate({ title }: { title?: string }) {
   const { lang, t } = useInfoWords();
   const load = useServerFn(getRates);

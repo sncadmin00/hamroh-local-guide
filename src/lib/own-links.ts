@@ -3,13 +3,7 @@ import type { TextStreamPart, ToolSet } from "ai";
 const LINK = /\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))*)\)/g;
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const OLD: Record<string, string> = { ş: "sh", Ş: "Sh", ç: "ch", Ç: "Ch", ö: "o['‘’ʻʼ`]", Ö: "O['‘’ʻʼ`]", ğ: "g['‘’ʻʼ`]", Ğ: "G['‘’ʻʼ`]" };
 type Spell = (text: string) => string;
-/** Rewrites names typed with sh, ch, o', g' the way they are given here. Endings stay. */
-export function spelling(names: string[]): Spell {
-  const all = names.filter((n) => /[şçöğ]/i.test(n)).map((n) => [new RegExp(`(?<!\\p{L})${[...n].map((c) => OLD[c] ?? esc(c)).join("")}`, "gu"), n] as const);
-  return (text) => all.reduce((s, [old, name]) => s.replace(old, name), text);
-}
 
 type Lang = "en" | "ru" | "uz";
 type Row = Record<string, unknown> & { slug: string };
@@ -61,7 +55,7 @@ const TRIP = /(?<!\p{L})(тур(а|е|у|ы|ом)?(?!\p{L})|экскурси|tou
 const digits = (s: string) => s.replace(/(?<=\d)[\s.,’'](?=\d{3}(?!\d))/g, "");
 
 /** «However, …» after a sentence that is gone. */
-const JOINT = /^(\s*)(?:however|but|nevertheless|also|additionally|однако|но|тем не менее|зато|также|кроме того|biroq|ammo|lekin|shuningdek|bundan tashqari)(?!\p{L}),?\s+(\W*)(\p{L})/iu;
+const JOINT = /^(\s*)(?:however|but|nevertheless|also|additionally|однако|но|тем не менее|зато|также|кроме того|biroq|ammo|lekin|shuningdek|bundan tashqari)(?!\p{L}),?\s+([^\p{L}]*)(\p{L})/iu;
 
 /** Puts the map link on the first mention of a place, with the ending it has there. */
 function linked(text: string, name: string, url: string): string | null {
@@ -121,7 +115,7 @@ export function checkedAnswer(text: string, k: Known, spell: Spell = (s) => s): 
   const onlyPlaces = (t: string) => !!t.trim() && (t.split(/,|;| (?:va|и|and|hamda) /).filter((x) => x.trim()).every((x) => placesIn(x).length > 0 && x.trim().split(/\s+/).length <= 7) || (/ [–—-] /.test(t) && placesIn(t.split(/ [–—-] /)[0]!).length > 0));
   const item = (j: number) => /^\s*([-*•]|\d+[.)])\s/.test(lines[j] ?? "") || onlyPlaces(lines[j] ?? "");
   for (let i = 0; i < lines.length; i++) {
-    const intro = lines[i]!.split(/(?<=[.!?…])\s+/).at(-1)!, [head, ...tail] = intro.split(/:(?=\W*$|\s)/), rest = tail.join(":");
+    const intro = lines[i]!.split(/(?<=[.!?…])\s+/).at(-1)!, [head, ...tail] = intro.split(/:(?=[^\p{L}\p{N}]*$|\s)/u), rest = tail.join(":");
     if (!tail.length || item(i) || !SPOTS.test(plain(head!)) || TRIP.test(plain(head!))) continue;
     let from = i + 1, to = i + 1;
     if (/[\p{L}]/u.test(rest)) { if (!onlyPlaces(rest)) continue; }
@@ -170,7 +164,7 @@ export function checkedAnswer(text: string, k: Known, spell: Spell = (s) => s): 
   });
   // «Посмотрите эти места:» has nothing to announce once its list is gone.
   lines.forEach((line, i) => {
-    if (!/:\W*$/.test(line)) return;
+    if (!/:[^\p{L}\p{N}]*$/u.test(line)) return;
     const next = lines.findIndex((l, j) => j > i && l.trim());
     if (next < 0 || out[next] === null) out[i] = null;
   });

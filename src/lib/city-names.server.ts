@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { spelling } from "@/lib/own-links";
+import type { Known } from "@/lib/own-links";
+import { newLetters } from "@/lib/uz-letters";
 
 /** A city in all the languages we know it in, so «Самарканд» is not taken for an invention when the form sent «Samarkand». */
 export async function cityNames(city: string): Promise<string[]> {
@@ -27,10 +28,10 @@ export async function cityIn(lang: "en" | "ru" | "uz"): Promise<(name: string) =
   return (name) => names.get(name) ?? name;
 }
 
-/** Uzbek answers mix «Toshkent» and «Toşkent»: every city gets the spelling of the guidebook. */
-export async function citySpelling(lang: "en" | "ru" | "uz"): Promise<(text: string) => string> {
+/** Uzbek answers mix «Toshkent» and «Toşkent»: everything gets the new letters, except names people see in another spelling on the cards. */
+export async function citySpelling(lang: "en" | "ru" | "uz", k: Known): Promise<(text: string) => string> {
   if (lang !== "uz") return (text) => text;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data } = await (supabaseAdmin as any).from("guide_cities").select("name");
-  return spelling(((data ?? []) as Array<{ name: Record<string, string> | null }>).map((c) => c.name?.uz ?? ""));
+  const keep = [...k.guides.flatMap((g) => g.names), ...k.tours.map((t) => t.name)].filter((n) => newLetters(n) !== n).sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const names = keep.length ? new RegExp(`(${keep.join("|")})`) : null;
+  return (text) => (names ? text.split(names).map((p, i) => (i % 2 ? p : newLetters(p))).join("") : newLetters(text));
 }
