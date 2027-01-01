@@ -39,17 +39,21 @@ export function known(given: string, lang: Lang, guides: Row[], places: Row[], t
 const HEAD = { ru: "Места в городе", uz: "Şahardagi joylar", en: "Places in the city" };
 /** One spelling for comparing: old and new Uzbek letters, no apostrophes, small letters. */
 const plain = (s: string) => s.normalize("NFC").toLowerCase().replace(/ş/g, "sh").replace(/ç/g, "ch").replace(/ö/g, "o").replace(/ğ/g, "g").replace(/ё/g, "е").replace(/['‘’ʻʼ`]/g, "");
+/** A word without its ending. Only adjectives lose two letters: «Регистан» cut to «Регист» was also found in «Регистрация». */
+const stem = (w: string) => (/(ий|ый|ой|ая|яя|ое|ее|ые|ие)$/i.test(w) && w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w);
 /** Finds a name with any ending: «Сиабский базар» also in «Сиабском базаре». The time of day in a place's name is not needed. */
-const finder = (name: string) => new RegExp(`(?<!\\p{L})${plain(name).replace(/^the /, "").replace(/ (вечером|kechqurun|in the evening)$/, "").split(/[\s-]+/).map((w) => `${esc(w.length > 6 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w)}\\p{L}*`).join("[\\s-]+")}`, "u");
+const finder = (name: string) => new RegExp(`(?<!\\p{L})${plain(name).replace(/^the /, "").replace(/ (вечером|kechqurun|in the evening)$/, "").split(/[\s-]+/).map((w) => `${esc(stem(w))}\\p{L}*`).join("[\\s-]+")}`, "u");
 const has = (text: string, names: string[]) => names.some((n) => finder(n).test(text));
 
 const TOUR = /(?<!\p{L})(тур(а|е|у|ы|ом|ов|ах)?|экскурси\p{L}*|гид\p{L}*|прогулк\p{L}*|программ\p{L}*|tours?|guides?|walks?|trips?|tur(i|ni|ning|da|ga|imiz|lar\p{L}*)?|gid\p{L}*|ekskursiya\p{L}*|sayohat\p{L}*|dastur\p{L}*)(?!\p{L})/u;
-const PROMISE = /(?<!\p{L})(организует|устроит|поможет|покажет|расскажет|подберет|адаптирует|подстроит|изменит|с радостью|с удовольствием|будет рада?|готова?)(?!\p{L})|(uyushtir|moslashtir|tashkillashtir|tashkil q|tashkil et|yordam b|korsat|gapirib b|aytib b|qiziqarli q|mamnun b|xursand b)\p{L}*( ber| ol)?\p{L}*di(?!\p{L})|(?<!(?:^|[^\p{L}])(?:you|we|i) )(?<!\p{L})(will|would|can)( \p{L}+ly)? (love|be (happy|glad|able)|arrange|organi[sz]e|help|adapt|adjust|customi[sz]e|tailor|show|tell|share|take|make)(?!\p{L})|(?<!\p{L})(gladly|happily|is (happy|glad|ready|available|free) )/u;
+const PROMISE = /(?<!\p{L})(организу[ею]т|устро[ия]т|помо(жет|гут)|пока(жет|жут)|расска(жет|жут)|подберет|адаптирует|подстроит|изменит|с радостью|с удовольствием|будет рада?|готова?)(?!\p{L})|(uyushtir|moslashtir|tashkillashtir|tashkil q|tashkil et|yordam b|korsat|gapirib b|aytib b|qiziqarli q|mamnun b|xursand b)\p{L}*( ber| ol)?\p{L}*di(?!\p{L})|(?<!(?:^|[^\p{L}])(?:you|we|i) )(?<!\p{L})(will|would|can)( \p{L}+ly)? (love|be (happy|glad|able)|arrange|organi[sz]e|help|adapt|adjust|customi[sz]e|tailor|show|tell|share|take|make)(?!\p{L})|(?<!\p{L})(gladly|happily|is (happy|glad|ready|available|free) )/u;
 const ASK = /(?<!\p{L})(ask|спрос|уточн|обсуд|sora)/u;
 /** «Нет экскурсии по Регистану» is true and stays. */
 const NONE = /(?<!\p{L})(нет|отсутству\p{L}*|не (предлага|провод|вход|включ|най|наш|предусмотр|представлен|организу)\p{L}*|mavjud emas|yoq|topilma\p{L}*|topa olma\p{L}*|(taklif|tashkil) (qil|et)(il)?ma\p{L}*|otkaz(il)?ma\p{L}*|kir(itil)?ma(ydi|gan)|there (is|are)( \p{L}+)? no|there (isnt|arent)|has no|have no|no (such )?tours?|(do|does|did|could|can) ?(not|nt)( \p{L}+){0,2} (have|offer|include|run|list|find|feature|provide)|not( \p{L}+)? (include|available|offered|listed|part))(?!\p{L})/u;
 
 const MONEY = /(?<!\p{L})(сколько (\p{L}+ )?(сто|плат)|цен[аыуе]|стоимост|стоит|поч[её]м|деше|недорог|бюджет|price|costs?(?!\p{L})|how much|cheap|budget|fee(?!\p{L})|narx|qancha(?! vaqt)|necha (pul|som)|arzon|qimmat)/u;
+/** Asked about the price of a ticket, not of a tour. */
+const TICKET = /(?<!\p{L})(вход|билет|поезд|такси|отел|гостиниц|ticket|entr(y|ance)|admission|train|taxi|hotel|kirish|chipta|poyezd|taksi|mehmonxona)/u;
 const SPOTS = /(?<!\p{L})(мест(а|о|ам|ах)(?!\p{L})|joy(lar|ni|i)|maskan|manzil|places?(?!\p{L})|spots?(?!\p{L})|sights?(?!\p{L}))/u;
 const TRIP = /(?<!\p{L})(тур(а|е|у|ы|ом)?(?!\p{L})|экскурси|tours?(?!\p{L})|tur(i|ni|ning|da|lar\p{L}*)?(?!\p{L})|ekskursiya)/u;
 const digits = (s: string) => s.replace(/(?<=\d)[\s.,’'](?=\d{3}(?!\d))/g, "");
@@ -60,7 +64,7 @@ const JOINT = /^(\s*)(?:however|but|nevertheless|also|additionally|однако|
 /** Puts the map link on the first mention of a place, with the ending it has there. */
 function linked(text: string, name: string, url: string): string | null {
   const tail = / (вечером|keçqurun|in the evening)$/i;
-  const find = (n: string) => new RegExp(`(?<![\\p{L}\\[])(\\*\\*)?(${n.replace(/^the /i, "").split(/[\s-]+/).map((w) => `${esc(w.length > 6 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w)}\\p{L}*`).join("[\\s-]+")})\\1`, "iu").exec(text);
+  const find = (n: string) => new RegExp(`(?<![\\p{L}\\[])(\\*\\*)?(${n.replace(/^the /i, "").split(/[\s-]+/).map((w) => `${esc(stem(w))}\\p{L}*`).join("[\\s-]+")})\\1`, "iu").exec(text);
   const m = find(name) ?? find(name.replace(tail, ""));
   if (!m || (text.slice(0, m.index).split("**").length % 2 === 0)) return null;
   return `${text.slice(0, m.index)}[${m[2]}](${url})${text.slice(m.index + m[0].length)}`;
@@ -171,7 +175,7 @@ export function checkedAnswer(text: string, k: Known, spell: Spell = (s) => s): 
 
   const speak = (s: string) => s.split(/(\]\([^)\s]*\)|https?:\/\/\S+)/).map((part, i) => (i % 2 ? part : spell(part))).join("");
   const said = tourNames(speak(out.filter((l) => l !== null).join("\n").replace(/\n{3,}/g, "\n\n").trim()), k.tours) || tours.map((t) => `**${t.name}**`).join("\n");
-  const unpriced = MONEY.test(plain(k.question ?? "")) ? inAnswer.filter((t) => t.price && !new RegExp(`(?<!\\d)${digits(t.price).replace(/\D/g, "")}(?!\\d)`).test(digits(said))) : [];
+  const unpriced = MONEY.test(plain(k.question ?? "")) && !TICKET.test(plain(k.question ?? "")) ? inAnswer.filter((t) => t.price && !new RegExp(`(?<!\\d)${digits(t.price).replace(/\D/g, "")}(?!\\d)`).test(digits(said))) : [];
   const body = [said, unpriced.map((t) => `**${t.name}**: ${t.price}`).join("\n\n")].filter(Boolean).join("\n\n");
   // A place that is already in the text is not repeated.
   const list = places.filter((p) => !inText.has(p)).slice(0, 4).map((p) => `- [${p.name}](${p.url})${p.city ? `, ${p.city}` : ""}`);
