@@ -33,6 +33,11 @@
 .hm .uz_ .us2 { padding:0; border-radius:0; overflow:visible; background:none; }
 .hm .uz_ .ur { margin:0; }
 .hm .uz_ .cx { padding:18px 0 14px; }
+.hm .ux .vz { margin:0; border:1px solid var(--line); border-radius:16px; padding:0 14px; }
+.hm .ux .vz>button { min-height:48px; }
+.hm .vz dl { margin:0; padding-bottom:14px; display:flex; flex-direction:column; gap:12px; }
+.hm .vz dt { font-weight:600; }
+.hm .vz dd { margin:2px 0 0; }
 .hm .ux .yr { margin:0 -16px 0 -36px; padding:0 16px 0 36px; }
 .hm .ux .yr small, .hm .ux .kk { color:var(--mute); }
 .hm .rz_h { font-weight:600; }

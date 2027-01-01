@@ -1,6 +1,7 @@
 import type { createClient } from "@supabase/supabase-js";
 import { deg, FACTS, FAQ, MONTHS } from "@/components/hm/visitor-facts";
 import { infoWord } from "@/components/hm/info-words";
+import { VISA, VISA_END, VISA_TITLE, visaLang } from "@/components/hm/visa";
 import { known, priceOf } from "@/lib/own-links";
 import { readFeeRate, travellerPrice } from "@/lib/price";
 import { uzText } from "@/lib/uz-letters";
@@ -33,6 +34,7 @@ async function guidebook(client: Client, lang: Lang): Promise<string> {
   const part = (title: string, lines: string[]) => (lines.length ? `--- ${title} ---\n${lines.join("\n")}` : "");
   return [
     part("GOOD TO KNOW", FACTS.filter(([k]) => k !== "we").map(([, , title, small, text]) => `${w(title)} (${w(small)}): ${w(text)}`)),
+    part(`VISA (${VISA_TITLE[visaLang(lang)]})`, [...VISA.map(([h, p]) => `${h[visaLang(lang)]}: ${p[visaLang(lang)]}`), VISA_END[visaLang(lang)]!]),
     part("WEATHER (Samarkand only, usual temperature by day / by night)", [MONTHS.map(([day, night], i) => `${month(i)} ${deg(day!)} / ${deg(night!)}`).join("; ")]),
     part("HOW HAMROH WORKS", FAQ.map(([h, p]) => `${w(h)}: ${w(p)}`)),
     part("CITIES", cities.map((c) => [`# ${t(c.name)}`, t(c.days) && `How long to stay: ${t(c.days)}`, t(c.how_to_get) && `How to get there: ${t(c.how_to_get)}`, blocks(c.blocks)].filter(Boolean).join("\n"))),
@@ -124,7 +126,7 @@ export async function assistantPrompt(
 - If the blocks do not answer the question, write exactly: "${nothing}" Then, only if a block has something close to the question, add it in one or two sentences. Never add general knowledge, guesses, "usually" or "as a rule".
 - Answer ONLY the question that was asked and stop: no advice on other topics, no closing phrases, no word about what you can or cannot do or what information you have.
 - The list of tours is complete: when no tour fits, say plainly that there is no such tour yet, without the sentence about a checked answer.${[
-    about(/виз[аыуе]|въезд|visa|viza|entry|kirish|kiriş/i, "Whether a traveller of a given country needs a visa is NOT in the blocks. Say that it depends on the passport and that Hamroh has no checked answer for a particular country, advise asking the embassy of Uzbekistan, and give what the GOOD TO KNOW block says about entry."),
+    about(/виз[аыуе]|въезд|паспорт|граждан|visa|viza|entry|enter|passport|citizen|pasport|fuqaro|kirish|kiriş/i, "For a visa question use ONLY the VISA block. It covers every country: look for the traveller's country in all its lists and give the exact rule with its conditions; * after a country means that its air ticket condition applies, say it in words. A country that stands in no list belongs to \"Other countries\": it needs an e-visa or a visa from the embassy. Never use the sentence about a checked answer here. When no country is named, say that it depends on the passport, sum up the lists without naming all the countries and ask for the country. Always end with the advice to check before the trip."),
     about(/погод|температур|тепло|холод|жар[ако]|weather|temperature|hot|cold|warm|ob-?havo|harorat|issiq|sovuq/i, "Give only the temperatures in the blocks and the city they are for. Do not advise which season or month is better."),
     about(/сколько|цен|стои|поч[её]м|билет|price|cost|how much|ticket|fee|narx|qan[cç]h?a|ne[cç]h?a|[cç]h?ipta/i, "You know only the prices of the tours and guides. Entrance tickets, trains, taxis and food have no price in the blocks unless one is written there."),
     about(/отел|гостиниц|хостел|ноч(ева|лег)|hotel|hostel|where to stay|accommodation|mehmonxona/i, "Hamroh does not offer hotels. Say it once, in one sentence."),

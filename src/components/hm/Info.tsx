@@ -11,6 +11,7 @@ import { ERASE } from "@/lib/delete-account-content";
 import { Icon, money, Obj, useWords, type IconName } from "./base";
 import { CabLink, type Cab } from "./cab";
 import { deg, FACTS, FAQ, MONTHS } from "./visitor-facts";
+import { VISA, VISA_END, VISA_TITLE, visaLang } from "./visa";
 import { newLetters, useInfoWords, type InfoWord } from "./info-words";
 
 const Page = ({ title, children }: { title: string; children: ReactNode }) => <div className="scr"><div className="in"><h2>{title}</h2>{children}</div></div>;
@@ -85,6 +86,17 @@ function Rate({ title }: { title?: string }) {
   );
 }
 
+/** Closed until asked for: the list of countries is long. */
+function Visa() {
+  const { lang } = useInfoWords(), [open, setOpen] = useState(false), i = visaLang(lang);
+  return (
+    <div className="ur vz">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><span><b>{VISA_TITLE[i]}</b></span><Icon n="dn" /></button>
+      {open ? <dl>{VISA.map(([h, p]) => <div key={h[0]}><dt>{h[i]}</dt><dd>{p[i]}</dd></div>)}<p className="kk">{VISA_END[i]}</p></dl> : null}
+    </div>
+  );
+}
+
 /** Russian, English, Uzbek. */
 const PHRASES = [["Здравствуйте", "Hello", "Assalomu alaykum"], ["Спасибо", "Thank you", "Rahmat"], ["Сколько стоит?", "How much is it?", "Qança turadi?"], ["Где туалет?", "Where is the toilet?", "Hojatxona qayerda?"], ["Воды, пожалуйста", "Water, please", "Suv bering, iltimos"], ["Без острого", "Not spicy, please", "Aççiq bölmasin"], ["Я потерялся", "I'm lost", "Men adaşib qoldim"], ["Помогите", "Help me, please", "Yordam bering"]] as const;
 export function ToolsPage() {
@@ -100,7 +112,7 @@ export function ToolsPage() {
         {FACTS.map(([k, icon, title, small, text]) => (
           <div className="ur" key={k}>
             <button type="button" aria-expanded={open === k} onClick={() => setOpen(open === k ? "" : k)}><Icon n={icon} /><span><b>{t(title)}</b><small>{k === "ti" ? `${now} ${t(small)}` : t(small)}</small></span><Icon n="dn" /></button>
-            {open === k ? <div className="ux">{k === "we" ? <><p className="kk">{t(text)}</p><div className="yr" tabIndex={0} role="group" aria-label={t("Температура по месяцам")}>{MONTHS.map((_, i) => (month + i) % 12).map((i) => <div key={i}><small>{name(i)}</small><b>{deg(MONTHS[i]![0]!)}</b><small>{deg(MONTHS[i]![1]!)}</small></div>)}</div></> : <p>{t(text)}</p>}</div> : null}
+            {open === k ? <div className="ux">{k === "we" ? <><p className="kk">{t(text)}</p><div className="yr" tabIndex={0} role="group" aria-label={t("Температура по месяцам")}>{MONTHS.map((_, i) => (month + i) % 12).map((i) => <div key={i}><small>{name(i)}</small><b>{deg(MONTHS[i]![0]!)}</b><small>{deg(MONTHS[i]![1]!)}</small></div>)}</div></> : <><p>{t(text)}</p>{k === "in" ? <Visa /> : null}</>}</div> : null}
           </div>
         ))}
       </section>

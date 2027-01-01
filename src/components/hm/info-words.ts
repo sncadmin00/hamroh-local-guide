@@ -55,7 +55,7 @@ const INFO = {
   "UTC+5 круглый год.": ["UTC+5 all year round.", "Yil böyi UTC+5."],
   "Въезд": ["Entry", "Kiriş"],
   "виза по паспорту": ["visa by passport", "viza pasportga qarab"],
-  "Паспорт действует ещё не менее 3 месяцев после въезда. Регистрация нужна в течение 3 дней: в отеле её делает персонал, в частном доме хозяин.": ["Your passport must be valid for at least 3 months after entry. Registration is required within 3 days: hotel staff do it for you, in a private home the host does.", "Pasport kirgandan keyin kamida 3 oy amal qilişi kerak. 3 kun içida röyxatdan ötiş lozim: mehmonxonada buni xodimlar, xususiy uyda uy egasi qiladi."],
+  "Паспорт должен действовать ещё не менее 3 месяцев после въезда, надёжнее 6. Регистрация нужна в течение 3 дней: в отеле её делает персонал, в частном доме хозяин.": ["Your passport must be valid for at least 3 months after entry, 6 is safer. Registration is required within 3 days: hotel staff do it for you, in a private home the host does.", "Pasport kirgandan keyin kamida 3 oy amal qilişi kerak, 6 oy işonçliroq. 3 kun içida röyxatdan ötiş lozim: mehmonxonada buni xodimlar, xususiy uyda uy egasi qiladi."],
   "Погода": ["Weather", "Ob-havo"],
   "по месяцам": ["by month", "oylar böyiça"],
   "Самарканд, обычно днём и ночью": ["Samarkand, usual day and night", "Samarqand, odatda kunduzi va keçasi"],
