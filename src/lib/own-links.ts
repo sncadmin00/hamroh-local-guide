@@ -56,6 +56,8 @@ const MONEY = /(?<!\p{L})(сколько (\p{L}+ )?(сто|плат)|цен[аы
 const TICKET = /(?<!\p{L})(вход|билет|поезд|такси|отел|гостиниц|ticket|entr(y|ance)|admission|train|taxi|hotel|kirish|chipta|poyezd|taksi|mehmonxona)/u;
 const SPOTS = /(?<!\p{L})(мест(а|о|ам|ах)(?!\p{L})|joy(lar|ni|i)|maskan|manzil|places?(?!\p{L})|spots?(?!\p{L})|sights?(?!\p{L}))/u;
 const TRIP = /(?<!\p{L})(тур(а|е|у|ы|ом)?(?!\p{L})|экскурси|tours?(?!\p{L})|tur(i|ni|ning|da|lar\p{L}*)?(?!\p{L})|ekskursiya)/u;
+/** «Нет проверенного ответа» after the first paragraph: the answer is already given above. */
+const UNKNOWN = /нет проверенного ответа|tekshirilgan javob yoq|no checked answer/u;
 const digits = (s: string) => s.replace(/(?<=\d)[\s.,’'](?=\d{3}(?!\d))/g, "");
 
 /** «However, …» after a sentence that is gone. */
@@ -144,6 +146,7 @@ export function checkedAnswer(text: string, k: Known, spell: Spell = (s) => s): 
     const block = plain(lines.slice(from, to + 1).join("\n")), named = k.tours.filter((t) => has(block, t.names));
     const aboutTour = TOUR.test(block) || !!named.length || k.guides.some((g) => has(block, g.names));
     const fits = (sentence: string) => {
+      if (i > 0 && UNKNOWN.test(plain(sentence))) return false;
       const s = plain(sentence), here = k.places.filter((p) => has(s, p.names));
       if (NONE.test(s)) return true;
       for (const p of here) if (!places.includes(p)) places.push(p);

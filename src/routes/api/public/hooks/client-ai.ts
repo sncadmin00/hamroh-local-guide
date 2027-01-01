@@ -245,8 +245,7 @@ export const Route = createFileRoute("/api/public/hooks/client-ai")({
           weather ? `\n=== WEATHER NOW (real data, use these exact numbers) ===\n${formatWeatherBlock(weather)}` : "",
           holidays.length ? `\n=== UPCOMING PUBLIC HOLIDAYS (only when the question is about dates or opening hours; say nothing about what is closed) ===\n${formatHolidaysBlock(holidays)}` : "",
         ].filter(Boolean).join("\n");
-        const { system, facts } = await assistantPrompt(userClient, lang, live ? `${live}\n` : "");
-
+        const { system, facts } = await assistantPrompt(userClient, lang, message, live ? `${live}\n` : "");
 
         const gateway = createLovableAiGatewayProvider(key);
         const model = gateway("google/gemini-3.1-flash-lite-preview");

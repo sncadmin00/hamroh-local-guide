@@ -101,7 +101,7 @@ export const Route = createFileRoute("/api/chat")({
 
         const question = last?.role === "user" ? (last.parts ?? []).map((p: { type: string; text?: string }) => (p.type === "text" ? p.text ?? "" : "")).join(" ").trim() : "";
         const lang = body.lang === "ru" || body.lang === "uz" ? body.lang : "en";
-        const { system, facts } = await assistantPrompt(userClient, lang);
+        const { system, facts } = await assistantPrompt(userClient, lang, question);
         const result = streamText({
           model,
           system,
